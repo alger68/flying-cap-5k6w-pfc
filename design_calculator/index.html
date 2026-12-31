@@ -155,6 +155,30 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: grid; gap: 14px; animation: tabIn 180ms cubic-bezier(.22,1,.36,1) both; }
     @keyframes tabIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes flowFwd { to { stroke-dashoffset: -28; } }
+    @keyframes flowRev { to { stroke-dashoffset: 28; } }
+    @keyframes zvsPulse { 0%, 100% { opacity: 0.48; } 50% { opacity: 1; } }
+    .flow-fwd { stroke-dasharray: 8 6; animation: flowFwd 0.65s linear infinite; }
+    .flow-rev { stroke-dasharray: 8 6; animation: flowRev 0.65s linear infinite; }
+    .flow-slow { stroke-dasharray: 6 6; animation: flowFwd 1.1s linear infinite; }
+    .zvs-glow { animation: zvsPulse 0.85s ease-in-out infinite; }
+    .anim-paused .flow-fwd, .anim-paused .flow-rev, .anim-paused .flow-slow, .anim-paused .zvs-glow { animation-play-state: paused; }
+    .anim-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 10px; border-bottom: 1px solid var(--rule); background: #FFFFFF;
+    }
+    .anim-btns { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .abtn {
+      padding: 3px 8px; font-size: 11px; font-weight: 700; border: 1px solid var(--rule);
+      background: #FFF; color: var(--ink-2); cursor: pointer; font-family: var(--font-mono);
+    }
+    .abtn:hover { border-color: var(--c-cyan-br); color: var(--c-cyan); }
+    .abtn.on { background: var(--c-cyan-br); border-color: var(--c-cyan-br); color: #FFF; }
+    .abtn.st-on { background: var(--c-purple-bg); border-color: var(--c-purple-br); color: var(--c-purple); }
+    .anim-note {
+      padding: 7px 11px; border-top: 1px solid var(--rule); background: var(--c-cyan-bg);
+      font-size: 11.5px; color: var(--ink); font-weight: 600;
+    }
 
     /* Semantic KPI Grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -275,13 +299,26 @@
       <!-- Tab 1: Circuit & Waveforms -->
       <section id="panel-t1" class="tab-panel active">
         <div class="split-2">
-          <div class="box">
-            <div class="box-head"><span>CIRCUIT TOPOLOGY（對應級線路圖）</span><span class="mono" style="color:var(--c-cyan);">6-COLOR CODED</span></div>
+          <div class="box" id="svg-box">
+            <div class="box-head"><span>CIRCUIT TOPOLOGY（即時換流動態線路圖）</span><span class="mono" id="anim-phase-lbl" style="color:var(--c-cyan);">LIVE 60FPS · S1</span></div>
+            <div class="anim-bar">
+              <div class="anim-btns">
+                <button class="abtn on" id="btn-anim-play" type="button">暫停動畫</button>
+                <button class="abtn" id="btn-anim-spd" type="button">速度 1×</button>
+              </div>
+              <div class="anim-btns" id="anim-state-btns">
+                <button class="abtn st-on" data-astate="0" type="button">S1</button>
+                <button class="abtn" data-astate="1" type="button">S2</button>
+                <button class="abtn" data-astate="2" type="button">S3</button>
+                <button class="abtn" data-astate="3" type="button">S4</button>
+              </div>
+            </div>
             <div id="svg-host"></div>
+            <div class="anim-note" id="anim-note">載入動態換流狀態中…</div>
           </div>
           <div class="box">
-            <div class="box-head"><span id="cv1-title">TIME-DOMAIN WAVEFORM（即時波形 vs 原始基準）</span><span class="mono" style="color:var(--c-cyan);">虛線 = 原始基準</span></div>
-            <canvas id="cv-wave" class="plot" width="540" height="250"></canvas>
+            <div class="box-head"><span id="cv1-title">TIME-DOMAIN WAVEFORM（即時波形 vs 原始基準）</span><span class="mono" id="wave-live-val" style="color:var(--c-cyan);">虛線 = 原始基準</span></div>
+            <canvas id="cv-wave" class="plot" width="540" height="255"></canvas>
           </div>
         </div>
       </section>
@@ -337,6 +374,8 @@
       };
       var P = Object.assign({}, BASELINE);
       var curStep = 1, curTab = "t1";
+      var animPlaying = true, animSpeed = 1, animPhase = 0.12, animState = 0, animLastTs = 0;
+      var lastWaveMeta = null, lastModelR = null;
 
       var STEPS = [
         { id: 1, short: "01 功率流", title: "Step 01｜系統規格與功率流定義",
@@ -527,61 +566,100 @@
 
       function tk(c, txt) { return '<span class="tk-' + c + '">' + txt + '</span>'; }
 
+      function updateAnimButtons(step) {
+        var lbls = step <= 4
+          ? ["S1 S1/S2通", "S2 C_fly充", "S3 C_fly放", "S4 負半週S5"]
+          : (step === 5
+            ? ["S1 穩態待機", "S2 5%脫鉤", "S3 斷電釋能", "S4 恢復回充"]
+            : ((step === 6 || step === 7)
+              ? ["S1 工頻直通", "S2 DM阻尼", "S3 CM衰減", "S4 PE漏電"]
+              : (step === 9
+                ? ["S1 ADC採樣", "S2 L(i)排程", "S3 過零補償", "S4 CMPSS保護"]
+                : ["S1 正半週", "S2 死區ZVS", "S3 負半週", "S4 效率總覽"])));
+        document.querySelectorAll("#anim-state-btns .abtn").forEach(function (b, idx) {
+          b.textContent = lbls[idx];
+          b.classList.toggle("st-on", idx === animState);
+        });
+        var pl = document.getElementById("anim-phase-lbl");
+        if (pl) pl.textContent = (animPlaying ? "LIVE 60FPS · " : "PAUSED · ") + lbls[animState];
+        var box = document.getElementById("svg-box");
+        if (box) box.classList.toggle("anim-paused", !animPlaying);
+      }
+
       function drawSchematic(step, R) {
         var host = document.getElementById("svg-host");
+        var note = document.getElementById("anim-note");
+        var st = animState;
+        updateAnimButtons(step);
+
         if (step <= 4) {
           var is2L = (R.s2.M === 1);
+          var isS1 = (st === 0), isS2 = (st === 1), isS3 = (st === 2), isNeg = (st === 3);
+          var cflyActive = !is2L && (isS2 || isS3);
+          var mainFlowCol = isNeg ? "#C2410C" : (cflyActive ? "#6D28D9" : "#10B981");
+          var mainFlowCls = isNeg ? "flow-rev" : "flow-fwd";
+          var cflyCls = isS2 ? "flow-fwd" : (isS3 ? "flow-rev" : "");
           host.innerHTML = '<svg viewBox="0 0 540 230" style="width:100%;height:auto;display:block;">' +
+            // Base rails & animated current wires FIRST (behind opaque boxes)
             '<line x1="40" y1="26" x2="500" y2="26" stroke="#1D4ED8" stroke-width="2.5"/>' +
             '<line x1="40" y1="204" x2="500" y2="204" stroke="#0B1F3A" stroke-width="2.5"/>' +
-            '<line x1="150" y1="26" x2="150" y2="204" stroke="#6D28D9" stroke-width="2.2"/>' +
-            '<line x1="418" y1="26" x2="418" y2="204" stroke="#C2410C" stroke-width="2.2"/>' +
-            '<line x1="150" y1="115" x2="418" y2="115" stroke="#007E85" stroke-width="2.2"/>' +
-            '<line x1="150" y1="68" x2="68" y2="68" stroke="' + (is2L ? '#CBD5E1' : '#6D28D9') + '" stroke-width="2"' + (is2L ? ' stroke-dasharray="4,3"' : '') + '/>' +
-            '<line x1="68" y1="68" x2="68" y2="162" stroke="' + (is2L ? '#CBD5E1' : '#6D28D9') + '" stroke-width="2"' + (is2L ? ' stroke-dasharray="4,3"' : '') + '/>' +
-            '<line x1="68" y1="162" x2="150" y2="162" stroke="' + (is2L ? '#CBD5E1' : '#6D28D9') + '" stroke-width="2"' + (is2L ? ' stroke-dasharray="4,3"' : '') + '/>' +
+            '<line x1="150" y1="26" x2="150" y2="204" stroke="#CBD5E1" stroke-width="4"/>' +
+            '<line x1="418" y1="26" x2="418" y2="204" stroke="#CBD5E1" stroke-width="4"/>' +
+            '<line x1="150" y1="115" x2="418" y2="115" stroke="#CBD5E1" stroke-width="4.5"/>' +
+            '<path d="M 418 ' + (isNeg ? '26' : '204') + ' L 418 115 L 150 115 L 150 ' + (isNeg ? '204' : '26') + '" fill="none" stroke="' + mainFlowCol + '" stroke-width="3" class="' + mainFlowCls + '"/>' +
+            '<path d="M 150 68 L 68 68 L 68 162 L 150 162" fill="none" stroke="' + (is2L ? '#CBD5E1' : (cflyActive ? '#6D28D9' : '#A78BFA')) + '" stroke-width="' + (cflyActive ? '3' : '2') + '" class="' + (cflyActive ? cflyCls : '') + '"' + (is2L ? ' stroke-dasharray="4,3"' : '') + '/>' +
+            // Labels & opaque boxes ON TOP
             '<text x="270" y="18" text-anchor="middle" fill="#1D4ED8" font-size="11" font-weight="800">+V_bulk = ' + P.V_bus_V + ' V</text>' +
             '<text x="270" y="222" text-anchor="middle" fill="#0B1F3A" font-size="11" font-weight="800">GND (0 V)</text>' +
-            '<rect x="20" y="88" width="96" height="54" fill="' + (is2L ? '#F1F5F9' : '#F5F3FF') + '" stroke="' + (is2L ? '#94A3B8' : '#6D28D9') + '" stroke-width="1.8"' + (is2L ? ' stroke-dasharray="4,3"' : '') + '/>' +
-            '<text x="68" y="110" text-anchor="middle" fill="' + (is2L ? '#64748B' : '#6D28D9') + '" font-size="10" font-weight="800">' + (is2L ? '2L 無 C_fly' : 'C_fly (' + R.s2.N + 'L)') + '</text>' +
+            '<rect x="20" y="88" width="96" height="54" fill="' + (is2L ? '#F1F5F9' : (cflyActive ? '#EDE9FE' : '#F5F3FF')) + '" stroke="' + (is2L ? '#94A3B8' : '#6D28D9') + '" stroke-width="' + (cflyActive ? '2.4' : '1.8') + '" class="' + (cflyActive ? 'zvs-glow' : '') + '"' + (is2L ? ' stroke-dasharray="4,3"' : '') + '/>' +
+            '<text x="68" y="110" text-anchor="middle" fill="' + (is2L ? '#64748B' : '#6D28D9') + '" font-size="10" font-weight="800">' + (is2L ? '2L 無 C_fly' : ('C_fly ' + (isS2 ? '充電↑' : (isS3 ? '放電↓' : '(' + R.s2.N + 'L)')))) + '</text>' +
             '<text x="68" y="128" text-anchor="middle" fill="' + (is2L ? '#94A3B8' : '#C2410C') + '" font-size="9.5" font-weight="700">' + (is2L ? 'N/A' : R.s4.V_cfly.toFixed(0) + ' V') + '</text>' +
-            '<rect x="112" y="42" width="76" height="44" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>' +
+            '<rect x="112" y="42" width="76" height="44" fill="' + ((isS1 || isS2) ? '#ECFDF5' : '#F5F3FF') + '" stroke="' + ((isS1 || isS2) ? '#10B981' : '#6D28D9') + '" stroke-width="' + ((isS1 || isS2) ? '2.2' : '1.6') + '"/>' +
             '<text x="150" y="61" text-anchor="middle" fill="#6D28D9" font-size="10" font-weight="800">快臂上組</text>' +
-            '<text x="150" y="76" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">' + R.s2.V_ds_fast.toFixed(0) + ' V</text>' +
-            '<rect x="112" y="144" width="76" height="44" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>' +
+            '<text x="150" y="76" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">' + R.s2.V_ds_fast.toFixed(0) + ' V ' + ((isS1 || isS2) ? 'ON' : '') + '</text>' +
+            '<rect x="112" y="144" width="76" height="44" fill="' + ((isS3 || isNeg) ? '#ECFDF5' : '#F5F3FF') + '" stroke="' + ((isS3 || isNeg) ? '#10B981' : '#6D28D9') + '" stroke-width="' + ((isS3 || isNeg) ? '2.2' : '1.6') + '"/>' +
             '<text x="150" y="163" text-anchor="middle" fill="#6D28D9" font-size="10" font-weight="800">快臂下組</text>' +
-            '<text x="150" y="178" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">' + P.f_sw_kHz + ' kHz</text>' +
+            '<text x="150" y="178" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">' + P.f_sw_kHz + 'k ' + ((isS3 || isNeg) ? 'ON' : '') + '</text>' +
             '<rect x="198" y="92" width="98" height="46" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>' +
             '<text x="247" y="111" text-anchor="middle" fill="#047857" font-size="9.4" font-weight="800">L_sat=' + R.s3.L_sat.toFixed(1) + 'µH</text>' +
             '<text x="247" y="127" text-anchor="middle" fill="#C2410C" font-size="9.2" font-weight="700">N=' + R.s3.N_turns + 'T · ' + R.s3.B_ac.toFixed(1) + 'mT</text>' +
             '<rect x="304" y="92" width="64" height="46" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>' +
             '<text x="336" y="111" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="800">AC 電網</text>' +
             '<text x="336" y="127" text-anchor="middle" fill="#1D4ED8" font-size="9.2" font-weight="700">' + P.V_ac_V + ' V</text>' +
-            '<rect x="376" y="42" width="84" height="44" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.8"/>' +
-            '<text x="418" y="61" text-anchor="middle" fill="#C2410C" font-size="10" font-weight="800">S5 慢臂上</text>' +
+            '<rect x="376" y="42" width="84" height="44" fill="' + (isNeg ? '#ECFDF5' : '#FFF7ED') + '" stroke="' + (isNeg ? '#10B981' : '#C2410C') + '" stroke-width="' + (isNeg ? '2.4' : '1.6') + '"/>' +
+            '<text x="418" y="61" text-anchor="middle" fill="#C2410C" font-size="10" font-weight="800">S5 慢臂上 ' + (isNeg ? 'ON' : '') + '</text>' +
             '<text x="418" y="76" text-anchor="middle" fill="' + (R.s2.V_rate_slow <= 650 ? '#C2410C' : '#B91C1C') + '" font-size="9.5" font-weight="700">擋 ' + R.s2.V_ds_slow.toFixed(0) + 'V</text>' +
-            '<rect x="376" y="144" width="84" height="44" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.8"/>' +
-            '<text x="418" y="163" text-anchor="middle" fill="#C2410C" font-size="10" font-weight="800">S6 慢臂下</text>' +
+            '<rect x="376" y="144" width="84" height="44" fill="' + (!isNeg ? '#ECFDF5' : '#FFF7ED') + '" stroke="' + (!isNeg ? '#10B981' : '#C2410C') + '" stroke-width="' + (!isNeg ? '2.4' : '1.6') + '"/>' +
+            '<text x="418" y="163" text-anchor="middle" fill="#C2410C" font-size="10" font-weight="800">S6 慢臂下 ' + (!isNeg ? 'ON' : '') + '</text>' +
             '<text x="418" y="178" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">' + R.s2.P_slow_50.toFixed(2) + ' W</text>' +
           '</svg>';
+          var n14 = [
+            "【S1 正半週 S1/S2 導通】慢速臂 S6 恆定低阻導通，快臂上組把電感能量推向 +V_bulk (" + P.V_bus_V + " V)，C_fly 旁路。",
+            "【S2 正半週 C_fly 充電】快臂 S1/S3 導通，電流流經飛跨電容 C_fly 充電維持 " + R.s4.V_cfly.toFixed(0) + " V，開關節點降半、電感伏秒縮至 " + R.s2.voltsec_pct.toFixed(1) + "%！",
+            "【S3 正半週 C_fly 放電】快臂 S2/S4 導通，C_fly 釋放等量電荷完成自然均壓，電感等效漣波頻率倍增至 " + R.s3.f_eff_kHz.toFixed(0) + " kHz。",
+            "【S4 負半週 S5 換向導通】過零 Blanking 後慢速臂 S5 零電流翻轉導通（耐壓恆擋 " + R.s2.V_ds_slow.toFixed(0) + " V），負半週平順整流回母線。"
+          ];
+          if (note) note.textContent = n14[st];
         } else if (step === 5) {
+          var isDrop = (st === 2), isDec = (st === 1), isChg = (st === 3);
           host.innerHTML = '<svg viewBox="0 0 540 230" style="width:100%;height:auto;display:block;">' +
-            '<line x1="26" y1="62" x2="514" y2="62" stroke="#1D4ED8" stroke-width="2.5"/>' +
+            '<line x1="26" y1="62" x2="514" y2="62" stroke="#CBD5E1" stroke-width="4"/>' +
             '<line x1="26" y1="194" x2="514" y2="194" stroke="#0B1F3A" stroke-width="2.5"/>' +
-            '<line x1="176" y1="62" x2="176" y2="194" stroke="#6D28D9" stroke-width="2"/>' +
-            '<line x1="322" y1="62" x2="322" y2="194" stroke="#007E85" stroke-width="2"/>' +
+            '<path d="M 70 62 L 470 62" fill="none" stroke="' + (isDrop ? '#94A3B8' : '#1D4ED8') + '" stroke-width="3" class="' + (isDrop ? '' : 'flow-fwd') + '"/>' +
+            '<path d="M 176 62 L 176 194" fill="none" stroke="' + (isDec ? '#6D28D9' : '#A78BFA') + '" stroke-width="3" class="' + (isDec ? 'flow-fwd' : 'flow-slow') + '"/>' +
+            '<path d="M 322 194 L 322 62 L 470 62" fill="none" stroke="' + (isDrop ? '#F97316' : (isChg ? '#00B0B9' : '#94A3B8')) + '" stroke-width="3" class="' + (isDrop ? 'flow-fwd' : (isChg ? 'flow-rev' : '')) + '"/>' +
             '<text x="270" y="20" text-anchor="middle" fill="#1D4ED8" font-size="11" font-weight="800">+V_bulk = ' + P.V_bus_V + ' V（2f 紋波 ' + R.s5.dV_2f.toFixed(1) + ' Vpp · 5% 脫鉤 ' + R.s5.dV_5pct.toFixed(2) + ' Vpp）</text>' +
             '<text x="270" y="214" text-anchor="middle" fill="#0B1F3A" font-size="10.5" font-weight="800">主母線 GND（0 V）</text>' +
-            '<rect x="24" y="88" width="90" height="80" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>' +
-            '<text x="69" y="114" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="800">3LFC PFC</text>' +
+            '<rect x="24" y="88" width="90" height="80" fill="' + (isDrop ? '#FEF2F2' : '#EFF6FF') + '" stroke="' + (isDrop ? '#EF4444' : '#1D4ED8') + '" stroke-width="1.8"/>' +
+            '<text x="69" y="114" text-anchor="middle" fill="' + (isDrop ? '#B91C1C' : '#1D4ED8') + '" font-size="10" font-weight="800">' + (isDrop ? 'AC 斷電!' : '3LFC PFC') + '</text>' +
             '<text x="69" y="132" text-anchor="middle" fill="#C2410C" font-size="9.2" font-weight="700">P_in=' + R.s1.P_in_100.toFixed(0) + 'W</text>' +
             '<text x="69" y="148" text-anchor="middle" fill="#007E85" font-size="8.8">' + P.f_line_Hz + ' Hz</text>' +
-            '<rect x="128" y="92" width="96" height="72" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>' +
+            '<rect x="128" y="92" width="96" height="72" fill="' + (isDec ? '#EDE9FE' : '#F5F3FF') + '" stroke="#6D28D9" stroke-width="' + (isDec ? '2.4' : '1.8') + '" class="' + (isDec ? 'zvs-glow' : '') + '"/>' +
             '<text x="176" y="114" text-anchor="middle" fill="#6D28D9" font-size="10" font-weight="800">主母線 C_bus</text>' +
             '<text x="176" y="132" text-anchor="middle" fill="#6D28D9" font-size="9.5" font-weight="700">' + P.C_bus_uF + ' µF</text>' +
             '<text x="176" y="148" text-anchor="middle" fill="#047857" font-size="8.8">ΔV_2f=' + R.s5.dV_2f.toFixed(1) + 'Vpp</text>' +
-            '<rect x="244" y="80" width="156" height="96" fill="#EFFAFB" stroke="#00B0B9" stroke-width="2"/>' +
-            '<text x="322" y="100" text-anchor="middle" fill="#007E85" font-size="10" font-weight="800">並聯主動緩衝（' + P.t_hold_ms + ' ms）</text>' +
+            '<rect x="244" y="80" width="156" height="96" fill="' + (isDrop ? '#FFF7ED' : '#EFFAFB') + '" stroke="' + (isDrop ? '#F97316' : '#00B0B9') + '" stroke-width="' + (isDrop ? '2.5' : '2') + '" class="' + (isDrop ? 'zvs-glow' : '') + '"/>' +
+            '<text x="322" y="100" text-anchor="middle" fill="' + (isDrop ? '#C2410C' : '#007E85') + '" font-size="10" font-weight="800">並聯主動緩衝（' + P.t_hold_ms + ' ms）</text>' +
             '<text x="322" y="118" text-anchor="middle" fill="#6D28D9" font-size="9.2" font-weight="700">C_buf=' + P.C_buf_uF + 'µF (' + P.V_buf_hi_V + '→' + P.V_buf_lo_V + 'V)</text>' +
             '<text x="322" y="136" text-anchor="middle" fill="' + (R.s5.pass ? '#047857' : '#B91C1C') + '" font-size="9.2" font-weight="700">E_buf=' + R.s5.E_buf.toFixed(1) + 'J / E_req=' + R.s5.E_req.toFixed(1) + 'J</text>' +
             '<text x="322" y="154" text-anchor="middle" fill="' + (R.s5.margin_min >= 0 ? '#047857' : '#B91C1C') + '" font-size="9" font-weight="700">扣 ' + P.buf_cap_tol_pct + '% 容差: ' + R.s5.E_buf_min.toFixed(1) + 'J (' + (R.s5.margin_min >= 0 ? '+' : '') + R.s5.margin_min.toFixed(1) + '%)</text>' +
@@ -591,73 +669,104 @@
             '<text x="467" y="132" text-anchor="middle" fill="#1D4ED8" font-size="9.5" font-weight="700">P_out=' + P.P_out_W + 'W</text>' +
             '<text x="467" y="148" text-anchor="middle" fill="#047857" font-size="9">η_buf ≈ 97%</text>' +
           '</svg>';
+          var n5 = [
+            "【S1 穩態供電】主母線由 PFC 直供後級 LLC，並聯主動緩衝維持 " + P.V_buf_hi_V + " V 待機（損耗僅 " + P.P_buf_idle_W.toFixed(2) + " W）。",
+            "【S2 5% 輕載脫鉤】" + P.C_bus_uF + " µF 主母線平滑吸收 LLC 跳週期脈動（僅 " + R.s5.dV_5pct.toFixed(2) + " Vpp），PFC 不打嗝確保 iTHD 過關！",
+            "【S3 AC 斷電 " + P.t_hold_ms + " ms 釋能】主動緩衝立刻升壓釋放 " + R.s5.E_buf.toFixed(1) + " J 鎖定 " + P.V_bus_V + " V 母線，讓後級 LLC 維持 Ln=10 省 26.15 W！",
+            "【S4 市電恢復回充】AC 恢復供電，小電流將 C_buf 平順充回 " + P.V_buf_hi_V + " V 準備下次斷電保護。"
+          ];
+          if (note) note.textContent = n5[st];
         } else if (step === 6 || step === 7) {
+          var isDM = (st === 1), isCM = (st === 2), isPE = (st === 3);
           host.innerHTML = '<svg viewBox="0 0 540 238" style="width:100%;height:auto;display:block;">' +
-            '<line x1="20" y1="68" x2="520" y2="68" stroke="#1D4ED8" stroke-width="2.2"/>' +
+            '<line x1="20" y1="68" x2="520" y2="68" stroke="#CBD5E1" stroke-width="4"/>' +
             '<line x1="20" y1="158" x2="520" y2="158" stroke="#0B1F3A" stroke-width="2.2"/>' +
             '<line x1="20" y1="222" x2="520" y2="222" stroke="#047857" stroke-width="1.8" stroke-dasharray="5,3"/>' +
-            '<line x1="176" y1="68" x2="176" y2="158" stroke="#6D28D9" stroke-width="1.8"/>' +
-            '<line x1="270" y1="68" x2="270" y2="158" stroke="#6D28D9" stroke-width="1.8"/>' +
-            '<line x1="350" y1="68" x2="350" y2="158" stroke="#047857" stroke-width="1.8"/>' +
-            '<line x1="128" y1="158" x2="128" y2="222" stroke="#047857" stroke-width="1.8"/>' +
-            '<line x1="128" y1="68" x2="128" y2="176" stroke="#047857" stroke-width="1.4" stroke-dasharray="3,2"/>' +
+            '<path d="M 54 68 L 462 68" fill="none" stroke="' + (isCM ? '#6D28D9' : '#1D4ED8') + '" stroke-width="3" class="' + (isCM ? 'flow-rev' : 'flow-fwd') + '"/>' +
+            '<line x1="176" y1="68" x2="176" y2="158" stroke="#6D28D9" stroke-width="2"/>' +
+            '<line x1="270" y1="68" x2="270" y2="158" stroke="#6D28D9" stroke-width="2"/>' +
+            '<path d="M 350 68 L 350 158" fill="none" stroke="' + (isDM ? '#F97316' : '#047857') + '" stroke-width="' + (isDM ? '3.2' : '2') + '" class="' + (isDM ? 'flow-fwd' : '') + '"/>' +
+            '<path d="M 128 68 L 128 222" fill="none" stroke="' + ((isCM || isPE) ? '#10B981' : '#94A3B8') + '" stroke-width="' + ((isCM || isPE) ? '3' : '1.8') + '" class="' + ((isCM || isPE) ? 'flow-fwd' : '') + '"/>' +
             '<rect x="22" y="48" width="64" height="40" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/><text x="54" y="66" text-anchor="middle" fill="#1D4ED8" font-size="9.5" font-weight="800">' + P.V_ac_V + ' VAC</text><text x="54" y="80" text-anchor="middle" fill="#1D4ED8" font-size="8.6">' + P.f_line_Hz + ' Hz</text>' +
-            '<rect x="92" y="46" width="72" height="44" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/><text x="128" y="64" text-anchor="middle" fill="#6D28D9" font-size="9.2" font-weight="800">' + P.n_cm_stages + '級 L_CM ' + P.L_cm_mH + 'mH</text><text x="128" y="79" text-anchor="middle" fill="' + (R.s7.att_150k >= 45 ? '#047857' : '#B91C1C') + '" font-size="8.8" font-weight="700">' + R.s7.att_150k.toFixed(0) + ' dB @150k</text>' +
+            '<rect x="92" y="46" width="72" height="44" fill="' + (isCM ? '#EDE9FE' : '#F5F3FF') + '" stroke="#6D28D9" stroke-width="' + (isCM ? '2.4' : '1.8') + '" class="' + (isCM ? 'zvs-glow' : '') + '"/><text x="128" y="64" text-anchor="middle" fill="#6D28D9" font-size="9.2" font-weight="800">' + P.n_cm_stages + '級 L_CM ' + P.L_cm_mH + 'mH</text><text x="128" y="79" text-anchor="middle" fill="' + (R.s7.att_150k >= 45 ? '#047857' : '#B91C1C') + '" font-size="8.8" font-weight="700">' + R.s7.att_150k.toFixed(0) + ' dB @150k</text>' +
             '<rect x="142" y="96" width="68" height="34" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.6"/><text x="176" y="111" text-anchor="middle" fill="#6D28D9" font-size="9" font-weight="800">C_X1</text><text x="176" y="124" text-anchor="middle" fill="#6D28D9" font-size="9" font-weight="700">' + P.C_x1_uF.toFixed(2) + ' µF</text>' +
             '<rect x="190" y="48" width="66" height="40" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/><text x="223" y="66" text-anchor="middle" fill="#6D28D9" font-size="9.2" font-weight="800">L_DM2</text><text x="223" y="80" text-anchor="middle" fill="#6D28D9" font-size="9" font-weight="700">' + P.L_dm2_uH + ' µH</text>' +
             '<rect x="236" y="96" width="68" height="34" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.6"/><text x="270" y="111" text-anchor="middle" fill="#6D28D9" font-size="9" font-weight="800">C_X2</text><text x="270" y="124" text-anchor="middle" fill="#6D28D9" font-size="9" font-weight="700">' + P.C_x2_uF.toFixed(2) + ' µF</text>' +
-            '<rect x="314" y="88" width="72" height="24" fill="#ECFDF5" stroke="#047857" stroke-width="1.6"/><text x="350" y="104" text-anchor="middle" fill="#047857" font-size="9" font-weight="800">C_d2 ' + P.C_d2_uF.toFixed(2) + 'µF</text>' +
-            '<rect x="314" y="118" width="72" height="24" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/><text x="350" y="134" text-anchor="middle" fill="#C2410C" font-size="9" font-weight="800">R_d ' + R.s6.Rd_opt.toFixed(1) + 'Ω</text>' +
-            '<rect x="64" y="176" width="128" height="34" fill="#ECFDF5" stroke="#047857" stroke-width="1.6"/><text x="128" y="191" text-anchor="middle" fill="#047857" font-size="9" font-weight="800">C_Y 至 PE：' + P.n_cy_total + '×' + P.C_y_each_nF + 'nF</text><text x="128" y="204" text-anchor="middle" fill="' + (R.s7.I_leak < 3.5 ? '#047857' : '#B91C1C') + '" font-size="8.8" font-weight="700">總計 ' + R.s7.C_y_tot.toFixed(1) + 'nF · I_leak=' + R.s7.I_leak.toFixed(2) + 'mA</text>' +
+            '<rect x="314" y="88" width="72" height="24" fill="' + (isDM ? '#FFF7ED' : '#ECFDF5') + '" stroke="' + (isDM ? '#F97316' : '#047857') + '" stroke-width="' + (isDM ? '2.2' : '1.6') + '" class="' + (isDM ? 'zvs-glow' : '') + '"/><text x="350" y="104" text-anchor="middle" fill="#047857" font-size="9" font-weight="800">C_d2 ' + P.C_d2_uF.toFixed(2) + 'µF</text>' +
+            '<rect x="314" y="118" width="72" height="24" fill="#FFF7ED" stroke="' + (isDM ? '#EF4444' : '#C2410C') + '" stroke-width="' + (isDM ? '2.2' : '1.6') + '"/><text x="350" y="134" text-anchor="middle" fill="#C2410C" font-size="9" font-weight="800">R_d ' + R.s6.Rd_opt.toFixed(1) + 'Ω</text>' +
+            '<rect x="64" y="176" width="128" height="34" fill="' + ((isCM || isPE) ? '#ECFDF5' : '#F8FAFC') + '" stroke="#047857" stroke-width="' + ((isCM || isPE) ? '2.2' : '1.6') + '" class="' + (isPE ? 'zvs-glow' : '') + '"/><text x="128" y="191" text-anchor="middle" fill="#047857" font-size="9" font-weight="800">C_Y 至 PE：' + P.n_cy_total + '×' + P.C_y_each_nF + 'nF</text><text x="128" y="204" text-anchor="middle" fill="' + (R.s7.I_leak < 3.5 ? '#047857' : '#B91C1C') + '" font-size="8.8" font-weight="700">總計 ' + R.s7.C_y_tot.toFixed(1) + 'nF · I_leak=' + R.s7.I_leak.toFixed(2) + 'mA</text>' +
             '<text x="270" y="234" text-anchor="middle" fill="#047857" font-size="9.2" font-weight="800">PE 保護接地（IEC 62368-1 目標 ≤ ' + P.I_leak_target_mA + ' mA，上限 &lt; 3.5 mA）</text>' +
             '<rect x="404" y="48" width="116" height="114" fill="#EFFAFB" stroke="#00B0B9" stroke-width="1.8"/><text x="462" y="76" text-anchor="middle" fill="#007E85" font-size="10.2" font-weight="800">3LFC PFC</text><text x="462" y="96" text-anchor="middle" fill="' + (R.s6.C_x_main <= 1.5 ? '#047857' : '#B91C1C') + '" font-size="9" font-weight="700">ΣC_X=' + R.s6.C_x_main.toFixed(2) + 'µF</text><text x="462" y="114" text-anchor="middle" fill="#C2410C" font-size="8.8" font-weight="700">I_C=' + R.s6.I_c_ac.toFixed(3) + 'A</text><text x="462" y="132" text-anchor="middle" fill="' + (R.s7.I_leak < 3.5 ? '#047857' : '#B91C1C') + '" font-size="8.8" font-weight="700">I_leak=' + R.s7.I_leak.toFixed(2) + 'mA</text><text x="462" y="150" text-anchor="middle" fill="#007E85" font-size="8.6">3L 紅利 +' + R.s7.bonus_dB.toFixed(1) + 'dB</text>' +
           '</svg>';
+          var n67 = [
+            "【S1 工頻 " + P.f_line_Hz + " Hz 直通】主功率流無損通過 EMI 級，阻尼支路 C_d2 呈現高阻抗牆，R_d 損耗僅 " + R.s6.P_rd.toFixed(3) + " W。",
+            "【S2 DM 諧振吸震】在 " + R.s6.f_res_kHz.toFixed(1) + " kHz 諧振點由 C_d2 + R_d (" + R.s6.Rd_opt.toFixed(1) + " Ω) 精準吸收振盪，把 Q_opt 壓在 " + R.s6.Q_opt.toFixed(3) + "。",
+            "【S3 150 kHz 共模衰減】" + P.n_cm_stages + " 級 " + P.L_cm_mH + " mH 共模扼流圈（感抗 " + (R.s7.X_cm_150k / 1000).toFixed(2) + " kΩ）搭配 C_Y 實現 " + R.s7.att_150k.toFixed(1) + " dB 衰減！",
+            "【S4 安規漏電流檢核】" + P.V_ac_max_V + " VAC / " + P.f_line_max_Hz + " Hz 下經 C_Y 流向 PE 之接觸漏電為 " + R.s7.I_leak.toFixed(2) + " mA（紅線 < 3.5 mA）。"
+          ];
+          if (note) note.textContent = n67[st];
         } else if (step === 9) {
           host.innerHTML = '<svg viewBox="0 0 560 230" style="width:100%;height:auto;display:block;">' +
-            '<line x1="30" y1="96" x2="530" y2="96" stroke="#0B1F3A" stroke-width="2"/>' +
-            '<line x1="470" y1="96" x2="470" y2="176" stroke="#007E85" stroke-width="1.8" stroke-dasharray="4,3"/>' +
-            '<line x1="470" y1="176" x2="80" y2="176" stroke="#007E85" stroke-width="1.8" stroke-dasharray="4,3"/>' +
-            '<line x1="80" y1="176" x2="80" y2="132" stroke="#007E85" stroke-width="1.8" stroke-dasharray="4,3"/>' +
-            '<rect x="20" y="54" width="112" height="82" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>' +
+            '<path d="M 30 96 L 530 96" fill="none" stroke="#CBD5E1" stroke-width="4"/>' +
+            '<path d="M 30 96 L 530 96" fill="none" stroke="#6D28D9" stroke-width="2.8" class="flow-fwd"/>' +
+            '<path d="M 470 96 L 470 176 L 80 176 L 80 132" fill="none" stroke="' + (st === 3 ? '#EF4444' : '#00B0B9') + '" stroke-width="2.6" class="flow-fwd"/>' +
+            '<rect x="20" y="54" width="112" height="82" fill="' + (st === 0 ? '#DBEAFE' : '#EFF6FF') + '" stroke="#1D4ED8" stroke-width="' + (st === 0 ? '2.5' : '1.8') + '" class="' + (st === 0 ? 'zvs-glow' : '') + '"/>' +
             '<text x="76" y="78" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="800">ADC 同步採樣</text>' +
             '<text x="76" y="98" text-anchor="middle" fill="#1D4ED8" font-size="9.2" font-weight="700">V_bus=' + P.V_bus_V + ' V</text>' +
             '<text x="76" y="116" text-anchor="middle" fill="#C2410C" font-size="9" font-weight="700">|i_L|=' + P.I_zc_test_A + ' A</text>' +
-            '<rect x="148" y="54" width="124" height="82" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>' +
+            '<rect x="148" y="54" width="124" height="82" fill="' + (st === 1 ? '#EDE9FE' : '#F5F3FF') + '" stroke="#6D28D9" stroke-width="' + (st === 1 ? '2.5' : '1.8') + '" class="' + (st === 1 ? 'zvs-glow' : '') + '"/>' +
             '<text x="210" y="76" text-anchor="middle" fill="#6D28D9" font-size="9.8" font-weight="800">16 點 L(i) 排程</text>' +
             '<text x="210" y="96" text-anchor="middle" fill="#C2410C" font-size="9" font-weight="700">kp×' + R.s9.kp_scale.toFixed(3) + ' (f_c=' + P.fc_nom_kHz + 'k)</text>' +
             '<text x="210" y="114" text-anchor="middle" fill="#047857" font-size="8.8">未補飄至 ' + R.s9.fc_uncomp.toFixed(1) + ' kHz</text>' +
-            '<rect x="288" y="54" width="128" height="82" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.8"/>' +
+            '<rect x="288" y="54" width="128" height="82" fill="' + (st === 2 ? '#FFEDD5' : '#FFF7ED') + '" stroke="#C2410C" stroke-width="' + (st === 2 ? '2.5' : '1.8') + '" class="' + (st === 2 ? 'zvs-glow' : '') + '"/>' +
             '<text x="352" y="76" text-anchor="middle" fill="#C2410C" font-size="9.8" font-weight="800">過零 C_oss 補償</text>' +
             '<text x="352" y="96" text-anchor="middle" fill="#047857" font-size="9" font-weight="700">t_err=' + R.s9.t_err.toFixed(1) + 'ns (I_c=' + R.s9.I_crit.toFixed(2) + 'A)</text>' +
             '<text x="352" y="114" text-anchor="middle" fill="#B91C1C" font-size="8.8">固定 ' + P.t_dt_fixed_ns + 'ns 過補 ' + R.s9.overcomp.toFixed(1) + '×</text>' +
-            '<rect x="432" y="54" width="112" height="82" fill="' + (R.s9.pass ? '#ECFDF5' : '#FEF2F2') + '" stroke="' + (R.s9.pass ? '#047857' : '#B91C1C') + '" stroke-width="1.8"/>' +
+            '<rect x="432" y="54" width="112" height="82" fill="' + (R.s9.pass ? '#ECFDF5' : '#FEF2F2') + '" stroke="' + (R.s9.pass ? '#047857' : '#B91C1C') + '" stroke-width="' + (st === 3 ? '2.5' : '1.8') + '"/>' +
             '<text x="488" y="76" text-anchor="middle" fill="' + (R.s9.pass ? '#047857' : '#B91C1C') + '" font-size="9.8" font-weight="800">PWM / ISR</text>' +
             '<text x="488" y="96" text-anchor="middle" fill="#6D28D9" font-size="9" font-weight="700">' + P.f_sw_kHz + 'k (' + R.s9.T_isr.toFixed(2) + 'µs)</text>' +
             '<text x="488" y="114" text-anchor="middle" fill="' + (R.s9.pass ? '#047857' : '#B91C1C') + '" font-size="9" font-weight="700">ISR ' + P.t_isr_us + 'µs (' + R.s9.isr_pct.toFixed(1) + '%)</text>' +
-            '<rect x="180" y="160" width="200" height="32" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.6"/>' +
+            '<rect x="180" y="160" width="200" height="32" fill="#FEF2F2" stroke="#B91C1C" stroke-width="' + (st === 3 ? '2.4' : '1.6') + '" class="' + (st === 3 ? 'zvs-glow' : '') + '"/>' +
             '<text x="280" y="180" text-anchor="middle" fill="#B91C1C" font-size="9.2" font-weight="800">CMPSS / Trip-Zone 硬體保護 &lt; 400 ns</text>' +
           '</svg>';
+          var n9 = [
+            "【S1 ADC 同步採樣】每週期 " + R.s9.T_isr.toFixed(2) + " µs 在 PWM 中點同步採樣電感電流 |i_L| 與母線電壓，避開開關雜訊。",
+            "【S2 16 點 L(i) 排程】依瞬時電流查表縮放增益 kp×" + R.s9.kp_scale.toFixed(3) + "，防止滿載粉芯飽和把頻寬拉爆至 " + R.s9.fc_uncomp.toFixed(1) + " kHz。",
+            "【S3 二段式過零補償】於 |i_L|=" + P.I_zc_test_A + " A 套用真實伏秒誤差 " + R.s9.t_err.toFixed(2) + " ns，徹底免除固定死區 " + R.s9.overcomp.toFixed(2) + "× 過補振盪。",
+            "【S4 PWM 更新與硬體保護】ISR 僅佔 " + R.s9.isr_pct.toFixed(1) + "% 週期，異常過流／過壓由 CMPSS Trip-Zone 在 < 400 ns 內硬體封波！"
+          ];
+          if (note) note.textContent = n9[st];
         } else {
+          var isZvs = (st === 1), isRev8 = (st === 2);
           host.innerHTML = '<svg viewBox="0 0 560 230" style="width:100%;height:auto;display:block;">' +
-            '<line x1="24" y1="115" x2="536" y2="115" stroke="#0B1F3A" stroke-width="2.2"/>' +
+            '<path d="M 24 115 L 536 115" fill="none" stroke="#CBD5E1" stroke-width="4.5"/>' +
+            '<path d="M 65 115 L 351 115" fill="none" stroke="' + (isZvs ? '#F97316' : '#6D28D9') + '" stroke-width="3" class="' + (isRev8 ? 'flow-rev' : 'flow-fwd') + '"/>' +
+            '<path d="M 351 115 L 480 115" fill="none" stroke="' + (isZvs ? '#94A3B8' : '#10B981') + '" stroke-width="3" class="' + (isZvs ? '' : 'flow-fwd') + '"/>' +
             '<rect x="20" y="72" width="90" height="86" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>' +
             '<text x="65" y="102" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="800">V_bulk</text>' +
             '<text x="65" y="120" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700">' + P.V_bus_V + ' V</text>' +
             '<text x="65" y="138" text-anchor="middle" fill="#007E85" font-size="8.8">C_bus=' + P.C_bus_uF + 'µF</text>' +
-            '<rect x="122" y="68" width="160" height="94" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>' +
+            '<rect x="122" y="68" width="160" height="94" fill="' + (isZvs ? '#FFF7ED' : '#F5F3FF') + '" stroke="' + (isZvs ? '#F97316' : '#6D28D9') + '" stroke-width="' + (isZvs ? '2.4' : '1.8') + '" class="' + (isZvs ? 'zvs-glow' : '') + '"/>' +
             '<text x="202" y="92" text-anchor="middle" fill="#6D28D9" font-size="10" font-weight="800">LLC 諧振槽 (' + P.f_r_kHz + ' kHz)</text>' +
             '<text x="202" y="112" text-anchor="middle" fill="#C2410C" font-size="9.2" font-weight="700">Lr=' + P.L_r_uH + 'µH · Lm=' + R.s8.L_m_uH.toFixed(1) + 'µH</text>' +
             '<text x="202" y="130" text-anchor="middle" fill="#047857" font-size="9.2" font-weight="700">Cr=' + R.s8.C_r_nF.toFixed(1) + 'nF · n=' + R.s8.n_ratio.toFixed(2) + '</text>' +
-            '<text x="202" y="148" text-anchor="middle" fill="#6D28D9" font-size="8.8">Ln=' + P.Ln_ratio + ' · Q=' + R.s8.Q_llc.toFixed(3) + '</text>' +
-            '<rect x="296" y="72" width="110" height="86" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.8"/>' +
+            '<text x="202" y="148" text-anchor="middle" fill="#6D28D9" font-size="8.8">' + (isZvs ? 'ZVS 激磁抽乾 Coss!' : ('Ln=' + P.Ln_ratio + ' · Q=' + R.s8.Q_llc.toFixed(3))) + '</text>' +
+            '<rect x="296" y="72" width="110" height="86" fill="' + (isZvs ? '#F8FAFC' : '#FFF7ED') + '" stroke="#C2410C" stroke-width="1.8"/>' +
             '<text x="351" y="100" text-anchor="middle" fill="#C2410C" font-size="10" font-weight="800">同步整流 SR</text>' +
             '<text x="351" y="120" text-anchor="middle" fill="' + (R.s8.pass ? '#047857' : '#B91C1C') + '" font-size="9.4" font-weight="700">ZVS=' + R.s8.zvs_margin.toFixed(2) + '×</text>' +
             '<text x="351" y="138" text-anchor="middle" fill="#C2410C" font-size="8.8">' + R.s8.P_sr_50.toFixed(2) + ' W @50%</text>' +
-            '<rect x="420" y="72" width="120" height="86" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>' +
+            '<rect x="420" y="72" width="120" height="86" fill="#ECFDF5" stroke="#047857" stroke-width="' + (st === 3 ? '2.4' : '1.8') + '"/>' +
             '<text x="480" y="100" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="800">V_out = ' + P.V_out_V + ' V</text>' +
             '<text x="480" y="120" text-anchor="middle" fill="#1D4ED8" font-size="9.6" font-weight="700">I_out = ' + R.s1.I_out.toFixed(1) + ' A</text>' +
             '<text x="480" y="138" text-anchor="middle" fill="' + (R.s10.rows[3].pass ? '#047857' : '#B91C1C') + '" font-size="9.2" font-weight="700">50% η=' + R.s10.rows[3].eff.toFixed(2) + '%</text>' +
           '</svg>';
+          var n810 = [
+            "【S1 正半週諧振傳能】全橋 LLC 鎖定 fn=1.0 (" + P.f_r_kHz + " kHz)，正向能量經矩陣變壓器與副邊 SR 送往 " + P.V_out_V + " V 輸出。",
+            "【S2 死區 ZVS 軟切換】激磁電流 I_m,pk=" + R.s8.I_m_pk.toFixed(2) + " A 於 " + P.t_dead_llc_ns + " ns 死區內抽乾原邊 Coss（裕度 " + R.s8.zvs_margin.toFixed(2) + "×），副邊零電流關斷。",
+            "【S3 負半週諧振傳能】原邊反向諧振傳能，副邊對稱全波整流持續輸出 " + R.s1.I_out.toFixed(1) + " A。",
+            "【S4 80 PLUS Ruby 系統總覽】50% 載全機效率 " + R.s10.rows[3].eff.toFixed(3) + "%（門檻 ≥ 96.5%），總損耗 " + R.s10.rows[3].pl.toFixed(2) + " W。"
+          ];
+          if (note) note.textContent = n810[st];
         }
       }
 
@@ -669,7 +778,7 @@
         return nice * pow;
       }
 
-      function drawPlot(cvId, ptsCur, ptsBase, yMinHint, yMaxHint, xLbl, yLbl, curCol) {
+      function drawPlot(cvId, ptsCur, ptsBase, yMinHint, yMaxHint, xLbl, yLbl, curCol, cursorPhase) {
         var cv = document.getElementById(cvId);
         if (!cv || !cv.getContext) return;
         var ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
@@ -759,6 +868,24 @@
         }
         strokePts(ptsBase, "#00B0B9", [6, 4], 2.0);
         strokePts(ptsCur, curCol || "#6D28D9", [], 2.6);
+        if (typeof cursorPhase === "number" && Number.isFinite(cursorPhase) && ptsCur.length > 1) {
+          var cp = Math.max(0, Math.min(1, cursorPhase));
+          var cx = px + cp * pw;
+          var idxF = cp * (ptsCur.length - 1);
+          var i0 = Math.floor(idxF), i1 = Math.min(ptsCur.length - 1, i0 + 1), fr = idxF - i0;
+          var curVal = ptsCur[i0] + (ptsCur[i1] - ptsCur[i0]) * fr;
+          var cy = py + ph * (1 - (curVal - yMin) / Math.max(1e-6, yMax - yMin));
+          ctx.save();
+          ctx.strokeStyle = "#00B0B9"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(cx, py); ctx.lineTo(cx, py + ph); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#00B0B9";
+          ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.restore();
+          var lv = document.getElementById("wave-live-val");
+          if (lv) lv.textContent = "即時掃描 φ=" + cp.toFixed(2) + " · " + curVal.toFixed(dec);
+        }
         ctx.restore();
 
         ctx.save();
@@ -1143,8 +1270,10 @@
         document.getElementById("formula-host").innerHTML = trace;
         document.getElementById("cv1-title").textContent = wTitle;
         document.getElementById("cv2-title").textContent = gTitle;
+        lastModelR = R;
+        lastWaveMeta = { wCur: wCur, wBase: wBase, wY: wY, wXL: wXL };
         drawSchematic(curStep, R);
-        drawPlot("cv-wave", wCur, wBase, wY[0], wY[1], wXL, "", "#6D28D9");
+        drawPlot("cv-wave", wCur, wBase, wY[0], wY[1], wXL, "", "#6D28D9", animPhase);
         drawPlot("cv-gain", gCur, gBase, gY[0], gY[1], gXL, "", "#047857");
 
         document.getElementById("cmp-table").innerHTML = '<thead><tr><th>比較指標</th><th>目前設計值</th><th style="color:var(--c-cyan);">原始 5.6 kW 基準</th><th>差值 Δ</th><th>紅線判定</th></tr></thead><tbody>' +
@@ -1195,9 +1324,58 @@
         downloadFile("Flying_Cap_Workbench_Calc.json", JSON.stringify({ params: P, results: runModel(P), baseline: BASE_R }, null, 2), "application/json;charset=utf-8");
       });
 
+      // Live 60fps Animation Controls & Synced Playhead
+      var btnPlay = document.getElementById("btn-anim-play");
+      var btnSpd = document.getElementById("btn-anim-spd");
+      var speeds = [0.5, 1, 2], spdIdx = 1;
+      if (btnPlay) {
+        btnPlay.addEventListener("click", function () {
+          animPlaying = !animPlaying;
+          btnPlay.textContent = animPlaying ? "暫停動畫" : "播放動畫";
+          btnPlay.classList.toggle("on", animPlaying);
+          updateAnimButtons(curStep);
+        });
+      }
+      if (btnSpd) {
+        btnSpd.addEventListener("click", function () {
+          spdIdx = (spdIdx + 1) % speeds.length;
+          animSpeed = speeds[spdIdx];
+          btnSpd.textContent = "速度 " + animSpeed + "×";
+        });
+      }
+      document.querySelectorAll("#anim-state-btns .abtn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var s = parseInt(b.getAttribute("data-astate"), 10);
+          animPlaying = false;
+          if (btnPlay) { btnPlay.textContent = "播放動畫"; btnPlay.classList.remove("on"); }
+          animState = s;
+          animPhase = [0.15, 0.40, 0.65, 0.90][s] || 0;
+          if (lastModelR) drawSchematic(curStep, lastModelR);
+          if (lastWaveMeta) drawPlot("cv-wave", lastWaveMeta.wCur, lastWaveMeta.wBase, lastWaveMeta.wY[0], lastWaveMeta.wY[1], lastWaveMeta.wXL, "", "#6D28D9", animPhase);
+        });
+      });
+
+      function animTick(ts) {
+        if (animLastTs && animPlaying && curTab === "t1" && lastWaveMeta) {
+          var dt = Math.min(0.08, Math.max(0, (ts - animLastTs) / 1000));
+          animPhase = (animPhase + dt * 0.16 * animSpeed) % 1;
+          var nextSt = Math.min(3, Math.floor(animPhase * 4));
+          if (nextSt !== animState) {
+            animState = nextSt;
+            if (lastModelR) drawSchematic(curStep, lastModelR);
+          }
+          drawPlot("cv-wave", lastWaveMeta.wCur, lastWaveMeta.wBase, lastWaveMeta.wY[0], lastWaveMeta.wY[1], lastWaveMeta.wXL, "", "#6D28D9", animPhase);
+        }
+        animLastTs = ts;
+        if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(animTick);
+      }
+
       buildStepStrip();
       buildInputs();
       renderWorkspace();
+      if (typeof window.requestAnimationFrame === "function" && typeof document.hidden !== "undefined") {
+        window.requestAnimationFrame(animTick);
+      }
     })();
   </script>
 </body>
