@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.6 kW 雙相矩陣 LLC DC/DC 工程工作站｜六色公式系統 × 四大頁籤</title>
+  <style>
+    :root {
+      --bg: #FFFFFF; --surface: #F8FAFC; --border: #CBD5E1; --border-dk: #94A3B8;
+      --ink: #0B1F3A; --ink-sub: #334155; --muted: #64748B;
+      --c-blue: #1D4ED8;   --c-blue-b: #3B82F6;   --c-blue-bg: #EFF6FF;
+      --c-purple: #6D28D9; --c-purple-b: #8B5CF6; --c-purple-bg: #F5F3FF;
+      --c-orange: #C2410C; --c-orange-b: #F97316; --c-orange-bg: #FFF7ED;
+      --c-green: #047857;  --c-green-b: #10B981;  --c-green-bg: #ECFDF5;
+      --c-red: #B91C1C;    --c-red-b: #EF4444;    --c-red-bg: #FEF2F2;
+      --c-cyan: #007E85;   --c-cyan-b: #00B0B9;   --c-cyan-bg: #EFFAFB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 13.5px; line-height: 1.5; border-top: 3px solid var(--c-cyan-b);
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30; background: #FFFFFF;
+      border-bottom: 1px solid var(--border); padding: 10px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-tag {
+      font-size: 11px; font-weight: 800; padding: 2px 7px;
+      background: var(--c-cyan-bg); color: var(--c-cyan); border: 1px solid var(--c-cyan-b);
+    }
+    .brand-title { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .lg {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+      padding: 2px 7px; border: 1px solid var(--border); background: #FFF;
+    }
+    .lg-dot { width: 8px; height: 8px; display: inline-block; }
+    .lg.b { color: var(--c-blue); border-color: var(--c-blue-b); background: var(--c-blue-bg); }
+    .lg.p { color: var(--c-purple); border-color: var(--c-purple-b); background: var(--c-purple-bg); }
+    .lg.o { color: var(--c-orange); border-color: var(--c-orange-b); background: var(--c-orange-bg); }
+    .lg.g { color: var(--c-green); border-color: var(--c-green-b); background: var(--c-green-bg); }
+    .lg.r { color: var(--c-red); border-color: var(--c-red-b); background: var(--c-red-bg); }
+    .lg.c { color: var(--c-cyan); border-color: var(--c-cyan-b); background: var(--c-cyan-bg); }
+
+    .top-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      padding: 5px 11px; font-size: 12px; font-weight: 700; border: 1px solid var(--border);
+      background: #FFF; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn:hover { border-color: var(--c-cyan-b); color: var(--c-cyan); }
+    .btn-cyan { background: var(--c-cyan-b); border-color: var(--c-cyan-b); color: #FFF; }
+    .btn-cyan:hover { background: var(--c-cyan); border-color: var(--c-cyan); color: #FFF; }
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: #FFF; }
+    .btn-ink:hover { background: #1E3A5F; color: #FFF; }
+
+    .step-strip {
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      border-bottom: 1px solid var(--border); background: var(--surface);
+    }
+    .st-tab {
+      border: 0; border-right: 1px solid var(--border); background: transparent;
+      padding: 9px 8px; font-size: 12px; font-weight: 700; color: var(--ink-sub);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .st-tab:last-child { border-right: 0; }
+    .st-tab.active { background: #FFF; color: var(--c-cyan); box-shadow: inset 0 -3px 0 var(--c-cyan-b); }
+    .sdot { width: 7px; height: 7px; background: var(--c-green-b); display: inline-block; }
+    .sdot.fail { background: var(--c-red-b); }
+
+    .workbench { display: grid; grid-template-columns: 330px 1fr; min-height: calc(100vh - 104px); }
+    .param-pane { border-right: 1px solid var(--border); background: var(--surface); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .param-group { border: 1px solid var(--border); background: #FFF; }
+    .pg-head {
+      padding: 7px 10px; font-size: 11.5px; font-weight: 800; display: flex; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .pg-head.blue { background: var(--c-blue-bg); color: var(--c-blue); border-left: 3px solid var(--c-blue-b); }
+    .pg-head.purple { background: var(--c-purple-bg); color: var(--c-purple); border-left: 3px solid var(--c-purple-b); }
+    .pg-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 9px; }
+    .inp-row { display: flex; flex-direction: column; gap: 3px; }
+    .inp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; }
+    .inp-lbl { font-weight: 700; }
+    .inp-lbl.b { color: var(--c-blue); }
+    .inp-lbl.p { color: var(--c-purple); }
+    .inp-num {
+      width: 78px; padding: 2px 5px; font-family: ui-monospace, Menlo, monospace;
+      font-size: 12px; font-weight: 700; text-align: right; border: 1px solid var(--border); background: #FFF;
+    }
+    .inp-num.b { color: var(--c-blue); border-color: var(--c-blue-b); background: var(--c-blue-bg); }
+    .inp-num.p { color: var(--c-purple); border-color: var(--c-purple-b); background: var(--c-purple-bg); }
+    .inp-rng { width: 100%; margin: 0; accent-color: var(--c-cyan-b); }
+    .inp-rng.b { accent-color: var(--c-blue-b); }
+    .inp-rng.p { accent-color: var(--c-purple-b); }
+    .in-base { font-size: 10.5px; color: var(--c-cyan); font-family: ui-monospace, Menlo, monospace; }
+
+    .quick-out { border: 1px solid var(--border); background: #FFF; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+    .qo-row { display: flex; justify-content: space-between; font-size: 11.5px; border-bottom: 1px dashed #E2E8F0; padding-bottom: 4px; }
+    .qo-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .qo-row strong { font-family: ui-monospace, Menlo, monospace; color: var(--c-orange); }
+    .qo-row.res strong { color: var(--c-green); }
+    .qo-row.err strong { color: var(--c-red); }
+
+    .right-pane { padding: 16px 20px 36px; display: flex; flex-direction: column; gap: 14px; }
+    .stage-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .stage-bar h1 { margin: 2px 0 0; font-size: 18px; }
+    .stage-badge {
+      font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 800; padding: 4px 10px;
+      background: var(--c-green-bg); color: var(--c-green); border: 1px solid var(--c-green-b);
+    }
+    .stage-badge.fail { background: var(--c-red-bg); color: var(--c-red); border-color: var(--c-red-b); }
+
+    .func-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); background: var(--surface); }
+    .ftab {
+      border: 0; border-right: 1px solid var(--border); background: transparent; padding: 9px 10px;
+      font-size: 12.5px; font-weight: 800; color: var(--ink-sub); cursor: pointer;
+    }
+    .ftab:last-child { border-right: 0; }
+    .ftab.active { background: #FFF; color: var(--c-cyan); box-shadow: inset 0 -3px 0 var(--c-cyan-b); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .kpi { border: 1px solid var(--border); padding: 9px 11px; background: #FFF; border-top-width: 3px; }
+    .kpi.o { border-top-color: var(--c-orange-b); }
+    .kpi.g { border-top-color: var(--c-green-b); }
+    .kpi.r { border-top-color: var(--c-red-b); background: var(--c-red-bg); }
+    .kpi.c { border-top-color: var(--c-cyan-b); background: var(--c-cyan-bg); }
+    .kpi-k { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .kpi-v { font-size: 16.5px; font-weight: 800; font-family: ui-monospace, Menlo, monospace; margin: 3px 0 2px; }
+    .kpi.o .kpi-v { color: var(--c-orange); }
+    .kpi.g .kpi-v { color: var(--c-green); }
+    .kpi.r .kpi-v { color: var(--c-red); }
+    .kpi.c .kpi-v { color: var(--c-cyan); }
+    .kpi-b { font-size: 11px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
+    .tab-panel.active { display: flex; }
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .box { border: 1px solid var(--border); background: #FFF; }
+    .box-head {
+      padding: 7px 11px; border-bottom: 1px solid var(--border); background: var(--surface);
+      font-size: 11.5px; font-weight: 800; display: flex; justify-content: space-between; align-items: center;
+    }
+    .formula-block { padding: 12px 14px; font-size: 13px; line-height: 1.95; }
+    .tk-b, .tk-p, .tk-o, .tk-g, .tk-r, .tk-c {
+      display: inline-block; padding: 0 5px; font-family: ui-monospace, Menlo, monospace; font-weight: 700; border: 1px solid transparent;
+    }
+    .tk-b { color: var(--c-blue); background: var(--c-blue-bg); border-color: var(--c-blue-b); }
+    .tk-p { color: var(--c-purple); background: var(--c-purple-bg); border-color: var(--c-purple-b); }
+    .tk-o { color: var(--c-orange); background: var(--c-orange-bg); border-color: var(--c-orange-b); }
+    .tk-g { color: var(--c-green); background: var(--c-green-bg); border-color: var(--c-green-b); }
+    .tk-r { color: var(--c-red); background: var(--c-red-bg); border-color: var(--c-red-b); }
+    .tk-c { color: var(--c-cyan); background: var(--c-cyan-bg); border-color: var(--c-cyan-b); }
+
+    canvas.plot { width: 100%; height: auto; display: block; background: #FFF; }
+    .cmp-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .cmp-tbl th, .cmp-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    .cmp-tbl th { background: var(--surface); font-weight: 800; }
+    .limit-list { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .limit-item { padding: 9px 11px; border-left: 3px solid var(--c-cyan-b); background: var(--surface); font-size: 12.5px; }
+    .limit-item.warn { border-left-color: var(--c-red-b); background: var(--c-red-bg); color: #7F1D1D; }
+
+    .quiz-grid { padding: 12px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .q-card { border: 1px solid var(--border); padding: 10px 12px; background: #FFF; }
+    .q-title { font-weight: 800; font-size: 12.5px; margin-bottom: 6px; }
+    .q-opt { display: block; margin: 4px 0; font-size: 12px; cursor: pointer; }
+    .q-res { margin-top: 6px; font-size: 11.5px; font-weight: 700; }
+    .q-res.ok { color: var(--c-green); }
+    .q-res.no { color: var(--c-red); }
+
+    @media (max-width: 1080px) {
+      .workbench { grid-template-columns: 1fr; }
+      .param-pane { border-right: 0; border-bottom: 1px solid var(--border); }
+      .split-2, .kpi-grid, .quiz-grid { grid-template-columns: 1fr; }
+      .step-strip { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tag">DC/DC MATRIX LLC</span>
+      <span class="brand-title">5.6 kW 雙相交錯矩陣 LLC 隔離 DC/DC 工程工作站（400 V → 54 V）</span>
+    </div>
+    <div class="legend" aria-label="六色數值語意規範">
+      <span class="lg b"><span class="lg-dot" style="background:var(--c-blue-b);"></span>電氣邊界 (Vbulk/Vout/Pout)</span>
+      <span class="lg p"><span class="lg-dot" style="background:var(--c-purple-b);"></span>設計參數 (fr/Ln/Lr/SR/Cout)</span>
+      <span class="lg o"><span class="lg-dot" style="background:var(--c-orange-b);"></span>中間計算值</span>
+      <span class="lg g"><span class="lg-dot" style="background:var(--c-green-b);"></span>計算結果 PASS</span>
+      <span class="lg r"><span class="lg-dot" style="background:var(--c-red-b);"></span>超限警示</span>
+      <span class="lg c"><span class="lg-dot" style="background:var(--c-cyan-b);"></span>5.6 kW 基準</span>
+    </div>
+    <div class="top-btns">
+      <a class="btn" href="./index.html">← 規格書總頁</a>
+      <a class="btn" id="btn-doc" href="./DCDC_LLC_5k6W_教學講義與量產設計準則.md">讀 DC/DC 講義 (.md)</a>
+      <button class="btn btn-cyan" id="btn-reset" type="button">還原 5.6 kW 基準</button>
+      <button class="btn btn-ink" id="btn-export-md" type="button">匯出計算書 (.md)</button>
+      <button class="btn" id="btn-export-json" type="button">JSON</button>
+    </div>
+  </header>
+
+  <nav class="step-strip" id="step-strip" aria-label="6 步驟 DC/DC 設計流程"></nav>
+
+  <div class="workbench">
+    <aside class="param-pane">
+      <div class="param-group">
+        <div class="pg-head blue"><span>系統電氣條件（藍色）</span><span class="mono">SPEC INPUT</span></div>
+        <div class="pg-body" id="blue-inputs"></div>
+      </div>
+      <div class="param-group">
+        <div class="pg-head purple"><span>工程師設計參數（紫色）</span><span class="mono">DESIGN VAR</span></div>
+        <div class="pg-body" id="purple-inputs"></div>
+      </div>
+      <div class="quick-out" id="quick-out"></div>
+    </aside>
+
+    <main class="right-pane">
+      <div class="stage-bar">
+        <div>
+          <div class="mono" id="st-code" style="font-size:11.5px;color:var(--c-cyan);font-weight:700;">STEP 01 / 06</div>
+          <h1 id="st-title">Step 01｜系統規格、匝比與雙相矩陣分配</h1>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="st-badge" class="stage-badge">PASS</span>
+          <button class="btn" id="btn-prev" type="button">← 上一步</button>
+          <button class="btn btn-ink" id="btn-next" type="button">下一步 →</button>
+        </div>
+      </div>
+
+      <div class="func-tabs" role="tablist" aria-label="四大功能頁籤">
+        <button class="ftab active" role="tab" aria-selected="true" data-tab="t1" type="button">1. 線路與波形</button>
+        <button class="ftab" role="tab" aria-selected="false" data-tab="t2" type="button">2. 增益與公式</button>
+        <button class="ftab" role="tab" aria-selected="false" data-tab="t3" type="button">3. 工況比較</button>
+        <button class="ftab" role="tab" aria-selected="false" data-tab="t4" type="button">4. 原理與限制</button>
+      </div>
+
+      <div class="kpi-grid" id="kpi-strip"></div>
+
+      <section id="panel-t1" class="tab-panel active">
+        <div class="split-2">
+          <div class="box">
+            <div class="box-head"><span>DC/DC TOPOLOGY（對應級向量線路圖）</span><span class="mono" style="color:var(--c-cyan);">6-COLOR CODED</span></div>
+            <div id="svg-host"></div>
+          </div>
+          <div class="box">
+            <div class="box-head"><span id="cv1-title">TIME-DOMAIN WAVEFORM（即時波形 vs 原始基準）</span><span class="mono" style="color:var(--c-cyan);">虛線 = 原始基準</span></div>
+            <canvas id="cv-wave" class="plot" width="540" height="250"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-t2" class="tab-panel">
+        <div class="box">
+          <div class="box-head"><span>STEP-BY-STEP FORMULA &amp; SUBSTITUTION（六色代入推導）</span><span class="mono">LIVE TRACE</span></div>
+          <div id="formula-host" class="formula-block"></div>
+        </div>
+        <div class="box">
+          <div class="box-head"><span id="cv2-title">GAIN / CHARACTERISTIC CURVE（特性曲線 vs 原始基準）</span><span class="mono" style="color:var(--c-cyan);">虛線 = 原始基準</span></div>
+          <canvas id="cv-gain" class="plot" width="880" height="245"></canvas>
+        </div>
+      </section>
+
+      <section id="panel-t3" class="tab-panel">
+        <div class="box">
+          <div class="box-head"><span>DESIGN COMPARISON（目前設計 vs 原始 5.6 kW 基準與差值 Δ）</span><span class="mono" style="color:var(--c-cyan);">BASELINE DIFF</span></div>
+          <div style="overflow-x:auto;"><table class="cmp-tbl" id="cmp-table"></table></div>
+        </div>
+        <div class="box">
+          <div class="box-head"><span>DC/DC 5%–100% 損耗與效率帳本（支撐 80 PLUS Ruby）</span><span class="mono">400 V → 54 V</span></div>
+          <div style="overflow-x:auto;"><table class="cmp-tbl" id="eff-table"></table></div>
+        </div>
+      </section>
+
+      <section id="panel-t4" class="tab-panel">
+        <div class="box">
+          <div class="box-head"><span>PHYSICS &amp; PRODUCTION LIMITS（物理機制、紅線與量產盲點）</span><span class="mono">DESIGN GUIDELINE</span></div>
+          <div id="limits-host" class="limit-list"></div>
+        </div>
+        <div class="box">
+          <div class="box-head">
+            <span>DC/DC 認證隨堂測驗（8 題即時計分）</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="quiz-score" class="mono" style="color:var(--c-cyan);">尚未批改</span>
+              <button class="btn btn-cyan" id="btn-grade" type="button">批改計分</button>
+            </div>
+          </div>
+          <div class="quiz-grid" id="quiz-host"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        var docLink = document.getElementById("btn-doc");
+        if (docLink) docLink.href = "./md_viewer.html?file=" + encodeURIComponent("./DCDC_LLC_5k6W_教學講義與量產設計準則.md");
+      }
+
+      var BASELINE = {
+        P_out_W: 5600, V_bulk_V: 400, V_out_V: 54.0,
+        n_phases: 2, n_sub_tx: 2,
+        f_r_kHz: 350, Ln_ratio: 10.0, L_r_uH: 5.16, fn_op: 1.00,
+        t_dead_ns: 40, Cotr_pF: 205, Ctx_pF: 40,
+        Np_turns: 10, Ae_cm2: 2.20, copper_oz: 2.0,
+        R_sr_mohm: 1.8, n_sr_par: 8, Cout_uF: 4700, Resr_mohm: 1.2, t_loop_us: 40,
+        cr_tol_pct: 2.0, P_burst_idle_W: 3.2
+      };
+      var P = Object.assign({}, BASELINE);
+      var curStep = 1, curTab = "t1";
+
+      var STEPS = [
+        { id: 1, short: "01 規格匝比", title: "Step 01｜系統規格、匝比與雙相矩陣分配",
+          blue: [["P_out_W","P_out (W)",1000,10000,100],["V_bulk_V","V_bulk (V)",360,440,5],["V_out_V","V_out (V)",12,60,0.5]],
+          purple: [["n_phases","交錯相數",1,4,1],["n_sub_tx","每相矩陣子變壓器",1,4,1],["f_r_kHz","諧振頻率 f_r (kHz)",150,500,10]] },
+        { id: 2, short: "02 諧振FHA", title: "Step 02｜諧振槽 (Lr, Lm, Cr, Q) 與 FHA 增益",
+          blue: [["V_bulk_V","V_bulk (V)",360,440,5],["V_out_V","V_out (V)",12,60,0.5],["P_out_W","P_out (W)",1000,10000,100]],
+          purple: [["f_r_kHz","f_r (kHz)",150,500,10],["Ln_ratio","電感比 Ln",3,15,0.5],["L_r_uH","諧振 L_r (µH)",2.0,14.0,0.08],["fn_op","工作點 fn = fs/fr",0.75,1.30,0.01]] },
+        { id: 3, short: "03 原邊ZVS", title: "Step 03｜原邊 ZVS 軟切換與死區電荷裕度",
+          blue: [["V_bulk_V","V_bulk (V)",360,440,5],["P_out_W","P_out (W)",1000,10000,100]],
+          purple: [["f_r_kHz","f_r (kHz)",150,500,10],["Ln_ratio","電感比 Ln",3,15,0.5],["L_r_uH","諧振 L_r (µH)",2.0,14.0,0.08],["t_dead_ns","死區 t_dead (ns)",20,100,2],["Cotr_pF","單管 Co(tr) (pF)",100,450,5],["Ctx_pF","變壓器 C_tx (pF)",10,120,5]] },
+        { id: 4, short: "04 矩陣變壓器", title: "Step 04｜矩陣平面變壓器磁通 B_max 與鄰近效應",
+          blue: [["V_bulk_V","V_bulk (V)",360,440,5],["P_out_W","P_out (W)",1000,10000,100]],
+          purple: [["f_r_kHz","f_r (kHz)",150,500,10],["n_sub_tx","每相子變壓器數",1,4,1],["Np_turns","單顆原邊匝數 Np",4,16,1],["Ae_cm2","磁芯截面積 Ae (cm²)",1.2,4.5,0.1],["copper_oz","PCB 單層銅厚 (oz)",1.0,4.0,0.5]] },
+        { id: 5, short: "05 同步整流", title: "Step 05｜副邊同步整流 (SR) 與 GPU 10%↔90% 瞬態",
+          blue: [["V_out_V","V_out (V)",12,60,0.5],["P_out_W","P_out (W)",1000,10000,100]],
+          purple: [["R_sr_mohm","SR R_DS(on) (mΩ)",0.8,5.0,0.1],["n_sr_par","全機 SR 並聯數",4,16,2],["Cout_uF","輸出電容 C_out (µF)",1500,10000,100],["Resr_mohm","總 ESR (mΩ)",0.5,4.0,0.1],["t_loop_us","閉環響應 (µs)",15,100,5]] },
+        { id: 6, short: "06 均流效率", title: "Step 06｜雙相均流容差、5% Burst 與 DC/DC 效率帳本",
+          blue: [["P_out_W","P_out (W)",1000,10000,100],["V_out_V","V_out (V)",12,60,0.5],["V_bulk_V","V_bulk (V)",360,440,5]],
+          purple: [["cr_tol_pct","Cr 容差 (±%)",0.5,8.0,0.5],["Ln_ratio","電感比 Ln",3,15,0.5],["P_burst_idle_W","5% Burst 固定損 (W)",1.5,10.0,0.2],["R_sr_mohm","SR R_DS(on) (mΩ)",0.8,5.0,0.1]] }
+      ];
+
+      function llcGain(fn, ln, q) {
+        var a = 1 + (1 / ln) * (1 - 1 / (fn * fn));
+        var b = q * (fn - 1 / fn);
+        return 1 / Math.sqrt(a * a + b * b);
+      }
+
+      function runModel(cfg) {
+        var P_out = cfg.P_out_W, V_bulk = cfg.V_bulk_V, V_out = cfg.V_out_V;
+        var n_ph = Math.max(1, Math.round(cfg.n_phases));
+        var n_sub = Math.max(1, Math.round(cfg.n_sub_tx));
+        var I_out = P_out / V_out;
+        var P_ph = P_out / n_ph;
+        var I_out_ph = I_out / n_ph;
+        var n_ratio = V_bulk / V_out;
+        var n_sub_ratio = n_ratio / n_sub;
+        var V_pri_sub = V_bulk / n_sub;
+        var s1 = { I_out: I_out, P_ph: P_ph, I_out_ph: I_out_ph, n_ratio: n_ratio, n_sub_ratio: n_sub_ratio, V_pri_sub: V_pri_sub, pass: I_out_ph <= 70 && n_sub_ratio >= 1.5 };
+
+        var f_r = cfg.f_r_kHz * 1e3, L_r = cfg.L_r_uH * 1e-6, L_m = L_r * cfg.Ln_ratio;
+        var C_r = 1 / (Math.pow(2 * Math.PI * f_r, 2) * L_r);
+        var f_m_kHz = cfg.f_r_kHz / Math.sqrt(1 + cfg.Ln_ratio);
+        var R_load_ph = (V_out * V_out) / P_ph;
+        var R_ac = (8 / (Math.PI * Math.PI)) * n_ratio * n_ratio * R_load_ph;
+        var Z_r = Math.sqrt(L_r / C_r);
+        var Q_llc = Z_r / R_ac;
+        var M_op = llcGain(cfg.fn_op, cfg.Ln_ratio, Q_llc);
+        var V_out_op = (V_bulk / n_ratio) * M_op;
+        // Find peak gain frequency for inductive-region check
+        var f_peak = 0.4, M_peak = 0;
+        for (var k = 0; k <= 120; k++) {
+          var fx = 0.40 + (k / 120) * 0.70;
+          var mx = llcGain(fx, cfg.Ln_ratio, Q_llc);
+          if (mx > M_peak) { M_peak = mx; f_peak = fx; }
+        }
+        var in_inductive = cfg.fn_op >= f_peak * 1.05;
+        var s2 = { L_m_uH: L_m * 1e6, C_r_nF: C_r * 1e9, f_m_kHz: f_m_kHz, R_ac: R_ac, Z_r: Z_r, Q_llc: Q_llc, M_op: M_op, V_out_op: V_out_op, f_peak: f_peak, M_peak: M_peak, in_inductive: in_inductive, pass: in_inductive && Q_llc <= 0.65 };
+
+        var I_m_pk = V_bulk / (4 * L_m * f_r);
+        var Q_avail_nC = I_m_pk * cfg.t_dead_ns;
+        var C_eq_pF = 2 * cfg.Cotr_pF + cfg.Ctx_pF;
+        var Q_req_nC = C_eq_pF * 1e-3 * V_bulk;
+        var zvs_margin = Q_avail_nC / Math.max(1e-6, Q_req_nC);
+        var I_load_pk = (Math.PI / 2) * P_ph / V_bulk;
+        var I_r_rms = Math.sqrt(0.5 * I_load_pk * I_load_pk + (1 / 3) * I_m_pk * I_m_pk);
+        var s3 = { I_m_pk: I_m_pk, Q_avail_nC: Q_avail_nC, C_eq_pF: C_eq_pF, Q_req_nC: Q_req_nC, zvs_margin: zvs_margin, I_load_pk: I_load_pk, I_r_rms: I_r_rms, pass: zvs_margin >= 1.20 };
+
+        var B_max_mT = (V_pri_sub / (4 * f_r * cfg.Np_turns * (cfg.Ae_cm2 * 1e-4))) * 1e3;
+        var skin_mm = 66.1 / Math.sqrt(f_r);
+        var cu_mm = cfg.copper_oz * 0.035;
+        var cu_ratio = cu_mm / skin_mm;
+        var P_core_W = n_ph * n_sub * 1.35 * Math.pow(B_max_mT / 65, 2.5) * Math.pow(cfg.f_r_kHz / 350, 1.4) * (cfg.Ae_cm2 / 2.2);
+        var P_cu_W = n_ph * Math.pow(I_r_rms, 2) * (0.042 / Math.max(0.5, cfg.copper_oz / 2.0)) * (1 + 0.18 * cu_ratio * cu_ratio);
+        var s4 = { B_max_mT: B_max_mT, skin_mm: skin_mm, cu_mm: cu_mm, cu_ratio: cu_ratio, P_core_W: P_core_W, P_cu_W: P_cu_W, P_tx_tot: P_core_W + P_cu_W, pass: B_max_mT <= 75 && cu_ratio <= 1.25 };
+
+        var I_sr_50_rms = ((P_out * 0.5) / V_out) * 1.11;
+        var R_sr_eff_mohm = (cfg.R_sr_mohm / (cfg.n_sr_par / 2)) * 1.25;
+        var P_sr_50 = I_sr_50_rms * I_sr_50_rms * (R_sr_eff_mohm * 1e-3) * 2;
+        var dI_step = I_out * 0.80;
+        var dV_cap = (dI_step * (cfg.t_loop_us * 1e-6)) / (2 * (cfg.Cout_uF * 1e-6));
+        var dV_esr = dI_step * (cfg.Resr_mohm * 1e-3);
+        var dV_tot = dV_cap + dV_esr;
+        var dV_pct = (dV_tot / V_out) * 100;
+        var s5 = { I_sr_50_rms: I_sr_50_rms, R_sr_eff_mohm: R_sr_eff_mohm, P_sr_50: P_sr_50, dI_step: dI_step, dV_cap: dV_cap, dV_esr: dV_esr, dV_tot: dV_tot, dV_pct: dV_pct, pass: dV_pct <= 3.0 && P_sr_50 <= 12.0 };
+
+        // Step 6: 2-phase tolerance sharing + 5-point DC/DC efficiency
+        var fr_shift_pct = cfg.cr_tol_pct * 0.5;
+        var M_hi = llcGain(1 + fr_shift_pct / 100, cfg.Ln_ratio, Q_llc);
+        var M_lo = llcGain(1 - fr_shift_pct / 100, cfg.Ln_ratio, Q_llc);
+        var imbal_uncomp_pct = Math.min(85, Math.abs(M_lo - M_hi) / Math.max(0.01, M_op) * 100 * 6.5);
+        var imbal_shared_pct = imbal_uncomp_pct * 0.14;
+        var P_pri_cond_50 = n_ph * Math.pow(I_r_rms * 0.5, 2) * 0.032 * 2;
+        var P_circ_delta = Math.max(0, (10 / cfg.Ln_ratio - 1) * 14.0);
+        var rows = [5, 10, 20, 50, 100].map(function (lp) {
+          var po = P_out * (lp / 100);
+          var f = lp / 50;
+          var pFix = lp <= 10 ? cfg.P_burst_idle_W : (P_core_W + 4.5 + P_circ_delta);
+          var pCond = (P_sr_50 + P_pri_cond_50 + 10.5 * (P_out / 5600)) * f * f;
+          var pSw = (lp <= 10 ? 1.8 : 4.2) * (cfg.f_r_kHz / 350);
+          var pl = pFix + pCond + pSw;
+          var eff = (po / (po + pl)) * 100;
+          var lim = lp === 5 ? 95.5 : (lp === 10 ? 96.5 : (lp === 20 ? 97.8 : (lp === 50 ? 98.3 : 97.2)));
+          return { lp: lp, po: po, pl: pl, eff: eff, lim: lim, pass: eff >= lim };
+        });
+        var s6 = { fr_shift_pct: fr_shift_pct, imbal_uncomp_pct: imbal_uncomp_pct, imbal_shared_pct: imbal_shared_pct, P_circ_delta: P_circ_delta, rows: rows, pass: imbal_shared_pct <= 5.0 && rows[3].pass };
+
+        return { s1: s1, s2: s2, s3: s3, s4: s4, s5: s5, s6: s6 };
+      }
+
+      var BASE_R = runModel(BASELINE);
+
+      function buildStepStrip() {
+        var strip = document.getElementById("step-strip");
+        strip.innerHTML = STEPS.map(function (s) {
+          return '<button class="st-tab' + (s.id === curStep ? ' active' : '') + '" data-step="' + s.id + '" type="button"><span class="sdot" id="sdot-' + s.id + '"></span>' + s.short + '</button>';
+        }).join("");
+        strip.querySelectorAll(".st-tab").forEach(function (b) {
+          b.addEventListener("click", function () { setStep(parseInt(b.getAttribute("data-step"), 10)); });
+        });
+      }
+
+      function buildInputs() {
+        var st = STEPS[curStep - 1];
+        function renderGrp(hostId, arr, cls) {
+          var host = document.getElementById(hostId);
+          host.innerHTML = arr.map(function (it) {
+            var k = it[0], lbl = it[1], mn = it[2], mx = it[3], step = it[4];
+            var v = P[k], bv = BASELINE[k];
+            var diffTxt = Math.abs(v - bv) > 1e-6 ? ("基準 " + bv + " → 已改") : ("基準 " + bv);
+            return '<div class="inp-row">' +
+              '<div class="inp-top"><label class="inp-lbl ' + cls + '" for="num-' + k + '">' + lbl + '</label>' +
+              '<input class="inp-num ' + cls + '" id="num-' + k + '" type="number" min="' + mn + '" max="' + mx + '" step="' + step + '" value="' + v + '" /></div>' +
+              '<input class="inp-rng ' + cls + '" id="rng-' + k + '" type="range" min="' + mn + '" max="' + mx + '" step="' + step + '" value="' + v + '" />' +
+              '<div class="in-base" id="bas-' + k + '">' + diffTxt + '</div></div>';
+          }).join("");
+          arr.forEach(function (it) {
+            var k = it[0], mn = it[2], mx = it[3], bv = BASELINE[k];
+            var num = document.getElementById("num-" + k), rng = document.getElementById("rng-" + k), bas = document.getElementById("bas-" + k);
+            function sync(val) {
+              var nv = parseFloat(val);
+              if (!Number.isFinite(nv)) return;
+              nv = Math.max(mn, Math.min(mx, nv));
+              P[k] = nv; num.value = nv; rng.value = nv;
+              if (bas) bas.textContent = Math.abs(nv - bv) > 1e-6 ? ("基準 " + bv + " → 已改") : ("基準 " + bv);
+              renderWorkspace();
+            }
+            rng.addEventListener("input", function () { sync(rng.value); });
+            num.addEventListener("change", function () { sync(num.value); });
+          });
+        }
+        renderGrp("blue-inputs", st.blue, "b");
+        renderGrp("purple-inputs", st.purple, "p");
+      }
+
+      function setStep(n) {
+        curStep = Math.max(1, Math.min(6, n));
+        document.querySelectorAll(".st-tab").forEach(function (b) { b.classList.toggle("active", parseInt(b.getAttribute("data-step"), 10) === curStep); });
+        buildInputs();
+        renderWorkspace();
+      }
+
+      function tk(c, txt) { return '<span class="tk-' + c + '">' + txt + '</span>'; }
+
+      function niceStep(range, ticks) {
+        var rough = range / Math.max(1, ticks);
+        var pow = Math.pow(10, Math.floor(Math.log10(Math.max(1e-9, rough))));
+        var frac = rough / pow;
+        var nice = frac <= 1 ? 1 : (frac <= 2 ? 2 : (frac <= 2.5 ? 2.5 : (frac <= 5 ? 5 : 10)));
+        return nice * pow;
+      }
+
+      function drawPlot(cvId, ptsCur, ptsBase, yMinHint, yMaxHint, xLbl, yLbl, curCol) {
+        var cv = document.getElementById(cvId);
+        if (!cv || !cv.getContext) return;
+        var ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+        ctx.clearRect(0, 0, W, H);
+
+        var dMin = Infinity, dMax = -Infinity;
+        var allPts = ptsCur.concat(ptsBase);
+        for (var a = 0; a < allPts.length; a++) {
+          var val = allPts[a];
+          if (Number.isFinite(val)) { if (val < dMin) dMin = val; if (val > dMax) dMax = val; }
+        }
+        if (!Number.isFinite(dMin) || !Number.isFinite(dMax)) { dMin = yMinHint; dMax = yMaxHint; }
+
+        var isSym = (Math.abs(yMinHint + yMaxHint) < 1e-6 && yMaxHint > 0);
+        var yMin, yMax;
+        if (isSym) {
+          var peak = Math.max(Math.abs(dMin), Math.abs(dMax), 1e-3) * 1.15;
+          var stepS = niceStep(peak, 4);
+          yMax = Math.ceil(peak / stepS) * stepS;
+          yMin = -yMax;
+        } else {
+          var rawMin = Math.min(dMin, yMinHint), rawMax = Math.max(dMax, yMaxHint);
+          var span = Math.max(1e-3, rawMax - rawMin);
+          if (dMax > yMaxHint) rawMax = dMax + span * 0.14;
+          if (dMin < yMinHint) rawMin = dMin - span * 0.14;
+          var step = niceStep(rawMax - rawMin, 4);
+          yMin = (yMinHint === 0 && dMin >= 0) ? 0 : Math.floor(rawMin / step) * step;
+          yMax = Math.ceil(rawMax / step) * step;
+          if (yMax <= yMin) yMax = yMin + 1;
+        }
+
+        var px = 58, py = 28, pw = W - 76, ph = H - 56;
+        var dec = (yMax - yMin) >= 40 ? 0 : ((yMax - yMin) >= 4 ? 1 : 2);
+
+        ctx.save();
+        ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left";
+        ctx.fillStyle = "#007E85"; ctx.fillText("--- 原始基準 (5.6 kW)", px, 16);
+        ctx.fillStyle = curCol || "#6D28D9"; ctx.fillText("─── 目前設計", px + 148, 16);
+        ctx.fillStyle = "#64748B"; ctx.font = "10.5px monospace"; ctx.textAlign = "right";
+        ctx.fillText((yLbl ? yLbl + " " : "") + "[" + yMin.toFixed(dec) + ", " + yMax.toFixed(dec) + "]", px + pw, 16);
+        ctx.restore();
+
+        ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
+        ctx.save(); ctx.fillStyle = "#4E6075"; ctx.font = "11px monospace"; ctx.textAlign = "right";
+        for (var i = 0; i <= 4; i++) {
+          var gy = py + (ph * i) / 4;
+          ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke();
+          ctx.fillText((yMax - (yMax - yMin) * i / 4).toFixed(dec), px - 6, gy + 4);
+        }
+        ctx.restore();
+
+        if (yMin < 0 && yMax > 0) {
+          var zy = py + ph * (1 - (0 - yMin) / (yMax - yMin));
+          ctx.save(); ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(px, zy); ctx.lineTo(px + pw, zy); ctx.stroke(); ctx.restore();
+        }
+        ctx.strokeStyle = "#0B1F3A"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + ph); ctx.lineTo(px + pw, py + ph); ctx.stroke();
+
+        ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+        function strokePts(arr, col, dash, lw) {
+          ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash);
+          ctx.beginPath();
+          for (var j = 0; j < arr.length; j++) {
+            var x = px + (j / Math.max(1, arr.length - 1)) * pw;
+            var y = py + ph * (1 - (arr[j] - yMin) / Math.max(1e-6, yMax - yMin));
+            if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke(); ctx.restore();
+        }
+        strokePts(ptsBase, "#00B0B9", [6, 4], 2.0);
+        strokePts(ptsCur, curCol || "#6D28D9", [], 2.6);
+        ctx.restore();
+
+        ctx.save(); ctx.fillStyle = "#0B1F3A"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(xLbl, px + pw / 2, H - 8); ctx.restore();
+      }
+
+      function drawSchematic(step, R) {
+        var host = document.getElementById("svg-host");
+        if (step === 4) {
+          host.innerHTML = '<svg viewBox="0 0 540 230" style="width:100%;height:auto;display:block;">' +
+            '<line x1="28" y1="115" x2="512" y2="115" stroke="#0B1F3A" stroke-width="2"/>' +
+            '<rect x="26" y="64" width="106" height="102" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>' +
+            '<text x="79" y="96" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="800">原邊串聯</text>' +
+            '<text x="79" y="116" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700">' + P.n_sub_tx + ' 顆子變壓器</text>' +
+            '<text x="79" y="136" text-anchor="middle" fill="#C2410C" font-size="9.5" font-weight="700">單顆 ' + R.s1.V_pri_sub.toFixed(0) + ' V</text>' +
+            '<rect x="158" y="42" width="196" height="146" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>' +
+            '<text x="256" y="70" text-anchor="middle" fill="#6D28D9" font-size="11" font-weight="800">矩陣平面磁芯 (' + P.f_r_kHz + ' kHz)</text>' +
+            '<text x="256" y="94" text-anchor="middle" fill="#C2410C" font-size="10" font-weight="700">Np = ' + P.Np_turns + 'T · Ae = ' + P.Ae_cm2.toFixed(2) + ' cm²</text>' +
+            '<text x="256" y="118" text-anchor="middle" fill="' + (R.s4.B_max_mT <= 75 ? '#047857' : '#B91C1C') + '" font-size="11" font-weight="800">B_max = ' + R.s4.B_max_mT.toFixed(1) + ' mT (≤75)</text>' +
+            '<text x="256" y="142" text-anchor="middle" fill="#0B1F3A" font-size="9.8">銅厚 ' + P.copper_oz.toFixed(1) + ' oz / δ=' + R.s4.skin_mm.toFixed(3) + ' mm</text>' +
+            '<text x="256" y="164" text-anchor="middle" fill="#C2410C" font-size="9.8" font-weight="700">鐵損估計 ' + R.s4.P_core_W.toFixed(2) + ' W</text>' +
+            '<rect x="380" y="64" width="134" height="102" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>' +
+            '<text x="447" y="98" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="800">副邊並聯均流</text>' +
+            '<text x="447" y="118" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700">n_sub = ' + R.s1.n_sub_ratio.toFixed(2) + '</text>' +
+            '<text x="447" y="138" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">P-S-P-S 交錯疊層</text>' +
+          '</svg>';
+        } else {
+          host.innerHTML = '<svg viewBox="0 0 560 230" style="width:100%;height:auto;display:block;">' +
+            '<line x1="20" y1="115" x2="540" y2="115" stroke="#0B1F3A" stroke-width="2.2"/>' +
+            '<rect x="20" y="66" width="100" height="98" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>' +
+            '<text x="70" y="96" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="800">V_bulk 輸入</text>' +
+            '<text x="70" y="116" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="700">' + P.V_bulk_V + ' V</text>' +
+            '<text x="70" y="138" text-anchor="middle" fill="#007E85" font-size="9.2">' + P.n_phases + ' 相交錯</text>' +
+            '<rect x="136" y="56" width="150" height="118" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>' +
+            '<text x="211" y="82" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="800">LLC 諧振槽 (' + P.f_r_kHz + 'k)</text>' +
+            '<text x="211" y="102" text-anchor="middle" fill="#C2410C" font-size="9.5" font-weight="700">Lr=' + P.L_r_uH.toFixed(2) + 'µH · Lm=' + R.s2.L_m_uH.toFixed(1) + 'µH</text>' +
+            '<text x="211" y="122" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">Cr=' + R.s2.C_r_nF.toFixed(1) + 'nF · Q=' + R.s2.Q_llc.toFixed(3) + '</text>' +
+            '<text x="211" y="142" text-anchor="middle" fill="' + (R.s3.pass ? '#047857' : '#B91C1C') + '" font-size="9.5" font-weight="800">ZVS=' + R.s3.zvs_margin.toFixed(2) + '× (Im=' + R.s3.I_m_pk.toFixed(2) + 'A)</text>' +
+            '<text x="211" y="160" text-anchor="middle" fill="#007E85" font-size="9">n=' + R.s1.n_ratio.toFixed(2) + ' (' + P.n_sub_tx + ' 矩陣)</text>' +
+            '<rect x="302" y="66" width="110" height="98" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.8"/>' +
+            '<text x="357" y="96" text-anchor="middle" fill="#C2410C" font-size="10.5" font-weight="800">副邊 SR (' + P.n_sr_par + ' 顆)</text>' +
+            '<text x="357" y="116" text-anchor="middle" fill="#C2410C" font-size="9.5" font-weight="700">' + P.R_sr_mohm.toFixed(1) + ' mΩ</text>' +
+            '<text x="357" y="138" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">50%: ' + R.s5.P_sr_50.toFixed(2) + ' W</text>' +
+            '<rect x="428" y="66" width="112" height="98" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>' +
+            '<text x="484" y="94" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="800">V_out = ' + P.V_out_V.toFixed(1) + ' V</text>' +
+            '<text x="484" y="114" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700">I_out = ' + R.s1.I_out.toFixed(1) + ' A</text>' +
+            '<text x="484" y="134" text-anchor="middle" fill="' + (R.s6.rows[3].pass ? '#047857' : '#B91C1C') + '" font-size="9.5" font-weight="700">50% η=' + R.s6.rows[3].eff.toFixed(2) + '%</text>' +
+            '<text x="484" y="152" text-anchor="middle" fill="#C2410C" font-size="9">ΔV=' + R.s5.dV_tot.toFixed(2) + 'V</text>' +
+          '</svg>';
+        }
+      }
+
+      function renderWorkspace() {
+        var R = runModel(P), st = STEPS[curStep - 1];
+        for (var i = 1; i <= 6; i++) {
+          var d = document.getElementById("sdot-" + i);
+          if (d) d.classList.toggle("fail", !R["s" + i].pass);
+        }
+        document.getElementById("st-code").textContent = "STEP 0" + curStep + " / 06";
+        document.getElementById("st-title").textContent = st.title;
+        var stOk = R["s" + curStep].pass;
+        var sb = document.getElementById("st-badge");
+        sb.textContent = stOk ? "PASS · 符合設計準則" : "ALERT · 超出紅線";
+        sb.classList.toggle("fail", !stOk);
+
+        document.getElementById("quick-out").innerHTML = [
+          ["中間值｜總匝比 n / Cr", R.s1.n_ratio.toFixed(3) + " / " + R.s2.C_r_nF.toFixed(1) + " nF", ""],
+          ["結果｜ZVS 電荷裕度", R.s3.zvs_margin.toFixed(2) + "×", R.s3.pass ? "res" : "err"],
+          ["結果｜磁通密度 B_max", R.s4.B_max_mT.toFixed(1) + " mT", R.s4.pass ? "res" : "err"],
+          ["結果｜DC/DC 50% 效率", R.s6.rows[3].eff.toFixed(3) + "%", R.s6.rows[3].pass ? "res" : "err"]
+        ].map(function (q) { return '<div class="qo-row ' + q[2] + '"><span>' + q[0] + '</span><strong>' + q[1] + '</strong></div>'; }).join("");
+
+        var kpis = [], trace = "", cmpRows = [], limits = [];
+        var wCur = [], wBase = [], gCur = [], gBase = [], wY = [-20, 20], gY = [0, 2];
+        var wTitle = "", gTitle = "", wXL = "", gXL = "", wYL = "", gYL = "";
+
+        if (curStep === 1) {
+          kpis = [
+            ["中間值｜總輸出 / 單相電流", R.s1.I_out.toFixed(1) + " A / " + R.s1.I_out_ph.toFixed(1) + " A", "單相功率 " + R.s1.P_ph.toFixed(0) + " W", "o"],
+            ["計算結果｜總匝比 n / 子匝比", R.s1.n_ratio.toFixed(3) + " / " + R.s1.n_sub_ratio.toFixed(2), "基準 " + BASE_R.s1.n_ratio.toFixed(3), R.s1.pass ? "g" : "r"],
+            ["中間值｜單顆子變壓器原邊壓", R.s1.V_pri_sub.toFixed(1) + " V", P.n_sub_tx + " 顆原邊串聯", "o"],
+            ["計算結果｜諧振電容 Cr (@" + P.f_r_kHz + "k)", R.s2.C_r_nF.toFixed(2) + " nF", "基準 " + BASE_R.s2.C_r_nF.toFixed(2) + " nF", "g"]
+          ];
+          trace = '總輸出電流 I_out = ' + tk("b", P.P_out_W + " W") + ' / ' + tk("b", P.V_out_V + " V") + ' = ' + tk("o", R.s1.I_out.toFixed(2) + " A") + '；分給 ' + tk("p", P.n_phases + " 相") + ' → 單相 ' + tk("g", R.s1.I_out_ph.toFixed(2) + " A") + '（' + tk("o", R.s1.P_ph.toFixed(0) + " W") + '）<br>' +
+            '總匝比 n = ' + tk("b", P.V_bulk_V + " V") + ' / ' + tk("b", P.V_out_V + " V") + ' = ' + tk("g", R.s1.n_ratio.toFixed(3)) + '；拆成 ' + tk("p", P.n_sub_tx + " 顆") + ' 矩陣子變壓器 → 單顆原邊壓 ' + tk("o", R.s1.V_pri_sub.toFixed(1) + " V") + '、子匝比 ' + tk("g", R.s1.n_sub_ratio.toFixed(2)) + '（原始基準 ' + tk("c", BASE_R.s1.n_sub_ratio.toFixed(2)) + '），f_r = ' + tk("p", P.f_r_kHz + " kHz") + ' → C_r = ' + tk("g", R.s2.C_r_nF.toFixed(2) + " nF");
+          for (var i1 = 0; i1 <= 80; i1++) {
+            var ph = (i1 / 80) * 2 * Math.PI;
+            var sumC = 0, sumB = 0;
+            for (var pIdx = 0; pIdx < P.n_phases; pIdx++) sumC += Math.abs(Math.sin(ph + (pIdx * Math.PI) / P.n_phases)) * (Math.PI / 2) * R.s1.I_out_ph;
+            for (var bIdx = 0; bIdx < BASELINE.n_phases; bIdx++) sumB += Math.abs(Math.sin(ph + (bIdx * Math.PI) / BASELINE.n_phases)) * (Math.PI / 2) * BASE_R.s1.I_out_ph;
+            wCur.push(sumC); wBase.push(sumB);
+            var nTest = 1 + (i1 / 80) * 3;
+            gCur.push(P.V_bulk_V / nTest); gBase.push(BASELINE.V_bulk_V / nTest);
+          }
+          wY = [0, 150]; wTitle = "多相交錯整流總輸出電流波形 (A)"; wXL = "開關週期相位 (0 → 2π)"; wYL = "A";
+          gY = [0, 450]; gTitle = "單顆矩陣子變壓器分擔原邊電壓 vs 子變壓器數量 (V)"; gXL = "每相子變壓器數量 (1 → 4 顆)"; gYL = "V";
+          cmpRows = [
+            ["滿載輸出電流 I_out", R.s1.I_out.toFixed(2) + " A", BASE_R.s1.I_out.toFixed(2) + " A", (R.s1.I_out - BASE_R.s1.I_out).toFixed(2) + " A", true],
+            ["單相輸出電流 I_out,ph", R.s1.I_out_ph.toFixed(2) + " A", BASE_R.s1.I_out_ph.toFixed(2) + " A", (R.s1.I_out_ph - BASE_R.s1.I_out_ph).toFixed(2) + " A", R.s1.I_out_ph <= 70],
+            ["總匝比 n / 子匝比", R.s1.n_ratio.toFixed(3) + " / " + R.s1.n_sub_ratio.toFixed(2), BASE_R.s1.n_ratio.toFixed(3) + " / " + BASE_R.s1.n_sub_ratio.toFixed(2), (R.s1.n_ratio - BASE_R.s1.n_ratio).toFixed(3), R.s1.pass]
+          ];
+          limits = [
+            ["主動維持緩衝協同：前級鎖定 V_bulk = " + P.V_bulk_V + " V，讓後級 LLC 專注於 M = 1.00 高效率甜蜜點，省去寬增益循環損耗 26.15 W。", false],
+            ["矩陣變壓器紅線：54 V / " + R.s1.I_out.toFixed(1) + " A 強烈建議每相拆分為 ≥ 2 顆子變壓器原邊串聯、副邊並聯，天然強制均流並縮短 SR 迴路。", false]
+          ];
+        } else if (curStep === 2) {
+          kpis = [
+            ["中間值｜Lm / 並聯頻率 fm", R.s2.L_m_uH.toFixed(2) + " µH / " + R.s2.f_m_kHz.toFixed(1) + " kHz", "Ln = " + P.Ln_ratio.toFixed(1), "o"],
+            ["計算結果｜諧振電容 Cr / Q", R.s2.C_r_nF.toFixed(2) + " nF / " + R.s2.Q_llc.toFixed(3), "R_ac = " + R.s2.R_ac.toFixed(1) + " Ω", R.s2.Q_llc <= 0.65 ? "g" : "r"],
+            ["計算結果｜工作點增益 M(fn)", R.s2.M_op.toFixed(4), "V_out,op = " + R.s2.V_out_op.toFixed(2) + " V", R.s2.in_inductive ? "g" : "r"],
+            ["紅線｜感性區下限 f_peak", (R.s2.f_peak * P.f_r_kHz).toFixed(1) + " kHz (" + R.s2.f_peak.toFixed(2) + " fn)", "工作點 " + (P.fn_op * P.f_r_kHz).toFixed(1) + " kHz", R.s2.in_inductive ? "g" : "r"]
+          ];
+          trace = 'L_m = ' + tk("p", "Ln=" + P.Ln_ratio) + ' × ' + tk("p", P.L_r_uH.toFixed(2) + "µH") + ' = ' + tk("o", R.s2.L_m_uH.toFixed(2) + " µH") + '；C_r = 1/((2π·' + tk("p", P.f_r_kHz + "k") + ')²·L_r) = ' + tk("g", R.s2.C_r_nF.toFixed(2) + " nF") + '（f_m = ' + tk("o", R.s2.f_m_kHz.toFixed(1) + " kHz") + '）<br>' +
+            'R_ac = (8/π²)·n²·(' + tk("b", P.V_out_V + "V") + '² / ' + tk("o", R.s1.P_ph.toFixed(0) + "W") + ') = ' + tk("o", R.s2.R_ac.toFixed(2) + " Ω") + ' → Q = ' + tk(R.s2.Q_llc <= 0.65 ? "g" : "r", R.s2.Q_llc.toFixed(3)) + '；於 fn=' + tk("p", P.fn_op.toFixed(2)) + ' 時增益 M = ' + tk(R.s2.in_inductive ? "g" : "r", R.s2.M_op.toFixed(4)) + '（原始基準 ' + tk("c", BASE_R.s2.M_op.toFixed(4)) + '，峰值 fn=' + tk("o", R.s2.f_peak.toFixed(2)) + '）';
+          for (var i2 = 0; i2 <= 80; i2++) {
+            var fnx = 0.50 + (i2 / 80) * 0.90;
+            gCur.push(llcGain(fnx, P.Ln_ratio, R.s2.Q_llc));
+            gBase.push(llcGain(fnx, BASELINE.Ln_ratio, BASE_R.s2.Q_llc));
+            // Primary resonant voltage V_Cr(t)
+            var th2 = (i2 / 80) * 2 * Math.PI;
+            var vCrPk = R.s3.I_r_rms * Math.SQRT2 / (2 * Math.PI * (P.f_r_kHz * P.fn_op * 1e3) * (R.s2.C_r_nF * 1e-9));
+            var vCrPkB = BASE_R.s3.I_r_rms * Math.SQRT2 / (2 * Math.PI * (BASELINE.f_r_kHz * BASELINE.fn_op * 1e3) * (BASE_R.s2.C_r_nF * 1e-9));
+            wCur.push(vCrPk * Math.cos(th2)); wBase.push(vCrPkB * Math.cos(th2));
+          }
+          wY = [-250, 250]; wTitle = "諧振電容端電壓 V_Cr(t) 交流應力波形 (V)"; wXL = "開關週期相位 (0 → 2π)"; wYL = "V";
+          gY = [0.5, 1.5]; gTitle = "LLC FHA 電壓增益曲線 M(fn, Ln, Q)（工作點 fn = " + P.fn_op.toFixed(2) + "）"; gXL = "歸一化頻率 fn = f_sw / f_r (0.50 → 1.40)"; gYL = "M";
+          cmpRows = [
+            ["諧振電容 C_r", R.s2.C_r_nF.toFixed(2) + " nF", BASE_R.s2.C_r_nF.toFixed(2) + " nF", (R.s2.C_r_nF - BASE_R.s2.C_r_nF).toFixed(2) + " nF", true],
+            ["品質因數 Q_llc", R.s2.Q_llc.toFixed(3), BASE_R.s2.Q_llc.toFixed(3), (R.s2.Q_llc - BASE_R.s2.Q_llc).toFixed(3), R.s2.Q_llc <= 0.65],
+            ["工作點增益 M(fn)", R.s2.M_op.toFixed(4), BASE_R.s2.M_op.toFixed(4), (R.s2.M_op - BASE_R.s2.M_op).toFixed(4), R.s2.in_inductive]
+          ];
+          limits = [
+            ["容性區禁區紅線：工作頻率 " + (P.fn_op * P.f_r_kHz).toFixed(1) + " kHz 必須高於峰值頻率 " + (R.s2.f_peak * P.f_r_kHz).toFixed(1) + " kHz × 1.05，否則失去 ZVS 引發體二極體直通炸管。", !R.s2.in_inductive],
+            ["C_r 材質紅線：350 kHz 滿載需承載高頻大電流，必選 C0G/NP0 或 PP 薄膜電容（±2%），嚴禁使用 X7R MLCC。", false]
+          ];
+        } else if (curStep === 3) {
+          kpis = [
+            ["中間值｜激磁電流峰值 Im,pk", R.s3.I_m_pk.toFixed(2) + " A", "基準 " + BASE_R.s3.I_m_pk.toFixed(2) + " A", "o"],
+            ["中間值｜提供電荷 / 需求電荷", R.s3.Q_avail_nC.toFixed(1) + " / " + R.s3.Q_req_nC.toFixed(1) + " nC", "C_eq = " + R.s3.C_eq_pF.toFixed(0) + " pF", "o"],
+            ["計算結果｜ZVS 電荷裕度", R.s3.zvs_margin.toFixed(2) + "×", "紅線 ≥ 1.20× (基準 " + BASE_R.s3.zvs_margin.toFixed(2) + "×)", R.s3.pass ? "g" : "r"],
+            ["中間值｜單相原邊 I_r,rms", R.s3.I_r_rms.toFixed(2) + " A", "I_load,pk = " + R.s3.I_load_pk.toFixed(2) + " A", "o"]
+          ];
+          trace = 'I_m,pk = ' + tk("b", P.V_bulk_V + " V") + ' / (4·' + tk("o", R.s2.L_m_uH.toFixed(1) + "µH") + '·' + tk("p", P.f_r_kHz + "k") + ') = ' + tk("o", R.s3.I_m_pk.toFixed(2) + " A") + '；Q_avail = I_m,pk × ' + tk("p", P.t_dead_ns + " ns") + ' = ' + tk("o", R.s3.Q_avail_nC.toFixed(1) + " nC") + '<br>' +
+            'C_eq = 2×' + tk("p", P.Cotr_pF + "pF") + ' + ' + tk("p", P.Ctx_pF + "pF") + ' = ' + tk("o", R.s3.C_eq_pF + " pF") + ' → Q_req = C_eq·' + tk("b", P.V_bulk_V + "V") + ' = ' + tk("o", R.s3.Q_req_nC.toFixed(1) + " nC") + ' → ZVS 裕度 = ' + tk(R.s3.pass ? "g" : "r", R.s3.zvs_margin.toFixed(2) + "×") + '（原始基準 ' + tk("c", BASE_R.s3.zvs_margin.toFixed(2) + "×") + '）';
+          for (var i3 = 0; i3 <= 80; i3++) {
+            var phi = i3 / 80;
+            var tri = phi < 0.5 ? (4 * phi - 1) : (3 - 4 * phi);
+            wCur.push(R.s3.I_load_pk * Math.sin(2 * Math.PI * phi) + R.s3.I_m_pk * tri);
+            wBase.push(BASE_R.s3.I_load_pk * Math.sin(2 * Math.PI * phi) + BASE_R.s3.I_m_pk * tri);
+            var td = 20 + (i3 / 80) * 80;
+            gCur.push((R.s3.I_m_pk * td) / R.s3.Q_req_nC);
+            gBase.push((BASE_R.s3.I_m_pk * td) / BASE_R.s3.Q_req_nC);
+          }
+          wY = [-18, 18]; wTitle = "原邊諧振電流 I_r(t) = I_load + 正交三角 I_m (A)"; wXL = "開關週期 φ (0 → 1，切換邊緣 = ±I_m,pk)"; wYL = "A";
+          gY = [0, 3.0]; gTitle = "原邊 ZVS 電荷裕度 vs 死區時間 t_dead (×)"; gXL = "死區時間 t_dead (20 → 100 ns)"; gYL = "×";
+          cmpRows = [
+            ["激磁電流峰值 I_m,pk", R.s3.I_m_pk.toFixed(2) + " A", BASE_R.s3.I_m_pk.toFixed(2) + " A", (R.s3.I_m_pk - BASE_R.s3.I_m_pk).toFixed(2) + " A", true],
+            ["ZVS 電荷裕度", R.s3.zvs_margin.toFixed(2) + "×", BASE_R.s3.zvs_margin.toFixed(2) + "×", (R.s3.zvs_margin - BASE_R.s3.zvs_margin).toFixed(2) + "×", R.s3.pass],
+            ["單相原邊 I_r,rms", R.s3.I_r_rms.toFixed(2) + " A", BASE_R.s3.I_r_rms.toFixed(2) + " A", (R.s3.I_r_rms - BASE_R.s3.I_r_rms).toFixed(2) + " A", true]
+          ];
+          limits = [
+            ["ZVS 電荷紅線：須納入 2×Co(tr) + 變壓器寄生電容 C_tx (" + P.Ctx_pF + " pF)，確保裕度 ≥ 1.20×（目前 " + R.s3.zvs_margin.toFixed(2) + "×）。", !R.s3.pass],
+            ["元件選型建議：350 kHz 下 650 V e-mode GaN 零 Q_rr 且 Co(tr) ≈ 205 pF，僅需 40 ns 死區即可達成全負載 ZVS。", false]
+          ];
+        } else if (curStep === 4) {
+          kpis = [
+            ["計算結果｜工作磁通密度 B_max", R.s4.B_max_mT.toFixed(1) + " mT", "350k 紅線 ≤ 75 mT (基準 " + BASE_R.s4.B_max_mT.toFixed(1) + ")", R.s4.B_max_mT <= 75 ? "g" : "r"],
+            ["中間值｜趨膚深度 δ / 銅厚比", R.s4.skin_mm.toFixed(3) + " mm / " + R.s4.cu_ratio.toFixed(2) + "×", "銅厚 " + P.copper_oz.toFixed(1) + " oz (≤ 1.25×)", R.s4.cu_ratio <= 1.25 ? "g" : "r"],
+            ["計算結果｜鐵損 / 滿載銅損", R.s4.P_core_W.toFixed(2) + " W / " + R.s4.P_cu_W.toFixed(2) + " W", "合計 " + R.s4.P_tx_tot.toFixed(2) + " W (I_r=" + R.s3.I_r_rms.toFixed(1) + "A)", "g"],
+            ["中間值｜單顆原邊電壓", R.s1.V_pri_sub.toFixed(1) + " V", "Np=" + P.Np_turns + "T, Ae=" + P.Ae_cm2.toFixed(2) + " cm²", "o"]
+          ];
+          trace = '單顆子變壓器原邊壓 = ' + tk("b", P.V_bulk_V + " V") + ' / ' + tk("p", P.n_sub_tx + " 顆") + ' = ' + tk("o", R.s1.V_pri_sub.toFixed(1) + " V") + '（滿載 ' + tk("b", P.P_out_W + " W") + ' → 單相原邊 I_r,rms = ' + tk("o", R.s3.I_r_rms.toFixed(2) + " A") + '）<br>' +
+            'B_max = V_pri,sub / (4·' + tk("p", P.f_r_kHz + "k") + '·' + tk("p", "Np=" + P.Np_turns) + '·' + tk("p", P.Ae_cm2.toFixed(2) + "cm²") + ') = ' + tk(R.s4.B_max_mT <= 75 ? "g" : "r", R.s4.B_max_mT.toFixed(1) + " mT") + '（紅線 ≤ 75 mT，基準 ' + tk("c", BASE_R.s4.B_max_mT.toFixed(1) + " mT") + '）<br>' +
+            '趨膚深度 δ = 66.1/√f_r = ' + tk("o", R.s4.skin_mm.toFixed(3) + " mm") + '；PCB 單層 ' + tk("p", P.copper_oz.toFixed(1) + " oz") + ' → 銅厚比 ' + tk(R.s4.cu_ratio <= 1.25 ? "g" : "r", R.s4.cu_ratio.toFixed(2) + "×") + '；總鐵損 ' + tk("o", R.s4.P_core_W.toFixed(2) + " W") + ' + 繞組銅損 ' + tk("o", R.s4.P_cu_W.toFixed(2) + " W") + ' = ' + tk("g", R.s4.P_tx_tot.toFixed(2) + " W");
+          for (var i4 = 0; i4 <= 80; i4++) {
+            var ph4 = i4 / 80;
+            var tri4 = ph4 < 0.5 ? (4 * ph4 - 1) : (3 - 4 * ph4);
+            wCur.push(R.s4.B_max_mT * tri4); wBase.push(BASE_R.s4.B_max_mT * tri4);
+            var npT = 4 + (i4 / 80) * 12;
+            gCur.push((R.s1.V_pri_sub / (4 * (P.f_r_kHz * 1e3) * npT * (P.Ae_cm2 * 1e-4))) * 1e3);
+            gBase.push((BASE_R.s1.V_pri_sub / (4 * (BASELINE.f_r_kHz * 1e3) * npT * (BASELINE.Ae_cm2 * 1e-4))) * 1e3);
+          }
+          wY = [-100, 100]; wTitle = "矩陣子變壓器磁芯磁通密度 B(t) 三角波 (mT)"; wXL = "開關週期 φ (0 → 1)"; wYL = "mT";
+          gY = [0, 180]; gTitle = "磁通密度 B_max vs 原邊匝數 Np 曲線 (mT)"; gXL = "單顆子變壓器原邊匝數 Np (4 → 16 匝)"; gYL = "mT";
+          cmpRows = [
+            ["工作磁通密度 B_max", R.s4.B_max_mT.toFixed(1) + " mT", BASE_R.s4.B_max_mT.toFixed(1) + " mT", (R.s4.B_max_mT - BASE_R.s4.B_max_mT).toFixed(1) + " mT", R.s4.B_max_mT <= 75],
+            ["銅厚 / 趨膚深度比", R.s4.cu_ratio.toFixed(2) + "×", BASE_R.s4.cu_ratio.toFixed(2) + "×", (R.s4.cu_ratio - BASE_R.s4.cu_ratio).toFixed(2) + "×", R.s4.cu_ratio <= 1.25],
+            ["矩陣變壓器總損耗 (鐵損+銅損)", R.s4.P_tx_tot.toFixed(2) + " W", BASE_R.s4.P_tx_tot.toFixed(2) + " W", (R.s4.P_tx_tot - BASE_R.s4.P_tx_tot).toFixed(2) + " W", true]
+          ];
+          limits = [
+            ["高頻鐵損紅線：350 kHz 下應選 PC95/PC200 或 3F46 鐵氧體並將 B_max 壓在 ≤ 75 mT（目前 " + R.s4.B_max_mT.toFixed(1) + " mT）。", R.s4.B_max_mT > 75],
+            ["鄰近效應與絕緣紅線：單層銅厚 ≤ 1.25×δ（採 P-S-P-S 交錯疊層），IEC 62368-1 5000m 原副邊加強絕緣爬電 ≥ 8 mm。", R.s4.cu_ratio > 1.25]
+          ];
+        } else if (curStep === 5) {
+          kpis = [
+            ["中間值｜50% SR RMS / 等效 R", R.s5.I_sr_50_rms.toFixed(1) + " A / " + R.s5.R_sr_eff_mohm.toFixed(3) + " mΩ", P.n_sr_par + " 顆並聯", "o"],
+            ["計算結果｜50% 載 SR 導通損", R.s5.P_sr_50.toFixed(2) + " W", "基準 " + BASE_R.s5.P_sr_50.toFixed(2) + " W", R.s5.P_sr_50 <= 12.0 ? "g" : "r"],
+            ["計算結果｜10↔90% GPU 壓降", R.s5.dV_tot.toFixed(3) + " V (" + R.s5.dV_pct.toFixed(2) + "%)", "紅線 ≤ 3.0% (ΔI=" + R.s5.dI_step.toFixed(1) + "A)", R.s5.dV_pct <= 3.0 ? "g" : "r"],
+            ["中間值｜電容壓降 / ESR 壓降", R.s5.dV_cap.toFixed(3) + " V / " + R.s5.dV_esr.toFixed(3) + " V", "基準 " + BASE_R.s5.dV_tot.toFixed(3) + " V", "o"]
+          ];
+          trace = '50% 載 SR 電流 = (' + tk("b", (P.P_out_W * 0.5) + "W") + '/' + tk("b", P.V_out_V + "V") + ')×1.11 = ' + tk("o", R.s5.I_sr_50_rms.toFixed(2) + " A") + '；等效 R_SR = (' + tk("p", P.R_sr_mohm + "mΩ") + '/(' + tk("p", P.n_sr_par) + '/2))×1.25 = ' + tk("o", R.s5.R_sr_eff_mohm.toFixed(3) + " mΩ") + ' → P_SR,50% = ' + tk(R.s5.P_sr_50 <= 12 ? "g" : "r", R.s5.P_sr_50.toFixed(2) + " W") + '<br>' +
+            'GPU 10%↔90% 階躍 ΔI = ' + tk("o", R.s5.dI_step.toFixed(1) + " A") + '，閉環 ' + tk("p", P.t_loop_us + " µs") + '：ΔV_cap(' + tk("p", P.Cout_uF + "µF") + ') = ' + tk("o", R.s5.dV_cap.toFixed(3) + " V") + ' + ΔV_ESR(' + tk("p", P.Resr_mohm + "mΩ") + ') = ' + tk("o", R.s5.dV_esr.toFixed(3) + " V") + ' → 總壓降 ' + tk(R.s5.dV_pct <= 3 ? "g" : "r", R.s5.dV_tot.toFixed(3) + " V (" + R.s5.dV_pct.toFixed(2) + "%)") + '（基準 ' + tk("c", BASE_R.s5.dV_tot.toFixed(3) + " V") + '）';
+          for (var i5 = 0; i5 <= 80; i5++) {
+            var tUs = (i5 / 80) * 120;
+            var dropC = tUs < 10 ? 0 : (tUs < 10 + P.t_loop_us ? R.s5.dV_esr + R.s5.dV_cap * ((tUs - 10) / P.t_loop_us) : R.s5.dV_tot * Math.exp(-(tUs - 10 - P.t_loop_us) / 25));
+            var dropB = tUs < 10 ? 0 : (tUs < 10 + BASELINE.t_loop_us ? BASE_R.s5.dV_esr + BASE_R.s5.dV_cap * ((tUs - 10) / BASELINE.t_loop_us) : BASE_R.s5.dV_tot * Math.exp(-(tUs - 10 - BASELINE.t_loop_us) / 25));
+            wCur.push(P.V_out_V - dropC); wBase.push(BASELINE.V_out_V - dropB);
+            var coutT = 1500 + (i5 / 80) * 8500;
+            gCur.push((R.s5.dI_step * (P.t_loop_us * 1e-6)) / (2 * coutT * 1e-6) + R.s5.dV_esr);
+            gBase.push((BASE_R.s5.dI_step * (BASELINE.t_loop_us * 1e-6)) / (2 * coutT * 1e-6) + BASE_R.s5.dV_esr);
+          }
+          wY = [P.V_out_V - 2.0, P.V_out_V + 0.5]; wTitle = "AI GPU 10% → 90% 階躍負載輸出電壓瞬態 V_out(t) (V)"; wXL = "時間 t (0 → 120 µs，10 µs 發生階躍)"; wYL = "V";
+          gY = [0, 2.0]; gTitle = "總瞬態壓降 ΔV_tot vs 輸出電容 C_out 曲線 (V)"; gXL = "輸出電容總值 C_out (1500 → 10000 µF)"; gYL = "V";
+          cmpRows = [
+            ["50% 載 SR 導通損耗", R.s5.P_sr_50.toFixed(2) + " W", BASE_R.s5.P_sr_50.toFixed(2) + " W", (R.s5.P_sr_50 - BASE_R.s5.P_sr_50).toFixed(2) + " W", R.s5.P_sr_50 <= 12.0],
+            ["10↔90% 瞬態總壓降", R.s5.dV_tot.toFixed(3) + " V (" + R.s5.dV_pct.toFixed(2) + "%)", BASE_R.s5.dV_tot.toFixed(3) + " V (" + BASE_R.s5.dV_pct.toFixed(2) + "%)", (R.s5.dV_tot - BASE_R.s5.dV_tot).toFixed(3) + " V", R.s5.dV_pct <= 3.0]
+          ];
+          limits = [
+            ["SR 防倒灌紅線：SR 驅動須在副邊電流歸零前 20–40 ns 提早關斷，且負載 < 8% 時關閉 SR 驅動改走體二極體省下高頻閘極損耗。", false],
+            ["54 V 耐壓選型：全橋 SR 選 80 V/100 V 低 R_on 管（尖峰壓在 ≤ 80% 耐壓），遠優於 150 V 中心抽頭架構。", false]
+          ];
+        } else {
+          kpis = [
+            ["計算結果｜DC/DC 50% 效率", R.s6.rows[3].eff.toFixed(3) + "%", "紅線 ≥ 98.3% (基準 " + BASE_R.s6.rows[3].eff.toFixed(3) + "%)", R.s6.rows[3].pass ? "g" : "r"],
+            ["計算結果｜DC/DC 5% 輕載效率", R.s6.rows[0].eff.toFixed(2) + "%", "Burst 損 " + P.P_burst_idle_W.toFixed(1) + " W (≥95.5%)", R.s6.rows[0].pass ? "g" : "r"],
+            ["中間值｜未補償雙相偏流 (±" + P.cr_tol_pct + "%)", R.s6.imbal_uncomp_pct.toFixed(1) + "%", "無均流時嚴重搶流", "o"],
+            ["計算結果｜共接 Cr / 均流後誤差", R.s6.imbal_shared_pct.toFixed(2) + "%", "紅線 ≤ 5.0% (基準 " + BASE_R.s6.imbal_shared_pct.toFixed(2) + "%)", R.s6.imbal_shared_pct <= 5.0 ? "g" : "r"]
+          ];
+          trace = 'Cr 容差 ' + tk("p", "±" + P.cr_tol_pct + "%") + ' → 單相諧振頻率偏移 ±' + tk("o", R.s6.fr_shift_pct.toFixed(2) + "%") + ' → 未補償偏流達 ' + tk("r", R.s6.imbal_uncomp_pct.toFixed(1) + "%") + '；採共接 Cr + 主動微調後收斂至 ' + tk(R.s6.imbal_shared_pct <= 5 ? "g" : "r", R.s6.imbal_shared_pct.toFixed(2) + "%") + '<br>' +
+            'Ln = ' + tk("p", P.Ln_ratio.toFixed(1)) + ' 循環附加損耗 ' + tk("o", "+" + R.s6.P_circ_delta.toFixed(2) + " W") + ' + 5% Burst 固定損 ' + tk("p", P.P_burst_idle_W.toFixed(1) + " W") + ' + SR 50% ' + tk("o", R.s5.P_sr_50.toFixed(2) + " W") + ' → 50% 載 DC/DC 效率 = ' + tk(R.s6.rows[3].pass ? "g" : "r", R.s6.rows[3].eff.toFixed(3) + "%") + '（原始基準 ' + tk("c", BASE_R.s6.rows[3].eff.toFixed(3) + "%") + '）';
+          wCur = R.s6.rows.map(function (r) { return r.pl; });
+          wBase = BASE_R.s6.rows.map(function (r) { return r.pl; });
+          gCur = R.s6.rows.map(function (r) { return r.eff; });
+          gBase = BASE_R.s6.rows.map(function (r) { return r.eff; });
+          wY = [0, 120]; wTitle = "DC/DC 級 5%–100% 總損耗曲線 P_loss (W)"; wXL = "負載點 5% → 10% → 20% → 50% → 100%"; wYL = "W";
+          gY = [94, 99.5]; gTitle = "DC/DC 級 5%–100% 轉換效率曲線 η (%)"; gXL = "負載點 5% → 10% → 20% → 50% → 100%"; gYL = "%";
+          cmpRows = [
+            ["50% 載 DC/DC 效率", R.s6.rows[3].eff.toFixed(3) + "%", BASE_R.s6.rows[3].eff.toFixed(3) + "%", (R.s6.rows[3].eff - BASE_R.s6.rows[3].eff).toFixed(3) + "%", R.s6.rows[3].pass],
+            ["5% 輕載 DC/DC 效率", R.s6.rows[0].eff.toFixed(2) + "%", BASE_R.s6.rows[0].eff.toFixed(2) + "%", (R.s6.rows[0].eff - BASE_R.s6.rows[0].eff).toFixed(2) + "%", R.s6.rows[0].pass],
+            ["雙相均流殘餘誤差", R.s6.imbal_shared_pct.toFixed(2) + "%", BASE_R.s6.imbal_shared_pct.toFixed(2) + "%", (R.s6.imbal_shared_pct - BASE_R.s6.imbal_shared_pct).toFixed(2) + "%", R.s6.imbal_shared_pct <= 5.0]
+          ];
+          limits = [
+            ["80 PLUS Ruby 系統預算：DC/DC 級在 50% 載須達 ≥ 98.3%（損耗 < 48 W），整機串聯 3LFC PFC 後才能穩穩站上 97.04%–97.56%。", !R.s6.rows[3].pass],
+            ["5% 輕載脫鉤：對稱軟起停 Burst Mode（1–3 kHz 包絡）由前級 1800 µF 母線吸收脈衝，避免前級 PFC 打嗝拉爆 iTHD。", false]
+          ];
+        }
+
+        document.getElementById("kpi-strip").innerHTML = kpis.map(function (k) {
+          return '<div class="kpi ' + k[3] + '"><div class="kpi-k">' + k[0] + '</div><div class="kpi-v">' + k[1] + '</div><div class="kpi-b">' + k[2] + '</div></div>';
+        }).join("");
+        document.getElementById("formula-host").innerHTML = trace;
+        document.getElementById("cv1-title").textContent = wTitle;
+        document.getElementById("cv2-title").textContent = gTitle;
+        drawSchematic(curStep, R);
+        drawPlot("cv-wave", wCur, wBase, wY[0], wY[1], wXL, wYL, "#6D28D9");
+        drawPlot("cv-gain", gCur, gBase, gY[0], gY[1], gXL, gYL, "#047857");
+
+        document.getElementById("cmp-table").innerHTML = '<thead><tr><th>比較指標</th><th>目前設計值</th><th style="color:var(--c-cyan);">原始 5.6 kW 基準</th><th>差值 Δ</th><th>紅線判定</th></tr></thead><tbody>' +
+          cmpRows.map(function (r) {
+            return '<tr><td><strong>' + r[0] + '</strong></td><td class="mono" style="font-weight:700;">' + r[1] + '</td><td class="mono" style="color:var(--c-cyan);font-weight:700;">' + r[2] + '</td><td class="mono" style="color:var(--c-orange);">' + r[3] + '</td><td class="mono" style="font-weight:800;color:' + (r[4] ? 'var(--c-green)' : 'var(--c-red)') + ';">' + (r[4] ? 'PASS' : 'ALERT') + '</td></tr>';
+          }).join("") + '</tbody>';
+
+        document.getElementById("eff-table").innerHTML = '<thead><tr><th>負載點</th><th>輸出功率</th><th>DC/DC 損耗</th><th>目前效率</th><th style="color:var(--c-cyan);">原始基準效率</th><th>目標紅線</th><th>結果</th></tr></thead><tbody>' +
+          R.s6.rows.map(function (r, idx) {
+            var br = BASE_R.s6.rows[idx];
+            return '<tr><td class="mono"><strong>' + r.lp + '%</strong></td><td class="mono">' + r.po.toFixed(1) + ' W</td><td class="mono">' + r.pl.toFixed(2) + ' W</td><td class="mono" style="font-weight:800;color:' + (r.pass ? 'var(--c-green)' : 'var(--c-red)') + ';">' + r.eff.toFixed(3) + '%</td><td class="mono" style="color:var(--c-cyan);">' + br.eff.toFixed(3) + '%</td><td class="mono">≥ ' + r.lim.toFixed(1) + '%</td><td class="mono" style="font-weight:800;color:' + (r.pass ? 'var(--c-green)' : 'var(--c-red)') + ';">' + (r.pass ? 'PASS' : 'ALERT') + '</td></tr>';
+          }).join("") + '</tbody>';
+
+        document.getElementById("limits-host").innerHTML = limits.map(function (lm) {
+          return '<div class="limit-item' + (lm[1] ? ' warn' : '') + '">' + lm[0] + '</div>';
+        }).join("");
+      }
+
+      // 8-Question DC/DC Quiz
+      var QUIZ = [
+        { q: "1. 為何本方案 LLC 可選用 Ln = 10 高效率點？", opts: ["前級主動緩衝鎖定 400 V，不需寬增益升壓", "為了故意增加激磁電流", "因為 54 V 不需要變壓器"], ans: 0 },
+        { q: "2. 頻率掉進增益峰值左側（容性區）會發生什麼？", opts: ["效率變更高", "失去 ZVS 且體二極體反向恢復直通炸管", "完全沒影響"], ans: 1 },
+        { q: "3. 350 kHz 主諧振電容 Cr 應選哪種材質？", opts: ["一般 X7R MLCC", "鋁電解電容", "C0G/NP0 或 PP 薄膜電容 (±2%)"], ans: 2 },
+        { q: "4. 矩陣變壓器「原邊串聯、副邊並聯」最大優勢？", opts: ["原邊強迫均流、副邊縮短大電流 SR 迴路", "讓變壓器變更高", "省掉所有同步整流管"], ans: 0 },
+        { q: "5. 核算原邊 ZVS 電荷裕度時，必須包含哪項電容？", opts: ["只看單點 Coss 即可", "2×Co(tr) 加上變壓器層間寄生電容 C_tx", "只看輸出電解電容"], ans: 1 },
+        { q: "6. 副邊 SR 關斷過晚會引發什麼問題？", opts: ["副邊電流反向倒灌、輕載效率崩跌與尖峰過壓", "輸出電壓無限升高", "減少閘極驅動損耗"], ans: 0 },
+        { q: "7. 5% 輕載時關閉 SR 驅動改走體二極體的目的是？", opts: ["增加發熱", "省去 350 kHz 高頻閘極驅動損耗以過關 Ruby", "避免變壓器飽和"], ans: 1 },
+        { q: "8. GPU 10%↔90% 階躍瞬態第一時間壓降取決於？", opts: ["輸出電容總 ESR 與總容值 C_out", "機殼顏色", "輸入 EMI X 電容"], ans: 0 }
+      ];
+      function buildQuiz() {
+        document.getElementById("quiz-host").innerHTML = QUIZ.map(function (it, idx) {
+          return '<div class="q-card"><div class="q-title">' + it.q + '</div>' +
+            it.opts.map(function (o, oi) {
+              return '<label class="q-opt"><input type="radio" name="q' + idx + '" value="' + oi + '" /> ' + o + '</label>';
+            }).join("") +
+            '<div class="q-res" id="qres-' + idx + '"></div></div>';
+        }).join("");
+      }
+      document.getElementById("btn-grade").addEventListener("click", function () {
+        var score = 0;
+        QUIZ.forEach(function (it, idx) {
+          var sel = document.querySelector('input[name="q' + idx + '"]:checked');
+          var el = document.getElementById("qres-" + idx);
+          if (sel && parseInt(sel.value, 10) === it.ans) {
+            score++; el.textContent = "正確"; el.className = "q-res ok";
+          } else {
+            el.textContent = "正解：" + it.opts[it.ans]; el.className = "q-res no";
+          }
+        });
+        document.getElementById("quiz-score").textContent = "得分：" + score + " / " + QUIZ.length + " (" + Math.round((score / QUIZ.length) * 100) + " 分)";
+      });
+
+      document.querySelectorAll(".ftab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          curTab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".ftab").forEach(function (b) { var on = (b === btn); b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+          document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + curTab); });
+          renderWorkspace();
+        });
+      });
+      document.getElementById("btn-prev").addEventListener("click", function () { setStep(curStep - 1); });
+      document.getElementById("btn-next").addEventListener("click", function () { setStep(curStep + 1); });
+      document.getElementById("btn-reset").addEventListener("click", function () { P = Object.assign({}, BASELINE); buildInputs(); renderWorkspace(); });
+
+      function downloadFile(name, content, mime) {
+        var blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob);
+        var a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+        document.body.removeChild(a); URL.revokeObjectURL(url);
+      }
+      document.getElementById("btn-export-md").addEventListener("click", function () {
+        var R = runModel(P);
+        var md = "# 5.6 kW 雙相矩陣 LLC DC/DC 工程計算書\n\n" +
+          "- 規格：" + P.V_bulk_V + " V → " + P.V_out_V + " V / " + P.P_out_W + " W（" + P.n_phases + " 相 × " + P.n_sub_tx + " 矩陣子變壓器）\n" +
+          "- 諧振槽：f_r=" + P.f_r_kHz + " kHz / L_r=" + P.L_r_uH + " µH / L_m=" + R.s2.L_m_uH.toFixed(2) + " µH / C_r=" + R.s2.C_r_nF.toFixed(2) + " nF / Q=" + R.s2.Q_llc.toFixed(3) + "\n" +
+          "- 原邊 ZVS：I_m,pk=" + R.s3.I_m_pk.toFixed(2) + " A / 裕度=" + R.s3.zvs_margin.toFixed(2) + "×\n" +
+          "- 矩陣磁芯：B_max=" + R.s4.B_max_mT.toFixed(1) + " mT / 鐵損≈" + R.s4.P_core_W.toFixed(2) + " W\n" +
+          "- 副邊 SR & GPU 瞬態：50% SR 損=" + R.s5.P_sr_50.toFixed(2) + " W / 10↔90% 壓降=" + R.s5.dV_tot.toFixed(3) + " V (" + R.s5.dV_pct.toFixed(2) + "%)\n" +
+          "- 50% 載 DC/DC 效率：" + R.s6.rows[3].eff.toFixed(3) + "%（基準 " + BASE_R.s6.rows[3].eff.toFixed(3) + "%）\n";
+        downloadFile("DCDC_LLC_5k6W_Calc.md", md, "text/markdown;charset=utf-8");
+      });
+      document.getElementById("btn-export-json").addEventListener("click", function () {
+        downloadFile("DCDC_LLC_5k6W_Calc.json", JSON.stringify({ params: P, results: runModel(P), baseline: BASE_R }, null, 2), "application/json;charset=utf-8");
+      });
+
+      buildStepStrip();
+      buildInputs();
+      buildQuiz();
+      renderWorkspace();
+    })();
+  </script>
+</body>
+</html>

@@ -328,10 +328,12 @@
         <h1>飛跨電容（Flying Cap）多電平電源參考設計、設計準則與 10 堂互動教材</h1>
         <p class="ds-sub">本文件整合雙相交錯 3LFC 圖騰柱 PFC（快臂 CoolSiC + 慢速臂 CoolMOS S7）、12 ms 主動維持緩衝、350 kHz 矩陣 LLC、ISO C11 數位控制核心、10 步驟連動計算系統與 17 項量產設計準則。</p>
         <div class="ds-actions">
-          <a class="ds-btn ds-btn-primary" href="./design_calculator/index.html">開啟 10 步驟連動計算器</a>
-          <a class="ds-btn ds-btn-accent" href="./Flying_Cap_80PLUS紅寶石與CRPS完整方案_互動設計平台_獨立版.html">開啟 5.6 kW 研發設計工作台</a>
-          <a class="ds-btn" href="./Flying_Cap_設計準則_Design_Guideline.md">閱讀 12 章量產設計準則 (.md)</a>
-          <a class="ds-btn" href="./Flying_Cap_大型峰會級專業簡報_白底日式極簡.pptx">下載 14 頁松石藍簡報 (2.99 MB)</a>
+          <a class="ds-btn ds-btn-primary" href="./design_calculator/index.html">開啟 PFC 10 步驟計算器</a>
+          <a class="ds-btn ds-btn-accent" href="./dcdc_llc_workbench.html">開啟 DC/DC 矩陣 LLC 工作站</a>
+          <a class="ds-btn" href="./DCDC_LLC_5k6W_教學講義與量產設計準則.md">閱讀 DC/DC 教學與設計準則 (.md)</a>
+          <a class="ds-btn" href="./Flying_Cap_設計準則_Design_Guideline.md">閱讀 PFC 12 章設計準則 (.md)</a>
+          <a class="ds-btn" href="./Flying_Cap_80PLUS紅寶石與CRPS完整方案_互動設計平台_獨立版.html">5.6 kW 研發設計工作台</a>
+          <a class="ds-btn" href="./Flying_Cap_大型峰會級專業簡報_白底日式極簡.pptx">下載 14 頁簡報 (.pptx)</a>
         </div>
       </header>
 
@@ -370,7 +372,7 @@
         <div class="sec-bar">
           <h2><span class="sec-num">§2</span>核心模組與互動工具清單（Unified Modules Directory）</h2>
           <div class="tab-strip" role="tablist" aria-label="模組階段篩選">
-            <button class="tab-btn active" role="tab" aria-selected="true" data-stage="all" type="button">ALL (7)</button>
+            <button class="tab-btn active" role="tab" aria-selected="true" data-stage="all" type="button">ALL (8)</button>
             <button class="tab-btn" role="tab" aria-selected="false" data-stage="s1" type="button">01 簡報</button>
             <button class="tab-btn" role="tab" aria-selected="false" data-stage="s2" type="button">02 基礎課</button>
             <button class="tab-btn" role="tab" aria-selected="false" data-stage="s3" type="button">03 進階課</button>
@@ -408,9 +410,15 @@
               </tr>
               <tr data-stage="s4">
                 <td class="mono"><strong>04 CALC</strong></td>
-                <td><strong>工程師 10 步驟連動計算系統</strong></td>
+                <td><strong>PFC 10 步驟連動計算系統</strong></td>
                 <td>Step 01–10 串聯推導（功率流 → 快慢臂 → PFC 電感 → C_fly → 主動緩衝 → DM/CM EMI → LLC → 控制 → Ruby 彙總），支援一鍵匯出計算書。</td>
-                <td><div class="act-group"><a class="act-main" href="./design_calculator/index.html">開啟計算器</a><a class="act-sub" href="./design_calculator/calc_engine.py">Python 引擎</a></div></td>
+                <td><div class="act-group"><a class="act-main" href="./design_calculator/index.html">開啟 PFC 計算器</a><a class="act-sub" href="./design_calculator/calc_engine.py">Python 引擎</a></div></td>
+              </tr>
+              <tr data-stage="s4">
+                <td class="mono"><strong>04 DC/DC</strong></td>
+                <td><strong>DC/DC 雙相矩陣 LLC 教學與工作站</strong></td>
+                <td>400 V → 54 V / 5.6 kW 後級專篇：6 步驟六色公式計算機（匝比/FHA/ZVS/矩陣變壓器 B_max/副邊 SR &amp; GPU 瞬態/雙相均流與效率）＋ 8 題認證測驗 ＋ 10 章講義與 12 項簽核清單。</td>
+                <td><div class="act-group"><a class="act-main" href="./dcdc_llc_workbench.html">開啟 DC/DC 工作站</a><a class="act-sub" href="./DCDC_LLC_5k6W_教學講義與量產設計準則.md">DC/DC 講義 (.md)</a></div></td>
               </tr>
               <tr data-stage="s4">
                 <td class="mono"><strong>04 BENCH</strong></td>
