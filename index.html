@@ -846,6 +846,21 @@
       window.addEventListener("scroll", function () {
         if (!ticking) { ticking = true; (window.requestAnimationFrame || function (f) { f(); })(updateScroll); }
       }, { passive: true });
+
+      // 8. Route local .md links through UTF-8 Markdown Reader on http/https (prevents GitHub Pages mojibake)
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        document.addEventListener("click", function (ev) {
+          var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+          if (!a) return;
+          var href = a.getAttribute("href") || "";
+          if (/\.md($|#)/i.test(href) && !/^(https?:|mailto:|#)/i.test(href)) {
+            ev.preventDefault();
+            var url = "./md_viewer.html?file=" + encodeURIComponent(href.split("#")[0]);
+            if (a.getAttribute("target") === "_blank") window.open(url, "_blank", "noopener");
+            else window.location.href = url;
+          }
+        });
+      }
     })();
   </script>
 </body>

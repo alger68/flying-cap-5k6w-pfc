@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>技術文件閱讀器｜5.6 kW 3LFC 專案</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F8FAFC;
+      --border: #CBD5E1;
+      --ink: #0B1F3A;
+      --muted: #4E6075;
+      --cyan: #007E85;
+      --cyan-b: #00B0B9;
+      --cyan-bg: #EFFAFB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.72;
+      border-top: 3px solid var(--cyan-b);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tb-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tb-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      border: 1px solid var(--cyan-b);
+      font-weight: 700;
+    }
+    .tb-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--cyan-b); color: var(--cyan); }
+    .btn-primary {
+      background: var(--cyan-b);
+      border-color: var(--cyan-b);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--cyan); border-color: var(--cyan); color: #FFFFFF; }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    .doc-body h1 {
+      font-size: 26px;
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--ink);
+      line-height: 1.3;
+    }
+    .doc-body h2 {
+      font-size: 19px;
+      margin: 30px 0 12px;
+      padding-left: 10px;
+      border-left: 3px solid var(--cyan-b);
+      line-height: 1.35;
+    }
+    .doc-body h3 { font-size: 16px; margin: 22px 0 8px; color: var(--cyan); }
+    .doc-body h4 { font-size: 14.5px; margin: 16px 0 6px; }
+    .doc-body p { margin: 10px 0; }
+    .doc-body ul, .doc-body ol { margin: 8px 0 14px; padding-left: 24px; }
+    .doc-body li { margin: 4px 0; }
+    .doc-body blockquote {
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: var(--cyan-bg);
+      border-left: 3px solid var(--cyan-b);
+      color: var(--ink);
+    }
+    .doc-body hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+    .doc-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: #F1F5F9;
+      padding: 1px 5px;
+      border: 1px solid #E2E8F0;
+    }
+    .doc-body pre {
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 14px 16px;
+      overflow-x: auto;
+      border: 1px solid #1E293B;
+      line-height: 1.5;
+    }
+    .doc-body pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font-size: 12.5px;
+    }
+    .tbl-wrap { overflow-x: auto; margin: 14px 0; }
+    .doc-body table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .doc-body th, .doc-body td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .doc-body th {
+      background: var(--surface);
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .doc-body a { color: var(--cyan); font-weight: 600; }
+    .doc-body img { max-width: 100%; height: auto; border: 1px solid var(--border); }
+    .status-box {
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+    }
+    .status-box.err { border-color: #EF4444; background: #FEF2F2; color: #B91C1C; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-title">
+      <span class="tb-badge">UTF-8 MD READER</span>
+      <span id="doc-name">載入技術文件中…</span>
+    </div>
+    <div class="tb-actions">
+      <a class="btn" href="./index.html">← 返回規格書總頁</a>
+      <a class="btn btn-primary" id="btn-download" href="#" download>下載原始 .md</a>
+      <a class="btn" id="btn-github" href="https://github.com/alger68/flying-cap-5k6w-pfc" target="_blank" rel="noopener">在 GitHub 檢視</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article id="doc-body" class="doc-body">
+      <div class="status-box">正在以 UTF-8 編碼載入並排版文件…</div>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function resolveRel(baseFile, target) {
+        if (!target || /^(https?:|mailto:|#)/i.test(target)) return target;
+        var baseDir = baseFile.indexOf("/") >= 0 ? baseFile.slice(0, baseFile.lastIndexOf("/") + 1) : "./";
+        var combined = (target.startsWith("./") || target.startsWith("../")) ? (baseDir + target) : (baseDir + target);
+        // Normalize simple ./ and ../ segments
+        var parts = combined.split("/"), out = [];
+        for (var i = 0; i < parts.length; i++) {
+          var seg = parts[i];
+          if (!seg || seg === ".") continue;
+          if (seg === "..") { if (out.length) out.pop(); } else out.push(seg);
+        }
+        return "./" + out.join("/");
+      }
+
+      function inlineMd(s, curFile) {
+        var out = esc(s);
+        // Inline code first (protect content)
+        var codes = [];
+        out = out.replace(/`([^`]+)`/g, function (_, c) {
+          codes.push("<code>" + c + "</code>");
+          return "\u0000CODE" + (codes.length - 1) + "\u0000";
+        });
+        // Images
+        out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function (_, alt, href) {
+          var r = resolveRel(curFile, href);
+          return '<img src="' + esc(r) + '" alt="' + alt + '" />';
+        });
+        // Links (route .md links back into md_viewer.html!)
+        out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, text, href) {
+          var r = resolveRel(curFile, href);
+          if (/\.md($|#)/i.test(r) && !/^https?:/i.test(r)) {
+            return '<a href="./md_viewer.html?file=' + encodeURIComponent(r.split("#")[0]) + '">' + text + '</a>';
+          }
+          var ext = /^https?:/i.test(r) ? ' target="_blank" rel="noopener"' : '';
+          return '<a href="' + esc(r) + '"' + ext + '>' + text + '</a>';
+        });
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        out = out.replace(/\u0000CODE(\d+)\u0000/g, function (_, i) { return codes[+i]; });
+        return out;
+      }
+
+      function renderMd(md, curFile) {
+        var lines = md.replace(/\r\n/g, "\n").split("\n");
+        var html = [], i = 0;
+
+        function isTableSep(line) {
+          return /^\s*\|?(\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?\s*$/.test(line);
+        }
+
+        while (i < lines.length) {
+          var line = lines[i];
+
+          // Fenced code block
+          if (/^\s*```/.test(line)) {
+            var buf = [];
+            i++;
+            while (i < lines.length && !/^\s*```/.test(lines[i])) {
+              buf.push(esc(lines[i]));
+              i++;
+            }
+            i++;
+            html.push("<pre><code>" + buf.join("\n") + "</code></pre>");
+            continue;
+          }
+
+          // Blank line
+          if (/^\s*$/.test(line)) { i++; continue; }
+
+          // Horizontal rule
+          if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+            html.push("<hr />");
+            i++; continue;
+          }
+
+          // Headings
+          var hm = line.match(/^(#{1,4})\s+(.*)$/);
+          if (hm) {
+            var lvl = hm[1].length;
+            html.push("<h" + lvl + ">" + inlineMd(hm[2], curFile) + "</h" + lvl + ">");
+            i++; continue;
+          }
+
+          // Blockquote
+          if (/^\s*>\s?/.test(line)) {
+            var bq = [];
+            while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+              bq.push(inlineMd(lines[i].replace(/^\s*>\s?/, ""), curFile));
+              i++;
+            }
+            html.push("<blockquote>" + bq.join("<br />") + "</blockquote>");
+            continue;
+          }
+
+          // Table
+          if (line.indexOf("|") >= 0 && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+            var splitRow = function (r) {
+              var s = r.trim();
+              if (s.startsWith("|")) s = s.slice(1);
+              if (s.endsWith("|")) s = s.slice(0, -1);
+              return s.split("|").map(function (c) { return c.trim(); });
+            };
+            var headers = splitRow(line);
+            i += 2;
+            var rows = [];
+            while (i < lines.length && lines[i].indexOf("|") >= 0 && !/^\s*$/.test(lines[i])) {
+              rows.push(splitRow(lines[i]));
+              i++;
+            }
+            var t = '<div class="tbl-wrap"><table><thead><tr>' +
+              headers.map(function (h) { return "<th>" + inlineMd(h, curFile) + "</th>"; }).join("") +
+              "</tr></thead><tbody>" +
+              rows.map(function (r) {
+                return "<tr>" + r.map(function (c) { return "<td>" + inlineMd(c, curFile) + "</td>"; }).join("") + "</tr>";
+              }).join("") +
+              "</tbody></table></div>";
+            html.push(t);
+            continue;
+          }
+
+          // Unordered list
+          if (/^\s*[-*+]\s+/.test(line)) {
+            var ul = [];
+            while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+              ul.push("<li>" + inlineMd(lines[i].replace(/^\s*[-*+]\s+/, ""), curFile) + "</li>");
+              i++;
+            }
+            html.push("<ul>" + ul.join("") + "</ul>");
+            continue;
+          }
+
+          // Ordered list
+          if (/^\s*\d+\.\s+/.test(line)) {
+            var ol = [];
+            while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+              ol.push("<li>" + inlineMd(lines[i].replace(/^\s*\d+\.\s+/, ""), curFile) + "</li>");
+              i++;
+            }
+            html.push("<ol>" + ol.join("") + "</ol>");
+            continue;
+          }
+
+          // Paragraph
+          var p = [];
+          while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^(#{1,4}\s|```|\s*>\s?|\s*[-*+]\s+|\s*\d+\.\s+)/.test(lines[i])) {
+            if (lines[i].indexOf("|") >= 0 && i + 1 < lines.length && isTableSep(lines[i + 1])) break;
+            p.push(inlineMd(lines[i], curFile));
+            i++;
+          }
+          html.push("<p>" + p.join("<br />") + "</p>");
+        }
+        return html.join("\n");
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var rawFile = params.get("file") || "./README.md";
+      // Basic path safety: disallow external protocols
+      if (/^[a-z]+:/i.test(rawFile) || rawFile.indexOf("//") === 0) rawFile = "./README.md";
+      var cleanRel = rawFile.replace(/^\.\//, "");
+      var fileName = cleanRel.split("/").pop();
+
+      document.title = fileName + "｜技術文件閱讀器";
+      document.getElementById("doc-name").textContent = cleanRel;
+      var dl = document.getElementById("btn-download");
+      dl.href = "./" + cleanRel;
+      dl.setAttribute("download", fileName);
+      var gh = document.getElementById("btn-github");
+      gh.href = "https://github.com/alger68/flying-cap-5k6w-pfc/blob/main/" + cleanRel.split("/").map(encodeURIComponent).join("/");
+
+      var host = document.getElementById("doc-body");
+      fetch("./" + cleanRel)
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.arrayBuffer();
+        })
+        .then(function (buf) {
+          var text = new TextDecoder("utf-8").decode(buf);
+          host.innerHTML = renderMd(text, "./" + cleanRel);
+        })
+        .catch(function (err) {
+          host.innerHTML = '<div class="status-box err"><strong>無法直接讀取文件：</strong>' + esc(err.message) +
+            '<br /><br />若您是從本機 <code>file://</code> 開啟，請點擊上方「下載原始 .md」或直接以 Markdown 編輯器開啟 <code>' + esc(cleanRel) + '</code>；若在線上請點上方「在 GitHub 檢視」。</div>';
+        });
+    })();
+  </script>
+</body>
+</html>
