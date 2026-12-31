@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 分鐘白話圖解導讀｜看懂 5.6 kW 飛跨電容與矩陣 LLC 電源</title>
+  <style>
+    :root {
+      --bg: #FFFFFF; --surface: #F8FAFC; --border: #CBD5E1; --ink: #0B1F3A; --ink-2: #334155; --muted: #64748B;
+      --cyan: #007E85; --cyan-b: #00B0B9; --cyan-bg: #EFFAFB;
+      --green: #047857; --green-b: #10B981; --green-bg: #ECFDF5;
+      --red: #B91C1C; --red-b: #EF4444; --red-bg: #FEF2F2;
+      --purple: #6D28D9; --purple-b: #8B5CF6; --purple-bg: #F5F3FF;
+      --orange: #C2410C; --orange-b: #F97316; --orange-bg: #FFF7ED;
+      --blue: #1D4ED8; --blue-b: #3B82F6; --blue-bg: #EFF6FF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 15px; line-height: 1.7; border-top: 4px solid var(--cyan-b);
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30; background: #FFF; border-bottom: 1px solid var(--border);
+      padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tag {
+      font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 800;
+      padding: 3px 8px; background: var(--cyan-bg); color: var(--cyan); border: 1px solid var(--cyan-b);
+    }
+    .btitle { font-size: 15px; font-weight: 800; }
+    .tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      padding: 7px 14px; font-size: 13px; font-weight: 700; border: 1px solid var(--border);
+      background: #FFF; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn:hover { border-color: var(--cyan-b); color: var(--cyan); }
+    .btn-cyan { background: var(--cyan-b); border-color: var(--cyan-b); color: #FFF; }
+    .btn-cyan:hover { background: var(--cyan); border-color: var(--cyan); color: #FFF; }
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: #FFF; }
+
+    /* Calm Stepper Bar */
+    .stepper {
+      max-width: 960px; margin: 20px auto 0; padding: 0 20px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    }
+    .st-btn {
+      border: 1px solid var(--border); background: var(--surface); padding: 10px 8px;
+      cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 2px;
+    }
+    .st-btn .sn { font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 800; color: var(--muted); }
+    .st-btn .sl { font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
+    .st-btn.active { background: #FFF; border-color: var(--cyan-b); box-shadow: inset 0 -3px 0 var(--cyan-b); }
+    .st-btn.active .sn, .st-btn.active .sl { color: var(--cyan); }
+
+    /* Main Single-Focus Card */
+    .stage { max-width: 960px; margin: 18px auto 56px; padding: 0 20px; }
+    .story-card {
+      border: 1px solid var(--border); background: #FFF; padding: 26px 28px;
+      animation: fadeUp 0.22s ease-out;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes flowFwd { to { stroke-dashoffset: -28; } }
+    @keyframes flowFast { to { stroke-dashoffset: -28; } }
+    @keyframes warnPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    .flow-fwd { stroke-dasharray: 9 6; animation: flowFwd 0.75s linear infinite; }
+    .flow-fast { stroke-dasharray: 9 6; animation: flowFast 0.38s linear infinite; }
+    .warn-pulse { animation: warnPulse 0.75s ease-in-out infinite; }
+
+    .eyebrow { font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 800; color: var(--cyan); }
+    .story-card h1 { margin: 6px 0 10px; font-size: 24px; line-height: 1.3; }
+    .one-liner {
+      font-size: 16px; color: var(--ink-2); margin: 0 0 18px; padding: 12px 16px;
+      background: var(--cyan-bg); border-left: 4px solid var(--cyan-b); font-weight: 600;
+    }
+
+    /* Life Analogy Banner */
+    .analogy {
+      display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: center;
+      padding: 14px 16px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 20px;
+    }
+    .analogy-badge {
+      text-align: center; padding: 10px 6px; background: var(--purple-bg); border: 1px solid var(--purple-b);
+      color: var(--purple); font-size: 12px; font-weight: 800;
+    }
+    .analogy-txt { font-size: 14.5px; color: var(--ink); }
+
+    /* Big Bad vs Good Interactive Switch */
+    .cmp-box { border: 1px solid var(--border); background: #FFF; margin-bottom: 18px; }
+    .cmp-bar {
+      display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border);
+    }
+    .mode-btn {
+      padding: 13px 16px; border: 0; font-size: 14px; font-weight: 800; cursor: pointer;
+      background: var(--surface); color: var(--ink-2); transition: background 0.15s ease;
+    }
+    .mode-btn:first-child { border-right: 1px solid var(--border); }
+    .mode-btn.bad.active { background: var(--red-bg); color: var(--red); box-shadow: inset 0 -3px 0 var(--red-b); }
+    .mode-btn.good.active { background: var(--green-bg); color: var(--green); box-shadow: inset 0 -3px 0 var(--green-b); }
+
+    .viz-area { padding: 18px 20px; }
+    .verdict-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
+    }
+    .v-tile { border: 1px solid var(--border); padding: 10px 12px; border-top-width: 3px; background: #FFF; }
+    .v-tile.good { border-top-color: var(--green-b); background: var(--green-bg); }
+    .v-tile.bad { border-top-color: var(--red-b); background: var(--red-bg); }
+    .v-tile.info { border-top-color: var(--cyan-b); background: var(--cyan-bg); }
+    .v-k { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .v-v { font-size: 18px; font-weight: 800; font-family: ui-monospace, Menlo, monospace; margin-top: 2px; }
+    .v-tile.good .v-v { color: var(--green); }
+    .v-tile.bad .v-v { color: var(--red); }
+    .v-tile.info .v-v { color: var(--cyan); }
+    .v-note {
+      margin-top: 12px; padding: 11px 14px; font-size: 14px; font-weight: 600;
+      border-left: 3px solid var(--green-b); background: var(--green-bg); color: var(--ink);
+    }
+    .v-note.bad { border-left-color: var(--red-b); background: var(--red-bg); color: #7F1D1D; }
+
+    /* Takeaway Mantra + Collapsible Math */
+    .mantra {
+      padding: 12px 16px; border: 1px solid var(--ink); background: var(--ink); color: #FFF;
+      font-size: 14.5px; font-weight: 700; margin-bottom: 14px;
+    }
+    details.math-fold { border: 1px solid var(--border); background: var(--surface); }
+    details.math-fold summary {
+      padding: 11px 14px; font-size: 13.5px; font-weight: 800; color: var(--cyan); cursor: pointer;
+    }
+    .math-body {
+      padding: 12px 16px 16px; border-top: 1px solid var(--border); background: #FFF;
+      font-size: 13.5px; color: var(--ink-2); line-height: 1.8;
+    }
+
+    .nav-footer {
+      display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 16px;
+      border-top: 1px solid var(--border); gap: 10px; flex-wrap: wrap;
+    }
+    @media (max-width: 780px) {
+      .stepper { grid-template-columns: repeat(3, 1fr); }
+      .analogy { grid-template-columns: 1fr; }
+      .verdict-row { grid-template-columns: 1fr; }
+      .story-card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="tag">MIT / TI 四步白話教學法</span>
+      <span class="btitle">5 分鐘白話圖解導讀：看懂 5.6 kW 伺服器電源</span>
+    </div>
+    <div class="tbtns">
+      <a class="btn" href="./index.html">← 返回規格書總頁</a>
+      <a class="btn" href="./Flying_Cap_Part3_高瓦數實戰互動教材_獨立版.html">進入 Part 3 實戰課</a>
+      <a class="btn" href="./design_calculator/index.html">PFC 計算工作站</a>
+      <a class="btn btn-cyan" href="./dcdc_llc_workbench.html">DC/DC 計算工作站</a>
+    </div>
+  </header>
+
+  <nav class="stepper" id="stepper" aria-label="6 關白話導讀進度"></nav>
+
+  <main class="stage">
+    <article class="story-card" id="story-card"></article>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var CHAPTERS = [
+        {
+          short: "飛跨電容 3L",
+          eyebrow: "STEP 01 / 06 · 為什麼 5.6 kW 要用飛跨電容？",
+          title: "飛跨電容（Flying Cap）：讓 1 顆開關變成 2 個人接力扛重物",
+          oneLiner: "傳統 2-Level 是一個人硬扛 400 V 全壓，電感又大又燙；加一顆「飛跨電容」後，兩組開關各只扛 200 V，電感體積直接縮成 1/4！",
+          analogyTag: "生活比喻",
+          analogy: "想像要把 400 斤重物搬上樓：傳統做法是<strong>一個人硬扛 400 斤</strong>（需要超貴的高壓開關＋超大避震電感）。3-Level 飛跨電容是在中間放一顆<strong>200 斤的彈簧墊（C_fly）</strong>，讓兩個人輪流接力各只扛 200 斤，速度加倍、震動瞬間縮成 1/4！",
+          badLbl: "看壞做法：傳統 2-Level 硬扛 400 V",
+          goodLbl: "看好做法：3-Level 飛跨電容接力 (200 V)",
+          badTiles: [["每顆開關承受電壓", "400 V (全壓)", "bad"], ["電感伏秒壓力", "100% (4× 大)", "bad"], ["50% 載損耗影響", "+14.8 W (過不了 Ruby)", "bad"]],
+          goodTiles: [["每顆開關承受電壓", "200 V (減半!)", "good"], ["電感伏秒壓力", "25% (縮成 1/4!)", "good"], ["1U 體積與效率", "97.04% Ruby 過關", "good"]],
+          badNote: "傳統 2-Level 單管硬吃 400 V，開關切換跳動幅度高達 400 V，迫使 PFC 電感必須做 4 倍大才壓得住電流紋波，既塞不進 1U 機箱、開關損耗也過不了紅寶石效率。",
+          goodNote: "3-Level 透過飛跨電容自然穩在 200 V，開關節點每次只跳 200 V 且等效頻率變 2 倍（140 kHz），電感體積直接縮成 1/4，還能用性能極佳的 200V/300V 低阻抗快臂！",
+          mantra: "記住一句口訣：「飛跨電容穩一半電壓，電感體積縮成四分之一，開機前務必先預充到 200 V！」",
+          math: "快臂耐壓 V_DS = V_bulk / (N−1) = 400 V / 2 = 200 V；最大伏秒積縮放比例為 1 / (N−1)² = 1/4（3L 僅為 2L 的 25%）；等效電感漣波頻率 f_eff = (N−1)·f_sw = 2 × 70 kHz = 140 kHz。",
+          svg: function (good) {
+            if (!good) {
+              return '<svg viewBox="0 0 760 190" style="width:100%;height:auto;display:block;">' +
+                '<path d="M 100 95 L 660 95" fill="none" stroke="#CBD5E1" stroke-width="6"/>' +
+                '<path d="M 100 95 L 660 95" fill="none" stroke="#EF4444" stroke-width="3.5" class="flow-fwd"/>' +
+                '<rect x="30" y="55" width="120" height="80" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/><text x="90" y="90" text-anchor="middle" fill="#1D4ED8" font-size="13" font-weight="800">230 VAC</text><text x="90" y="112" text-anchor="middle" fill="#4E6075" font-size="11">交流電網</text>' +
+                '<rect x="195" y="34" width="170" height="122" fill="#FEF2F2" stroke="#EF4444" stroke-width="2.5" class="warn-pulse"/><text x="280" y="74" text-anchor="middle" fill="#B91C1C" font-size="14" font-weight="800">超大 PFC 電感</text><text x="280" y="100" text-anchor="middle" fill="#B91C1C" font-size="12" font-weight="700">400 V 劇烈跳動</text><text x="280" y="124" text-anchor="middle" fill="#7F1D1D" font-size="11">體積 4× · 塞不進 1U</text>' +
+                '<rect x="415" y="48" width="150" height="94" fill="#FEF2F2" stroke="#EF4444" stroke-width="2"/><text x="490" y="84" text-anchor="middle" fill="#B91C1C" font-size="13.5" font-weight="800">650 V 單管硬扛</text><text x="490" y="108" text-anchor="middle" fill="#B91C1C" font-size="11.5">切換損耗暴增 +14.8 W</text>' +
+                '<rect x="610" y="55" width="120" height="80" fill="#F8FAFC" stroke="#0B1F3A" stroke-width="2"/><text x="670" y="92" text-anchor="middle" fill="#0B1F3A" font-size="13" font-weight="800">400 V 母線</text><text x="670" y="112" text-anchor="middle" fill="#B91C1C" font-size="11" font-weight="700">Ruby FAIL</text>' +
+              '</svg>';
+            }
+            return '<svg viewBox="0 0 760 190" style="width:100%;height:auto;display:block;">' +
+              '<path d="M 100 95 L 660 95" fill="none" stroke="#CBD5E1" stroke-width="6"/>' +
+              '<path d="M 100 95 L 660 95" fill="none" stroke="#10B981" stroke-width="3.5" class="flow-fast"/>' +
+              '<path d="M 415 55 L 415 160 L 535 160 L 535 55" fill="none" stroke="#8B5CF6" stroke-width="2.5" class="flow-fwd"/>' +
+              '<rect x="30" y="55" width="120" height="80" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/><text x="90" y="90" text-anchor="middle" fill="#1D4ED8" font-size="13" font-weight="800">230 VAC</text><text x="90" y="112" text-anchor="middle" fill="#4E6075" font-size="11">交流電網</text>' +
+              '<rect x="195" y="58" width="130" height="74" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="260" y="88" text-anchor="middle" fill="#047857" font-size="13" font-weight="800">迷你粉芯電感</text><text x="260" y="110" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700">體積縮成 1/4 !</text>' +
+              '<rect x="365" y="34" width="215" height="90" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/><text x="472" y="64" text-anchor="middle" fill="#6D28D9" font-size="13" font-weight="800">3L 快臂 (每管只扛 200 V)</text><text x="472" y="88" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700">C_fly 彈簧墊穩在 200 V</text><text x="472" y="108" text-anchor="middle" fill="#6D28D9" font-size="10.5">等效頻率加倍 140 kHz</text>' +
+              '<rect x="615" y="55" width="115" height="80" fill="#ECFDF5" stroke="#047857" stroke-width="2"/><text x="672" y="90" text-anchor="middle" fill="#047857" font-size="13" font-weight="800">400 V 母線</text><text x="672" y="112" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">Ruby PASS!</text>' +
+            '</svg>';
+          }
+        },
+        {
+          short: "慢速臂秘密",
+          eyebrow: "STEP 02 / 06 · 為什麼慢速臂耐壓永遠不減半？",
+          title: "慢速臂（Slow Leg）：門口總閘門，永遠只走 50 Hz、永遠擋 400 V",
+          oneLiner: "很多人誤以為 3-Level 所有電晶體都只要 200 V，錯！負責切換交流正負半週的「慢速臂」永遠要擋住整條 400 V 母線，所以必選便宜低阻的 600V 矽管！",
+          analogyTag: "生活比喻",
+          analogy: "快臂像大賣場裡<strong>高速運轉的 4 個收銀員（每秒按 7 萬次）</strong>，需要靈活的 GaN/SiC；慢速臂像<strong>大門口的電動鐵捲門（每秒只開關 50 次）</strong>，不管裡面有幾個收銀員，大門永遠要扛住整棟樓的高度（400 V），但因為幾乎不開關，選粗壯低電阻的 600V 矽管（CoolMOS S7）CP 值最高！",
+          badLbl: "看壞做法：慢速臂誤用 200V 管或昂貴 SiC",
+          goodLbl: "看好做法：慢速臂用 600V 低阻矽管 (CoolMOS S7)",
+          badTiles: [["若誤選 200V 管", "瞬間過壓擊穿!", "bad"], ["若全用 650V SiC", "BOM 貴 3 倍", "bad"], ["過零沒做 Blanking", "電流尖刺炸管", "bad"]],
+          goodTiles: [["慢速臂耐壓選型", "600V / 650V (安全)", "good"], ["50% 載總導通損耗", "僅 1.27 W !", "good"], ["過零軟換向順序", "封快臂→翻慢臂→重啟", "good"]],
+          badNote: "不管升級成 3L、4L 還是 5L，慢速臂永遠跨接在 +400 V 與 GND 之間。選 200V 會立刻炸毀，選貴森森的 SiC 則是浪費錢（因為 50 Hz 幾乎沒有切換損耗！）。",
+          goodNote: "用兩顆 8.5 mΩ 的 600V CoolMOS S7 並聯當慢速臂，50% 載導通損耗僅 1.27 W，成本只要 SiC 的三分之一，並在交流過零時先短暫封鎖快臂再翻轉慢速臂，零尖刺又省錢！",
+          mantra: "記住一句口訣：「快臂靠級數降耐壓（選 200–300V），慢臂永遠擋全壓（選 600V 低阻矽管最划算）！」",
+          math: "慢速臂阻塞電壓恆為 V_bus = 400 V（1.5× 裕度選 600/650 V）；高溫最壞角 R_sl,wc = (8.5 mΩ / 2) × ((82.5+273.15)/298.15)^2.4 × 1.24 = 8.15 mΩ；50% 載損耗 = 12.46² × 8.15 mΩ = 1.27 W。",
+          svg: function (good) {
+            return '<svg viewBox="0 0 760 190" style="width:100%;height:auto;display:block;">' +
+              '<line x1="60" y1="28" x2="700" y2="28" stroke="#1D4ED8" stroke-width="3"/><text x="380" y="19" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="800">+400 V 主母線（大門頂端）</text>' +
+              '<line x1="60" y1="168" x2="700" y2="168" stroke="#0B1F3A" stroke-width="3"/><text x="380" y="185" text-anchor="middle" fill="#0B1F3A" font-size="11.5" font-weight="800">GND 0 V（地面）</text>' +
+              '<path d="M 190 98 L 570 98" fill="none" stroke="' + (good ? '#10B981' : '#EF4444') + '" stroke-width="3.5" class="flow-fwd"/>' +
+              '<rect x="100" y="46" width="180" height="104" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/><text x="190" y="80" text-anchor="middle" fill="#6D28D9" font-size="13" font-weight="800">快臂（70 kHz 高速）</text><text x="190" y="104" text-anchor="middle" fill="#047857" font-size="12" font-weight="700">每管只扛 200 V</text><text x="190" y="126" text-anchor="middle" fill="#64748B" font-size="11">CoolSiC / GaN</text>' +
+              '<rect x="330" y="68" width="110" height="60" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/><text x="385" y="95" text-anchor="middle" fill="#1D4ED8" font-size="12.5" font-weight="800">AC 電網</text><text x="385" y="114" text-anchor="middle" fill="#1D4ED8" font-size="11">50 Hz 正負翻轉</text>' +
+              '<rect x="490" y="38" width="190" height="120" fill="' + (good ? '#ECFDF5' : '#FEF2F2') + '" stroke="' + (good ? '#10B981' : '#EF4444') + '" stroke-width="2.5" class="' + (good ? '' : 'warn-pulse') + '"/><text x="585" y="72" text-anchor="middle" fill="' + (good ? '#047857' : '#B91C1C') + '" font-size="13" font-weight="800">慢速臂 S5 / S6 (50 Hz)</text><text x="585" y="98" text-anchor="middle" fill="' + (good ? '#047857' : '#B91C1C') + '" font-size="12" font-weight="800">' + (good ? '600V CoolMOS S7 · 穩擋 400V' : '誤用 200V → 400V 直接打穿!') + '</text><text x="585" y="122" text-anchor="middle" fill="#4E6075" font-size="11">' + (good ? '50% 載只燒 1.27 W · 最省錢' : '或誤用昂貴 SiC 浪費 BOM') + '</text>' +
+            '</svg>';
+          }
+        },
+        {
+          short: "主動緩衝省26W",
+          eyebrow: "STEP 03 / 06 · 為什麼要多做一組「主動維持緩衝」？",
+          title: "12 ms 主動維持緩衝：讓後級 LLC 永遠開在最省油的高速檔！",
+          oneLiner: "伺服器規範要求斷電撐 12 ms。與其為了這萬分之一的瞬間把主引擎設計成超耗油模式，不如旁邊掛一顆「斷電才醒來的備用電池」，平常省下整整 26.15 W！",
+          analogyTag: "生活比喻",
+          analogy: "想像你的車 99.99% 都在平坦高速公路開，但規定偶爾要爬一段 12 毫秒的超級陡坡。傳統做法是<strong>把主引擎鎖死在低速高轉檔（Ln=4）</strong>，結果整年都在噴油發熱；我們的做法是<strong>加一顆平常休眠的小馬達（主動緩衝）</strong>，遇到陡坡才出力推一把，主引擎（LLC）就能永遠開在最省油的高速巡航檔（Ln=10）！",
+          badLbl: "看壞做法：硬靠大電容 + LLC 寬增益 (Ln=4)",
+          goodLbl: "看好做法：並聯主動緩衝鎖 400 V + LLC (Ln=10)",
+          badTiles: [["12 ms 斷電母線跌到", "280 V (掉 30%)", "bad"], ["LLC 激磁循環浪費", "+26.15 W 白白發熱", "bad"], ["1U 大電解電容體積", "> 4500 µF (塞不下)", "bad"]],
+          goodTiles: [["12 ms 斷電母線鎖在", "400 V (紋風不動)", "good"], ["緩衝平常待機損耗", "僅 0.63 W", "good"], ["LLC 淨省損耗", "省下 26.15 W!", "good"]],
+          badNote: "傳統靠母線電解硬撐 12 ms，電壓一路掉到 280 V，迫使後級 LLC 必須把電感比壓低到 Ln=4 才能升壓救場——代價是平常 99.99% 的時間激磁電流暴增，白白燒掉 26.15 W！",
+          goodNote: "並聯主動緩衝平常只消耗 0.63 W，一旦偵測到 AC 斷電立刻把 1120 µF 電容從 380 V 放到 100 V（釋放 75.26 J），把母線死鎖在 400 V，讓 LLC 永遠跑在 Ln=10 最高效率甜蜜點！",
+          mantra: "記住一句口訣：「花 0.63 W 養一組斷電備援，換回後級 LLC 整天省 26.15 W，這就是紅寶石 97% 效率的致勝殺招！」",
+          math: "12 ms 需求能量 E_req = (5600 / 0.97) × 0.012 = 69.28 J；主動緩衝儲存能量 E_buf = ½ × 1120 µF × (380² − 100²) = 75.26 J（量產須再留 10% 電容容差裕度）。",
+          svg: function (good) {
+            return '<svg viewBox="0 0 760 190" style="width:100%;height:auto;display:block;">' +
+              '<path d="M 140 72 L 620 72" fill="none" stroke="' + (good ? '#10B981' : '#EF4444') + '" stroke-width="4" class="flow-fwd"/>' +
+              (good ? '<path d="M 380 154 L 380 72" fill="none" stroke="#00B0B9" stroke-width="3.5" class="flow-fwd"/>' : '') +
+              '<rect x="30" y="34" width="140" height="76" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/><text x="100" y="68" text-anchor="middle" fill="#1D4ED8" font-size="13" font-weight="800">3LFC PFC</text><text x="100" y="90" text-anchor="middle" fill="#64748B" font-size="11">供電 400 V</text>' +
+              (good
+                ? '<rect x="270" y="114" width="220" height="62" fill="#EFFAFB" stroke="#00B0B9" stroke-width="2.2"/><text x="380" y="140" text-anchor="middle" fill="#007E85" font-size="12.5" font-weight="800">並聯主動緩衝 (75.26 J)</text><text x="380" y="162" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">待機 0.63 W · 斷電死鎖 400 V</text>'
+                : '<rect x="270" y="114" width="220" height="62" fill="#FEF2F2" stroke="#EF4444" stroke-width="2" class="warn-pulse"/><text x="380" y="140" text-anchor="middle" fill="#B91C1C" font-size="12.5" font-weight="800">無主動緩衝：母線暴跌!</text><text x="380" y="162" text-anchor="middle" fill="#B91C1C" font-size="11">400 V → 280 V</text>') +
+              '<rect x="550" y="34" width="180" height="76" fill="' + (good ? '#ECFDF5' : '#FEF2F2') + '" stroke="' + (good ? '#10B981' : '#EF4444') + '" stroke-width="2"/><text x="640" y="64" text-anchor="middle" fill="' + (good ? '#047857' : '#B91C1C') + '" font-size="13" font-weight="800">後級矩陣 LLC</text><text x="640" y="88" text-anchor="middle" fill="' + (good ? '#047857' : '#B91C1C') + '" font-size="11.5" font-weight="700">' + (good ? 'Ln=10 高速省油 (省 26W!)' : 'Ln=4 低速狂燒 (+26W)') + '</text>' +
+            '</svg>';
+          }
+        },
+        {
+          short: "矩陣LLC與SR",
+          eyebrow: "STEP 04 / 06 · 54 V / 104 A 為什麼要拆成「矩陣變壓器」？",
+          title: "矩陣平面變壓器：把 104 A 獨木橋拆成多座寬橋，還天然強制均流",
+          oneLiner: "5.6 kW 輸出電流高達 103.7 A，單顆大變壓器根本塞不進 1U 又燙到不行；拆成「原邊串聯、副邊並聯」的平面矩陣後，電流自動平分、高度不到 16 mm！",
+          analogyTag: "生活比喻",
+          analogy: "想像 104 個人同時擠一座又高又窄的獨木橋（單顆繞線變壓器），一定塞車又危險。矩陣變壓器是把他們分到<strong>多座並排的矮平面寬橋（副邊並聯）</strong>，而且入口用一條單行道把所有橋串在一起（原邊串聯），強迫每座橋走進一模一樣的人數——完全不會搶道！",
+          badLbl: "看壞做法：單顆高大繞線變壓器 + SR 晚關斷",
+          goodLbl: "看好做法：原邊串聯/副邊並聯矩陣 + SR 提前關斷",
+          badTiles: [["變壓器高度", "> 35 mm (頂到 1U 蓋)", "bad"], ["副邊 104 A 銅損", "局部發熱嚴重", "bad"], ["SR 關太晚後果", "負電流倒灌炸管", "bad"]],
+          goodTiles: [["平面矩陣高度", "< 16 mm (輕鬆進 1U)", "good"], ["原邊串聯均流", "天然強制 100% 均流", "good"], ["50% 載 SR 損耗", "僅 3.73 W (0.13%!)", "good"]],
+          badNote: "單顆繞線變壓器在 350 kHz 下交流銅損極高、大電流走線長，而且副邊同步整流（SR）若沒在電流歸零前 30 ns 提早關斷，電流會倒灌回變壓器拉崩輕載效率。",
+          goodNote: "兩相交錯 90° ＋ 每相 2 顆子變壓器原邊串聯、副邊直連各自專屬 SR（迴路 < 10 mm），搭配 350 kHz 全負載 ZVS 與 SR 提前關斷，DC/DC 級輕鬆突破 98.5% 效率！",
+          mantra: "記住一句口訣：「原邊串聯天然均流、副邊並聯縮短大電流、SR 提前 30 ns 關斷防倒灌、5% 輕載關閉 SR 省驅動！」",
+          math: "總匝比 n = 400 / 54 = 7.407（2 顆串聯單顆子匝比 ≈ 3.70）；諧振槽 L_r = 5.16 µH、L_m = 51.6 µH、C_r = 40.07 nF；激磁電流 I_m,pk = 5.54 A，40 ns 死區 ZVS 裕度 = 1.35× ≥ 1.20×。",
+          svg: function (good) {
+            return '<svg viewBox="0 0 760 190" style="width:100%;height:auto;display:block;">' +
+              '<path d="M 110 95 L 650 95" fill="none" stroke="' + (good ? '#10B981' : '#EF4444') + '" stroke-width="4" class="flow-fwd"/>' +
+              '<rect x="30" y="55" width="120" height="80" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/><text x="90" y="90" text-anchor="middle" fill="#1D4ED8" font-size="13" font-weight="800">400 V 全橋</text><text x="90" y="112" text-anchor="middle" fill="#6D28D9" font-size="11">350 kHz ZVS</text>' +
+              (good
+                ? '<rect x="195" y="24" width="230" height="62" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/><text x="310" y="50" text-anchor="middle" fill="#6D28D9" font-size="12.5" font-weight="800">平面子變壓器 Tx-A (200 V)</text><text x="310" y="70" text-anchor="middle" fill="#047857" font-size="11">原邊串聯同電流 → 專屬 SR</text>' +
+                  '<rect x="195" y="104" width="230" height="62" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/><text x="310" y="130" text-anchor="middle" fill="#6D28D9" font-size="12.5" font-weight="800">平面子變壓器 Tx-B (200 V)</text><text x="310" y="150" text-anchor="middle" fill="#047857" font-size="11">高度 &lt; 16 mm · 副邊並聯</text>'
+                : '<rect x="210" y="28" width="200" height="134" fill="#FEF2F2" stroke="#EF4444" stroke-width="2.5" class="warn-pulse"/><text x="310" y="76" text-anchor="middle" fill="#B91C1C" font-size="14" font-weight="800">單顆高大繞線變壓器</text><text x="310" y="104" text-anchor="middle" fill="#B91C1C" font-size="11.5">104 A 擠同一組接腳發燙</text><text x="310" y="128" text-anchor="middle" fill="#7F1D1D" font-size="11">高 &gt; 35 mm 塞不進 1U</text>') +
+              '<rect x="465" y="55" width="120" height="80" fill="' + (good ? '#ECFDF5' : '#FEF2F2') + '" stroke="' + (good ? '#10B981' : '#EF4444') + '" stroke-width="2"/><text x="525" y="88" text-anchor="middle" fill="' + (good ? '#047857' : '#B91C1C') + '" font-size="12.5" font-weight="800">8 顆副邊 SR</text><text x="525" y="110" text-anchor="middle" fill="' + (good ? '#047857' : '#B91C1C') + '" font-size="11">' + (good ? '提前 30ns 關斷' : '延遲關斷倒灌!') + '</text>' +
+              '<rect x="615" y="55" width="115" height="80" fill="#ECFDF5" stroke="#047857" stroke-width="2"/><text x="672" y="90" text-anchor="middle" fill="#047857" font-size="13" font-weight="800">54 V / 104 A</text><text x="672" y="112" text-anchor="middle" fill="#047857" font-size="11">η = 98.5%</text>' +
+            '</svg>';
+          }
+        },
+        {
+          short: "水錘與8層板",
+          eyebrow: "STEP 05 / 06 · 為什麼 5.6 kW 畫板子一定要 8 層＋緊密回流？",
+          title: "PCB 熱迴路 < 5 nH：擋住瞬間關開關的「高壓水錘效應」",
+          oneLiner: "650 W 走線繞遠一點只多跳幾伏；5.6 kW 開關速度快 8 倍，走線多 15 nH 就會打出 +72 V 的高壓水錘，直接敲穿 300 V 快臂！",
+          analogyTag: "生活比喻",
+          analogy: "就像家裡洗碗時<strong>瞬間把水龍頭關死，水管會『碰』一聲劇烈震動（水錘效應）</strong>！水管越長（寄生電感 L 越大）、關得越快（di/dt 越高），水壓暴衝就越猛。把回流層緊貼在開關正下方 0.15 mm 處（L1+L2），就像把水管縮到最短，水錘立刻從 +72 V 乖乖降到 +18 V！",
+          badLbl: "看壞做法：單層繞遠路 (18 nH 水錘爆衝)",
+          goodLbl: "看好做法：8 層板 L2 緊貼回流 (4.5 nH 零擊穿)",
+          badTiles: [["迴路寄生電感 L", "18 nH (繞太遠)", "bad"], ["關斷水錘尖峰", "+72 V → 衝到 272 V!", "bad"], ["300V 管 80% 紅線", "超標爆管風險!", "bad"]],
+          goodTiles: [["迴路寄生電感 L", "4.5 nH (L1/L2 貼合)", "good"], ["關斷水錘尖峰", "+18 V → 僅 218 V", "good"], ["驅動抗干擾設計", "獨立 Kelvin Source", "good"]],
+          badNote: "走線長、沒放緊密回流層，開關瞬間高達 4 A/ns 的電流變化在 18 nH 上打出 72 V 尖峰，疊加 200 V 後直衝 272 V，遠超 300V 元件 80% 安全線（240 V）！",
+          goodNote: "用 8 層板把 L2 設為距離 L1 ≤ 0.15 mm 的緊密回流層，讓去回電流磁場互相抵消，寄生電感驟降至 4.5 nH（僅 +18 V 尖峰），且驅動走獨立 Kelvin Source 絕不誤導通！",
+          mantra: "記住一句口訣：「C_fly 緊貼開關 < 3 mm，L2 緊貼 L1 抵消電感 < 5 nH，驅動必走 Kelvin Source！」",
+          math: "V_DS,pk = V_ds + L_loop · (di/dt)。壞佈局：200 + 18 nH × 4 A/ns = 272 V（> 240 V FAIL）；好佈局：200 + 4.5 nH × 4 A/ns = 218 V（≤ 240 V PASS）。",
+          svg: function (good) {
+            return '<svg viewBox="0 0 760 190" style="width:100%;height:auto;display:block;">' +
+              (good
+                ? '<rect x="60" y="42" width="320" height="36" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/><text x="220" y="65" text-anchor="middle" fill="#6D28D9" font-size="12.5" font-weight="800">L1 Top：快臂開關 + C_fly（去電流 →）</text>' +
+                  '<path d="M 80 60 L 360 60" fill="none" stroke="#6D28D9" stroke-width="2.5" class="flow-fwd"/>' +
+                  '<rect x="60" y="84" width="320" height="36" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="220" y="107" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="800">L2 緊密回流層 ≤0.15 mm（← 回電流磁抵消）</text>' +
+                  '<rect x="60" y="128" width="320" height="32" fill="#EFFAFB" stroke="#00B0B9" stroke-width="1.8"/><text x="220" y="149" text-anchor="middle" fill="#007E85" font-size="11.5" font-weight="700">L3–L8：P-S-P-S 矩陣 ＋ 獨立 Kelvin 驅動</text>' +
+                  '<rect x="430" y="42" width="280" height="118" fill="#ECFDF5" stroke="#10B981" stroke-width="2.2"/><text x="570" y="76" text-anchor="middle" fill="#047857" font-size="15" font-weight="800">L_loop = 4.5 nH</text><text x="570" y="104" text-anchor="middle" fill="#047857" font-size="13" font-weight="700">水錘尖峰僅 +18 V</text><text x="570" y="132" text-anchor="middle" fill="#0B1F3A" font-size="12">峰值 218 V ≤ 240 V PASS!</text>'
+                : '<rect x="60" y="36" width="320" height="128" fill="#FEF2F2" stroke="#EF4444" stroke-width="2.2" stroke-dasharray="7 5" class="warn-pulse"/><text x="220" y="82" text-anchor="middle" fill="#B91C1C" font-size="14" font-weight="800">超大面積單層繞遠路！</text><text x="220" y="110" text-anchor="middle" fill="#B91C1C" font-size="12">去路與回路相距太遠 → 形成大天線</text><text x="220" y="134" text-anchor="middle" fill="#7F1D1D" font-size="11.5">且驅動與功率共用源極過孔</text>' +
+                  '<rect x="430" y="42" width="280" height="118" fill="#FEF2F2" stroke="#EF4444" stroke-width="2.5"/><text x="570" y="76" text-anchor="middle" fill="#B91C1C" font-size="15" font-weight="800">L_loop = 18 nH !</text><text x="570" y="104" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="700">水錘尖峰 +72 V → 272 V</text><text x="570" y="132" text-anchor="middle" fill="#7F1D1D" font-size="12" font-weight="700">超過 240 V 紅線 · 易炸管!</text>') +
+            '</svg>';
+          }
+        },
+        {
+          short: "首次安全上電",
+          eyebrow: "STEP 06 / 06 · 5.6 kW 第一次通電怎麼做到「零炸機」？",
+          title: "225 J 高能機台首次上電：像拆彈一樣分 5 關慢慢點亮",
+          oneLiner: "5.6 kW 母線電容存滿電相當於小型電焊機。絕不能插 230 V 直接開機！照著「12V → 50V → 230V限流 → LLC軟啟 → 全載」5 關走，一次就安全過關。",
+          analogyTag: "生活比喻",
+          analogy: "這就像<strong>新車引擎大修後第一次發動</strong>：不會一發動就踩油門飆到時速 250！一定先開電門看儀表板燈號（Stage 0）、怠速聽聲音（Stage 1 50V）、低速繞停車場確認煞車（Stage 2 限流過零）、最後才上高速公路全油門（Stage 4 滿載 5.6 kW）！",
+          badLbl: "看壞做法：C_fly=0V 直接插 230 VAC 硬開機",
+          goodLbl: "看好做法：5 階段 Bring-Up 逐關點亮",
+          badTiles: [["未預充 C_fly 壓差", "401 V 直接打上管!", "bad"], ["母線電容儲能", "> 225 J 瞬間爆炸", "bad"], ["維修與進度損失", "整排功率管報銷", "bad"]],
+          goodTiles: [["Stage 0–1 驗證", "零高壓先驗死區與均壓", "good"], ["Stage 2–3 驗證", "限流驗過零＋ZVS", "good"], ["Stage 4 驗收", "解鎖 SR 過 5.6 kW", "good"]],
+          badNote: "3LFC 開機若沒先讓 C_fly 預充到 200 V 就發波，上管瞬間承受 200% 全壓（401 V）直接爆管；若未先確認死區與保護，225 J 能量會瞬間燒穿整塊 PCB！",
+          goodNote: "照 5 階段 SOP：①12V 驗死區與 <400ns 保護 → ②50V 直流驗三電平階梯與均壓 → ③230VAC 隔離限流驗過零 → ④關 SR 驗 LLC 軟啟與 ZVS → ⑤解鎖 SR 打滿載，穩紮穩打零炸機！",
+          mantra: "記住一句口訣：「先邏輯、後低壓、再限流、先 ZVS 後開 SR——只要照 5 關走，5.6 kW 也能安全點亮！」",
+          math: "總儲能 E = ½·1800µF·400² + ½·1120µF·380² = 144 J + 80.9 J = 224.9 J；預充互鎖門檻 |V_Cfly − V_bus/2| < 10 V；硬體 CMPSS 過流封波時間 < 400 ns。",
+          svg: function (good) {
+            if (!good) {
+              return '<svg viewBox="0 0 760 190" style="width:100%;height:auto;display:block;">' +
+                '<path d="M 130 95 L 620 95" fill="none" stroke="#EF4444" stroke-width="5" class="flow-fast"/>' +
+                '<rect x="30" y="52" width="150" height="86" fill="#FEF2F2" stroke="#EF4444" stroke-width="2"/><text x="105" y="88" text-anchor="middle" fill="#B91C1C" font-size="13.5" font-weight="800">直接插 230 VAC</text><text x="105" y="112" text-anchor="middle" fill="#B91C1C" font-size="11">無限流直接硬啟動</text>' +
+                '<rect x="240" y="42" width="260" height="106" fill="#FEF2F2" stroke="#EF4444" stroke-width="3" class="warn-pulse"/><text x="370" y="78" text-anchor="middle" fill="#B91C1C" font-size="15" font-weight="800">C_fly = 0 V 未預充！</text><text x="370" y="106" text-anchor="middle" fill="#B91C1C" font-size="12.5" font-weight="700">快臂瞬間吃 401 V 全壓炸毀</text><text x="370" y="130" text-anchor="middle" fill="#7F1D1D" font-size="11.5">225 J 儲能瞬間放電燒板</text>' +
+                '<rect x="560" y="52" width="160" height="86" fill="#FEF2F2" stroke="#EF4444" stroke-width="2"/><text x="640" y="88" text-anchor="middle" fill="#B91C1C" font-size="13.5" font-weight="800">整板報廢</text><text x="640" y="112" text-anchor="middle" fill="#7F1D1D" font-size="11">重焊一週、原因難查</text>' +
+              '</svg>';
+            }
+            var boxes = [
+              ["0. 12V邏輯", "死區/CMPSS", "#EFF6FF", "#1D4ED8"],
+              ["1. 50V開環", "驗四態均壓", "#F5F3FF", "#6D28D9"],
+              ["2. 230V限流", "預充+過零", "#FFF7ED", "#C2410C"],
+              ["3. LLC軟啟", "先關SR驗ZVS", "#EFFAFB", "#007E85"],
+              ["4. 5.6kW滿載", "解鎖SR+GPU", "#ECFDF5", "#047857"]
+            ];
+            var out = '<svg viewBox="0 0 760 190" style="width:100%;height:auto;display:block;">' +
+              '<path d="M 70 95 L 690 95" fill="none" stroke="#10B981" stroke-width="4" class="flow-fwd"/>';
+            for (var i = 0; i < boxes.length; i++) {
+              var x = 20 + i * 148;
+              out += '<rect x="' + x + '" y="48" width="130" height="94" fill="' + boxes[i][2] + '" stroke="' + boxes[i][3] + '" stroke-width="2"/>' +
+                '<text x="' + (x + 65) + '" y="86" text-anchor="middle" fill="' + boxes[i][3] + '" font-size="12.5" font-weight="800">' + boxes[i][0] + '</text>' +
+                '<text x="' + (x + 65) + '" y="112" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">' + boxes[i][1] + '</text>';
+            }
+            return out + '</svg>';
+          }
+        }
+      ];
+
+      var cur = 0, isGood = true;
+
+      function renderStepper() {
+        var host = document.getElementById("stepper");
+        host.innerHTML = CHAPTERS.map(function (c, i) {
+          return '<button class="st-btn' + (i === cur ? ' active' : '') + '" data-ch="' + i + '" type="button">' +
+            '<span class="sn">0' + (i + 1) + ' / 06</span><span class="sl">' + c.short + '</span></button>';
+        }).join("");
+        host.querySelectorAll(".st-btn").forEach(function (b) {
+          b.addEventListener("click", function () { cur = parseInt(b.getAttribute("data-ch"), 10); isGood = true; renderAll(); });
+        });
+      }
+
+      function renderCard() {
+        var c = CHAPTERS[cur];
+        var tiles = isGood ? c.goodTiles : c.badTiles;
+        var host = document.getElementById("story-card");
+        host.innerHTML =
+          '<div class="eyebrow">' + c.eyebrow + '</div>' +
+          '<h1>' + c.title + '</h1>' +
+          '<p class="one-liner">' + c.oneLiner + '</p>' +
+          '<div class="analogy"><div class="analogy-badge">' + c.analogyTag + '</div><div class="analogy-txt">' + c.analogy + '</div></div>' +
+          '<div class="cmp-box">' +
+            '<div class="cmp-bar">' +
+              '<button class="mode-btn bad' + (!isGood ? ' active' : '') + '" id="btn-bad" type="button">' + c.badLbl + '</button>' +
+              '<button class="mode-btn good' + (isGood ? ' active' : '') + '" id="btn-good" type="button">' + c.goodLbl + '</button>' +
+            '</div>' +
+            '<div class="viz-area">' +
+              c.svg(isGood) +
+              '<div class="verdict-row">' + tiles.map(function (t) {
+                return '<div class="v-tile ' + t[2] + '"><div class="v-k">' + t[0] + '</div><div class="v-v">' + t[1] + '</div></div>';
+              }).join("") + '</div>' +
+              '<div class="v-note' + (!isGood ? ' bad' : '') + '">' + (isGood ? c.goodNote : c.badNote) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mantra">' + c.mantra + '</div>' +
+          '<details class="math-fold"><summary>展開資深工程師公式與實測數據（預設收合，想深究再點開）</summary><div class="math-body mono">' + c.math + '</div></details>' +
+          '<div class="nav-footer">' +
+            '<button class="btn" id="btn-prev" type="button"' + (cur === 0 ? ' disabled style="opacity:0.45;"' : '') + '>← 上一關</button>' +
+            '<span class="mono" style="font-size:12px;color:var(--muted);font-weight:700;">第 ' + (cur + 1) + ' 關 / 共 6 關（看完就能直接操作 PFC 與 DC/DC 計算工作站）</span>' +
+            (cur < CHAPTERS.length - 1
+              ? '<button class="btn btn-cyan" id="btn-next" type="button">下一關 →</button>'
+              : '<a class="btn btn-ink" href="./Flying_Cap_Part3_高瓦數實戰互動教材_獨立版.html">完成導讀！前往 Part 3 動手實戰 →</a>') +
+          '</div>';
+
+        document.getElementById("btn-bad").addEventListener("click", function () { isGood = false; renderCard(); });
+        document.getElementById("btn-good").addEventListener("click", function () { isGood = true; renderCard(); });
+        var bp = document.getElementById("btn-prev");
+        if (bp && cur > 0) bp.addEventListener("click", function () { cur--; isGood = true; renderAll(); });
+        var bn = document.getElementById("btn-next");
+        if (bn) bn.addEventListener("click", function () { cur++; isGood = true; renderAll(); });
+      }
+
+      function renderAll() { renderStepper(); renderCard(); }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

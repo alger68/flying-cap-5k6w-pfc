@@ -137,6 +137,15 @@
     table.dtbl th { background: var(--surface); font-weight: 800; }
     .callout { padding: 10px 12px; border-left: 3px solid var(--c-cyan-b); background: var(--c-cyan-bg); font-size: 12.5px; }
     .callout.warn { border-left-color: var(--c-red-b); background: var(--c-red-bg); color: #7F1D1D; }
+    .plain-card {
+      padding: 12px 15px; border: 1px solid var(--c-cyan-b); background: var(--c-cyan-bg);
+      border-left: 4px solid var(--c-cyan-b); font-size: 13.5px; line-height: 1.65;
+    }
+    .plain-card strong { color: var(--c-cyan); }
+    details.adv-fold { margin-top: 8px; border: 1px solid var(--border); background: var(--surface); }
+    details.adv-fold summary { padding: 7px 10px; font-size: 12px; font-weight: 800; color: var(--c-cyan); cursor: pointer; }
+    details.adv-fold > div { padding: 8px 10px; border-top: 1px solid var(--border); background: #FFF; }
+    body.expert-mode .plain-card { border-color: var(--border); background: var(--surface); border-left-color: var(--c-purple-b); }
     canvas.plot { width: 100%; height: auto; display: block; background: #FFF; }
 
     .q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -160,10 +169,12 @@
       <span class="btitle">從 &lt;1 kW 跨入 5.6 kW 1U 伺服器電源：高瓦數實戰互動教材</span>
     </div>
     <div class="tbtns">
+      <button class="btn btn-cyan" id="btn-mode-toggle" type="button">目前：白話直覺模式（切專家）</button>
+      <a class="btn" href="./visual_guide_5min.html">5 分鐘白話導讀</a>
       <a class="btn" href="./index.html">← 規格書總頁</a>
-      <a class="btn" id="btn-md" href="./Flying_Cap_Part3_高瓦數實戰教學講義_從1kW跨入5k6W.md">讀 Part 3 講義 (.md)</a>
-      <a class="btn" href="./design_calculator/index.html">PFC 10 步驟工作站</a>
-      <a class="btn btn-cyan" href="./dcdc_llc_workbench.html">DC/DC 矩陣 LLC 工作站</a>
+      <a class="btn" id="btn-md" href="./Flying_Cap_Part3_高瓦數實戰教學講義_從1kW跨入5k6W.md">講義 (.md)</a>
+      <a class="btn" href="./design_calculator/index.html">PFC 工作站</a>
+      <a class="btn" href="./dcdc_llc_workbench.html">DC/DC 工作站</a>
     </div>
   </header>
 
@@ -197,6 +208,8 @@
           <button class="btn btn-cyan" data-complete="l11" type="button">標記本課已完成</button>
         </div>
 
+        <div class="plain-card"><strong>30 秒白話比喻（水錘效應）：</strong>把高頻開關想像成「瞬間關緊水龍頭」——水管越長（寄生電感 L 越大）、關得越快（di/dt 越高），水壓就越會「碰」一聲爆衝敲破水管。解法只有兩招：<strong>用 8 層板讓 L2 緊貼 L1 抵消電感（&lt;5 nH）</strong>＋<strong>驅動改走獨立 Kelvin Source</strong>。</div>
+
         <div class="grid-4" id="l11-kpis"></div>
 
         <div class="grid-2">
@@ -215,7 +228,7 @@
               <div class="ctrl-row"><div class="ctrl-top p"><span>開關電流斜率 di/dt (A/ns)</span><span class="mono" id="v11-didt">4.0 A/ns</span></div><input class="p" id="s11-didt" type="range" min="1.0" max="8.0" step="0.2" value="4.0" /></div>
               <div class="ctrl-row"><div class="ctrl-top p"><span>功率管額定耐壓 V_rated (V)</span><span class="mono" id="v11-vrat">300 V</span></div><input class="p" id="s11-vrat" type="range" min="200" max="650" step="50" value="300" /></div>
               <canvas id="cv-l11" class="plot" width="520" height="205"></canvas>
-              <div id="l11-formula" style="margin-top:8px;font-size:12.5px;line-height:1.8;"></div>
+              <details class="adv-fold"><summary>展開六色公式推導（V_DS,pk = V_ds + L·di/dt）</summary><div id="l11-formula" style="font-size:12.5px;line-height:1.8;"></div></details>
             </div>
           </div>
         </div>
@@ -232,6 +245,8 @@
           <button class="btn btn-cyan" data-complete="l12" type="button">標記本課已完成</button>
         </div>
 
+        <div class="plain-card"><strong>30 秒白話比喻（高速公路分流）：</strong>54 V / 104 A 就像百台大卡車同時過橋，只靠一層 2 oz 銅箔一定塞爆燒黑；350 kHz 諧振電容也一樣，不能只算「容量夠不夠」，還要算「每顆電容載得動幾安培」才不會燙爆！</div>
+
         <div class="grid-4" id="l12-kpis"></div>
 
         <div class="grid-2">
@@ -243,7 +258,7 @@
               <div class="ctrl-row"><div class="ctrl-top p"><span>單顆 Cr (10nF) 350k 額定 I_rms (A)</span><span class="mono" id="v12-icap">3.0 A</span></div><input class="p" id="s12-icap" type="range" min="1.5" max="6.0" step="0.1" value="3.0" /></div>
               <div class="ctrl-row"><div class="ctrl-top p"><span>54 V 銅排總截面積 A_cu (mm²)</span><span class="mono" id="v12-acu">10.0 mm²</span></div><input class="p" id="s12-acu" type="range" min="2.5" max="18.0" step="0.5" value="10.0" /></div>
               <div class="ctrl-row"><div class="ctrl-top p"><span>大電流銅排長度 (mm)</span><span class="mono" id="v12-len">60 mm</span></div><input class="p" id="s12-len" type="range" min="20" max="140" step="5" value="60" /></div>
-              <div id="l12-formula" style="margin-top:8px;font-size:12.5px;line-height:1.85;"></div>
+              <details class="adv-fold"><summary>展開六色 BOM 顆數與銅排阻抗公式</summary><div id="l12-formula" style="font-size:12.5px;line-height:1.85;"></div></details>
             </div>
           </div>
           <div class="box">
@@ -268,6 +283,8 @@
           </div>
           <button class="btn btn-cyan" data-complete="l13" type="button">標記本課已完成</button>
         </div>
+
+        <div class="plain-card"><strong>30 秒白話比喻（新車引擎大修點火）：</strong>225 J 儲能相當於電焊機，絕不能一開始就踩到底！一定照著 <strong>「先開電門驗保護 (12V) → 怠速驗均壓 (50V) → 限流驗過零 (230V) → 關 SR 驗 ZVS → 最後開 SR 跑滿載」</strong> 5 關走完，一次就安全過關。</div>
 
         <div class="box">
           <div class="box-head"><span>5 階段 Bring-Up 互動狀態機（60fps 動態通電路經）</span><span class="mono" id="bu-badge" style="color:var(--c-cyan);">STAGE 0</span></div>
@@ -298,6 +315,8 @@
           </div>
           <button class="btn btn-cyan" data-complete="l14" type="button">標記本課已完成</button>
         </div>
+
+        <div class="plain-card"><strong>30 秒白話導讀（看圖辨病）：</strong>不用死背公式！把示波器上看到的「紅線怪形狀」跟下面 6 張圖對照——<strong>過零冒尖刺＝慢臂/死區錯、波峰狂抖＝粉芯飽和、階梯高低不一＝均壓偏掉、電流超前電壓＝LLC 掉容性區</strong>，對號入座立刻修好。</div>
 
         <div class="box">
           <div class="box-head"><span id="f14-title">示波器即時診斷：#1 圖騰柱過零尖峰</span><span class="mono" style="color:var(--c-red);">紅線 = 異常實測 ｜ 青虛線 = 正常基準</span></div>
@@ -330,6 +349,8 @@
           <button class="btn btn-cyan" data-complete="l15" type="button">標記本課已完成</button>
         </div>
 
+        <div class="plain-card"><strong>30 秒白話比喻（冷風吹冷氣房）：</strong>整機效率是「前級 × 後級」相乘，兩邊都要超過 98.5% 才能過 80 PLUS Ruby；1U 風道則要記得<strong>把怕熱的電解電容放在最前面吹冷風</strong>，發燙的電感與變壓器放後面讓強風直接吹出機箱！</div>
+
         <div class="grid-4" id="l15-kpis"></div>
 
         <div class="grid-2">
@@ -341,7 +362,7 @@
               <div class="ctrl-row"><div class="ctrl-top p"><span>PFC 級 50% 效率 (%)</span><span class="mono" id="v15-epfc">98.70 %</span></div><input class="p" id="s15-epfc" type="range" min="97.0" max="99.3" step="0.05" value="98.70" /></div>
               <div class="ctrl-row"><div class="ctrl-top p"><span>LLC 級 50% 效率 (%)</span><span class="mono" id="v15-ellc">98.50 %</span></div><input class="p" id="s15-ellc" type="range" min="97.0" max="99.2" step="0.05" value="98.50" /></div>
               <div class="ctrl-row"><div class="ctrl-top p"><span>1U 風扇實效風量 (CFM)</span><span class="mono" id="v15-cfm">32.0 CFM</span></div><input class="p" id="s15-cfm" type="range" min="15" max="55" step="1" value="32" /></div>
-              <div id="l15-formula" style="margin-top:8px;font-size:12.5px;line-height:1.85;"></div>
+              <details class="adv-fold"><summary>展開六色級聯效率與 1U 風量公式</summary><div id="l15-formula" style="font-size:12.5px;line-height:1.85;"></div></details>
             </div>
           </div>
           <div class="box">
@@ -381,6 +402,20 @@
       if (window.location.protocol === "http:" || window.location.protocol === "https:") {
         var mdBtn = document.getElementById("btn-md");
         if (mdBtn) mdBtn.href = "./md_viewer.html?file=" + encodeURIComponent("./Flying_Cap_Part3_高瓦數實戰教學講義_從1kW跨入5k6W.md");
+      }
+
+      // Beginner (Plain) vs Expert Mode Toggle
+      var isExpert = false;
+      var modeBtn = document.getElementById("btn-mode-toggle");
+      if (modeBtn) {
+        modeBtn.addEventListener("click", function () {
+          isExpert = !isExpert;
+          document.body.classList.toggle("expert-mode", isExpert);
+          modeBtn.textContent = isExpert ? "目前：資深工程師模式（切白話）" : "目前：白話直覺模式（切專家）";
+          modeBtn.classList.toggle("btn-cyan", !isExpert);
+          modeBtn.classList.toggle("btn-ink", isExpert);
+          document.querySelectorAll("details.adv-fold").forEach(function (d) { d.open = isExpert; });
+        });
       }
 
       function tk(c, t) { return '<span class="tk-' + c + '">' + t + '</span>'; }
