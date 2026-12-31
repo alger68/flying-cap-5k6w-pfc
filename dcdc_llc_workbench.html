@@ -98,6 +98,15 @@
     .in-base { font-size: 10.5px; color: var(--c-cyan); font-family: ui-monospace, Menlo, monospace; }
 
     .quick-out { border: 1px solid var(--border); background: #FFF; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+    .whatif-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 10px;
+      border: 1px solid var(--c-red-b); background: var(--c-red-bg); font-size: 11.5px;
+    }
+    .wi-btn {
+      padding: 3px 9px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--c-red-b);
+      background: #FFF; color: var(--c-red); cursor: pointer;
+    }
+    .wi-btn:hover { background: var(--c-red); color: #FFF; }
     .qo-row { display: flex; justify-content: space-between; font-size: 11.5px; border-bottom: 1px dashed #E2E8F0; padding-bottom: 4px; }
     .qo-row:last-child { border-bottom: 0; padding-bottom: 0; }
     .qo-row strong { font-family: ui-monospace, Menlo, monospace; color: var(--c-orange); }
@@ -262,6 +271,14 @@
       </div>
 
       <div class="kpi-grid" id="kpi-strip"></div>
+
+      <div class="whatif-bar" id="whatif-bar">
+        <strong style="color:var(--c-red);">一鍵踩坑體驗（What-If 紅燈對比基準）：</strong>
+        <button class="wi-btn" data-wi="ln4" type="button">① 傳統寬增益 Ln=4</button>
+        <button class="wi-btn" data-wi="cap" type="button">② 掉入容性區炸管</button>
+        <button class="wi-btn" data-wi="x7r" type="button">③ Cr 用錯 X7R (±8%)</button>
+        <button class="wi-btn" data-wi="gpu" type="button">④ GPU 瞬態電容不足</button>
+      </div>
 
       <section id="panel-t1" class="tab-panel active">
         <div class="split-2">
@@ -1080,6 +1097,21 @@
       document.getElementById("btn-prev").addEventListener("click", function () { setStep(curStep - 1); });
       document.getElementById("btn-next").addEventListener("click", function () { setStep(curStep + 1); });
       document.getElementById("btn-reset").addEventListener("click", function () { P = Object.assign({}, BASELINE); buildInputs(); renderWorkspace(); });
+
+      var WI_PRESETS = {
+        ln4: { step: 6, patch: { Ln_ratio: 4.0 } },
+        cap: { step: 2, patch: { fn_op: 0.75, Ln_ratio: 5.0, P_out_W: 9000 } },
+        x7r: { step: 6, patch: { cr_tol_pct: 8.0 } },
+        gpu: { step: 5, patch: { Cout_uF: 1800, Resr_mohm: 3.2, t_loop_us: 70 } }
+      };
+      document.querySelectorAll(".wi-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var cfg = WI_PRESETS[b.getAttribute("data-wi")];
+          if (!cfg) return;
+          P = Object.assign({}, BASELINE, cfg.patch);
+          setStep(cfg.step);
+        });
+      });
 
       function downloadFile(name, content, mime) {
         var blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob);

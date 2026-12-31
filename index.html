@@ -303,11 +303,12 @@
 
       <div>
         <div class="side-meter">
-          <div class="toc-label" style="margin-bottom:0;">10-Lesson Progress</div>
-          <div class="meter-row"><span>全系列課程進度</span><strong id="prog-pct" class="mono">0 / 10</strong></div>
+          <div class="toc-label" style="margin-bottom:0;">15-Lesson Progress</div>
+          <div class="meter-row"><span>全系列課程進度</span><strong id="prog-pct" class="mono">0 / 15</strong></div>
           <div class="meter-track"><div id="prog-bar" class="meter-fill"></div></div>
           <div class="meter-row"><span>Part 1 (L1–L5)</span><span id="p1-lbl" class="mono">0/5</span></div>
           <div class="meter-row"><span>Part 2 (L6–L10)</span><span id="p2-lbl" class="mono">0/5</span></div>
+          <div class="meter-row"><span>Part 3 (L11–L15)</span><span id="p3-lbl" class="mono">0/5</span></div>
         </div>
         <div class="side-meta">
           VERIFICATION: 355 TESTS PASS<br>
@@ -325,14 +326,14 @@
           <span class="ds-tag">REFERENCE DESIGN DATASHEET · 80 PLUS RUBY &amp; OCP M-CRPS</span>
           <span>5.6 kW · 230/277 VAC → 400 V DC → 54 V · 1U FORM FACTOR</span>
         </div>
-        <h1>飛跨電容（Flying Cap）多電平電源參考設計、設計準則與 10 堂互動教材</h1>
-        <p class="ds-sub">本文件整合雙相交錯 3LFC 圖騰柱 PFC（快臂 CoolSiC + 慢速臂 CoolMOS S7）、12 ms 主動維持緩衝、350 kHz 矩陣 LLC、ISO C11 數位控制核心、10 步驟連動計算系統與 17 項量產設計準則。</p>
+        <h1>飛跨電容（Flying Cap）多電平電源參考設計、設計準則與 15 堂互動教材</h1>
+        <p class="ds-sub">本文件整合雙相交錯 3LFC 圖騰柱 PFC（快臂 CoolSiC + 慢速臂 CoolMOS S7）、12 ms 主動維持緩衝、350 kHz 矩陣 LLC、ISO C11 數位控制核心、PFC/DC-DC 雙動態工作站、Part 1–3 全 15 堂實戰教材與 17 項量產設計準則。</p>
         <div class="ds-actions">
           <a class="ds-btn ds-btn-primary" href="./design_calculator/index.html">開啟 PFC 10 步驟計算器</a>
           <a class="ds-btn ds-btn-accent" href="./dcdc_llc_workbench.html">開啟 DC/DC 矩陣 LLC 工作站</a>
+          <a class="ds-btn ds-btn-accent" href="./Flying_Cap_Part3_高瓦數實戰互動教材_獨立版.html">Part 3 高瓦數實戰課 (L11–15)</a>
           <a class="ds-btn" href="./DCDC_LLC_5k6W_教學講義與量產設計準則.md">閱讀 DC/DC 教學與設計準則 (.md)</a>
           <a class="ds-btn" href="./Flying_Cap_設計準則_Design_Guideline.md">閱讀 PFC 12 章設計準則 (.md)</a>
-          <a class="ds-btn" href="./Flying_Cap_80PLUS紅寶石與CRPS完整方案_互動設計平台_獨立版.html">5.6 kW 研發設計工作台</a>
           <a class="ds-btn" href="./Flying_Cap_大型峰會級專業簡報_白底日式極簡.pptx">下載 14 頁簡報 (.pptx)</a>
         </div>
       </header>
@@ -372,7 +373,7 @@
         <div class="sec-bar">
           <h2><span class="sec-num">§2</span>核心模組與互動工具清單（Unified Modules Directory）</h2>
           <div class="tab-strip" role="tablist" aria-label="模組階段篩選">
-            <button class="tab-btn active" role="tab" aria-selected="true" data-stage="all" type="button">ALL (8)</button>
+            <button class="tab-btn active" role="tab" aria-selected="true" data-stage="all" type="button">ALL (9)</button>
             <button class="tab-btn" role="tab" aria-selected="false" data-stage="s1" type="button">01 簡報</button>
             <button class="tab-btn" role="tab" aria-selected="false" data-stage="s2" type="button">02 基礎課</button>
             <button class="tab-btn" role="tab" aria-selected="false" data-stage="s3" type="button">03 進階課</button>
@@ -407,6 +408,12 @@
                 <td><strong>進階互動教材（第 6–10 課）</strong></td>
                 <td>5 堂實機 SVG 動畫（DM+CM EMI、主動緩衝、5% 脫鉤、70 kHz ISR、45s ATE）＋ 4 座即時計算沙盒 ＋ 10 題測驗。</td>
                 <td><div class="act-group"><a class="act-main" href="./Flying_Cap_Part2_進階互動教學教材_紅寶石與CRPS_獨立版.html">啟動 Part 2</a><a class="act-sub" href="./Flying_Cap_Part2_進階實戰教學講義_紅寶石與CRPS過關.md">進階講義</a></div></td>
+              </tr>
+              <tr data-stage="s3">
+                <td class="mono"><strong>03 PART 3</strong></td>
+                <td><strong>高瓦數實戰教材（第 11–15 課）</strong></td>
+                <td>專為 &lt;1 kW 工程師跨入 5.6 kW 1U 打造：8 層板疊層與 &lt;5nH 尖峰、80% 降額與 54V 銅排 BOM、140J 五階段 Bring-Up、6 大示波器炸機診斷、整機級聯與 1U 風道 ＋ 10 題認證測驗。</td>
+                <td><div class="act-group"><a class="act-main" href="./Flying_Cap_Part3_高瓦數實戰互動教材_獨立版.html">啟動 Part 3</a><a class="act-sub" href="./Flying_Cap_Part3_高瓦數實戰教學講義_從1kW跨入5k6W.md">實戰講義</a></div></td>
               </tr>
               <tr data-stage="s4">
                 <td class="mono"><strong>04 CALC</strong></td>
@@ -629,16 +636,18 @@
       document.getElementById("cnt-gal-ruby").textContent = String(GALLERY.filter(function (g) { return g.cat === "ruby"; }).length);
       document.getElementById("cnt-gal-base").textContent = String(GALLERY.filter(function (g) { return g.cat === "base"; }).length);
 
-      // 1. Course Progress Sync
+      // 1. Course Progress Sync (Part 1 + Part 2 + Part 3 = 15 Lessons)
       function syncCourseProgress() {
-        var p1 = 0, p2 = 0;
+        var p1 = 0, p2 = 0, p3 = 0;
         try { var r1 = window.localStorage.getItem("fcml_course_done"); if (r1) { var m1 = JSON.parse(r1); ["l1","l2","l3","l4","l5"].forEach(function (k) { if (m1 && m1[k]) p1++; }); } } catch (e) {}
         try { var r2 = window.localStorage.getItem("fc_part2_ruby_progress_v1"); if (r2) { var m2 = JSON.parse(r2); ["l6","l7","l8","l9","l10"].forEach(function (k) { if (m2 && m2[k]) p2++; }); } } catch (e) {}
-        var tot = p1 + p2;
-        document.getElementById("prog-pct").textContent = tot + " / 10";
-        document.getElementById("prog-bar").style.width = (tot * 10) + "%";
+        try { var r3 = window.localStorage.getItem("fc_part3_done_v1"); if (r3) { var m3 = JSON.parse(r3); ["l11","l12","l13","l14","l15"].forEach(function (k) { if (m3 && m3[k]) p3++; }); } } catch (e) {}
+        var tot = p1 + p2 + p3;
+        document.getElementById("prog-pct").textContent = tot + " / 15";
+        document.getElementById("prog-bar").style.width = ((tot / 15) * 100).toFixed(1) + "%";
         document.getElementById("p1-lbl").textContent = p1 + "/5";
         document.getElementById("p2-lbl").textContent = p2 + "/5";
+        var p3el = document.getElementById("p3-lbl"); if (p3el) p3el.textContent = p3 + "/5";
       }
       syncCourseProgress();
       window.addEventListener("focus", syncCourseProgress);

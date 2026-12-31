@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Part 3｜從 &lt;1 kW 跨入 5.6 kW 1U 伺服器電源：高瓦數實戰互動教材（第 11–15 課）</title>
+  <style>
+    :root {
+      --bg: #FFFFFF; --surface: #F8FAFC; --border: #CBD5E1; --border-dk: #0B1F3A;
+      --ink: #0B1F3A; --ink-2: #334155; --muted: #64748B;
+      --c-blue: #1D4ED8;   --c-blue-b: #3B82F6;   --c-blue-bg: #EFF6FF;
+      --c-purple: #6D28D9; --c-purple-b: #8B5CF6; --c-purple-bg: #F5F3FF;
+      --c-orange: #C2410C; --c-orange-b: #F97316; --c-orange-bg: #FFF7ED;
+      --c-green: #047857;  --c-green-b: #10B981;  --c-green-bg: #ECFDF5;
+      --c-red: #B91C1C;    --c-red-b: #EF4444;    --c-red-bg: #FEF2F2;
+      --c-cyan: #007E85;   --c-cyan-b: #00B0B9;   --c-cyan-bg: #EFFAFB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 13.5px; line-height: 1.55; border-top: 3px solid var(--c-cyan-b);
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30; background: #FFF;
+      border-bottom: 1px solid var(--border); padding: 10px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; background: var(--c-cyan-bg); color: var(--c-cyan); border: 1px solid var(--c-cyan-b);
+    }
+    .btitle { font-size: 14.5px; font-weight: 800; }
+    .tbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      padding: 5px 11px; font-size: 12px; font-weight: 700; border: 1px solid var(--border);
+      background: #FFF; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn:hover { border-color: var(--c-cyan-b); color: var(--c-cyan); }
+    .btn-cyan { background: var(--c-cyan-b); border-color: var(--c-cyan-b); color: #FFF; }
+    .btn-cyan:hover { background: var(--c-cyan); border-color: var(--c-cyan); color: #FFF; }
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: #FFF; }
+
+    .layout { display: grid; grid-template-columns: 264px 1fr; min-height: calc(100vh - 54px); }
+    .sidebar {
+      border-right: 1px solid var(--border); background: var(--surface); padding: 14px 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .nav-item {
+      width: 100%; text-align: left; border: 1px solid transparent; border-left: 3px solid transparent;
+      background: transparent; padding: 9px 10px; cursor: pointer; font-size: 12.5px; font-weight: 700;
+      color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px;
+    }
+    .nav-item:hover { background: #FFF; border-color: var(--border); }
+    .nav-item.active { background: #FFF; color: var(--c-cyan); border-color: var(--border); border-left-color: var(--c-cyan-b); }
+    .ndot { width: 8px; height: 8px; border: 1.5px solid var(--muted); display: inline-block; flex-shrink: 0; }
+    .ndot.done { background: var(--c-green-b); border-color: var(--c-green); }
+
+    .prog-box { border: 1px solid var(--border); background: #FFF; padding: 10px; font-size: 11.5px; }
+    .prog-track { height: 6px; background: #E2E8F0; margin: 6px 0; }
+    .prog-fill { height: 100%; width: 0%; background: var(--c-cyan-b); transition: width 0.25s ease; }
+
+    .main { padding: 18px 24px 48px; max-width: 1120px; width: 100%; }
+    .pane { display: none; }
+    .pane.active { display: flex; flex-direction: column; gap: 14px; animation: pIn 0.22s ease-out; }
+    @keyframes pIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes flowFwd { to { stroke-dashoffset: -28; } }
+    @keyframes flowRev { to { stroke-dashoffset: 28; } }
+    @keyframes pulseGlow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    .flow-fwd { stroke-dasharray: 8 6; animation: flowFwd 0.65s linear infinite; }
+    .flow-rev { stroke-dasharray: 8 6; animation: flowRev 0.65s linear infinite; }
+    .glow { animation: pulseGlow 0.9s ease-in-out infinite; }
+
+    .lhead {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 2px solid var(--border-dk); padding-bottom: 10px;
+    }
+    .lhead h1 { margin: 2px 0 0; font-size: 20px; }
+    .lsub { color: var(--muted); font-size: 12.5px; margin: 4px 0 0; }
+
+    .box { border: 1px solid var(--border); background: #FFF; }
+    .box-head {
+      padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--surface);
+      font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .box-body { padding: 12px 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+    .kpi { border: 1px solid var(--border); padding: 9px 11px; border-top-width: 3px; background: #FFF; }
+    .kpi.o { border-top-color: var(--c-orange-b); }
+    .kpi.g { border-top-color: var(--c-green-b); }
+    .kpi.r { border-top-color: var(--c-red-b); background: var(--c-red-bg); }
+    .kpi.c { border-top-color: var(--c-cyan-b); background: var(--c-cyan-bg); }
+    .kpi-k { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .kpi-v { font-size: 16.5px; font-weight: 800; font-family: ui-monospace, Menlo, monospace; margin: 3px 0 2px; }
+    .kpi.o .kpi-v { color: var(--c-orange); } .kpi.g .kpi-v { color: var(--c-green); }
+    .kpi.r .kpi-v { color: var(--c-red); } .kpi.c .kpi-v { color: var(--c-cyan); }
+    .kpi-b { font-size: 11px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+
+    .ctrl-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+    .ctrl-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+    .ctrl-top.b { color: var(--c-blue); } .ctrl-top.p { color: var(--c-purple); }
+    input[type="range"] { width: 100%; margin: 0; }
+    input[type="range"].b { accent-color: var(--c-blue-b); }
+    input[type="range"].p { accent-color: var(--c-purple-b); }
+
+    .tk-b, .tk-p, .tk-o, .tk-g, .tk-r, .tk-c {
+      display: inline-block; padding: 0 5px; font-family: ui-monospace, Menlo, monospace; font-weight: 700; border: 1px solid transparent;
+    }
+    .tk-b { color: var(--c-blue); background: var(--c-blue-bg); border-color: var(--c-blue-b); }
+    .tk-p { color: var(--c-purple); background: var(--c-purple-bg); border-color: var(--c-purple-b); }
+    .tk-o { color: var(--c-orange); background: var(--c-orange-bg); border-color: var(--c-orange-b); }
+    .tk-g { color: var(--c-green); background: var(--c-green-bg); border-color: var(--c-green-b); }
+    .tk-r { color: var(--c-red); background: var(--c-red-bg); border-color: var(--c-red-b); }
+    .tk-c { color: var(--c-cyan); background: var(--c-cyan-bg); border-color: var(--c-cyan-b); }
+
+    .stack-row {
+      display: grid; grid-template-columns: 70px 60px 1fr; align-items: center; gap: 8px;
+      padding: 7px 10px; border: 1px solid var(--border); margin-bottom: 4px; cursor: pointer; background: #FFF; font-size: 12px;
+    }
+    .stack-row:hover { border-color: var(--c-cyan-b); }
+    .stack-row.active { border-color: var(--c-cyan-b); background: var(--c-cyan-bg); box-shadow: inset 3px 0 0 var(--c-cyan-b); }
+    .seg-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .seg-btn {
+      padding: 6px 10px; font-size: 12px; font-weight: 700; border: 1px solid var(--border);
+      background: #FFF; color: var(--ink-2); cursor: pointer;
+    }
+    .seg-btn.active { background: var(--c-cyan-b); border-color: var(--c-cyan-b); color: #FFF; }
+    .seg-btn.fault.active { background: var(--c-red); border-color: var(--c-red); color: #FFF; }
+
+    table.dtbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.dtbl th, table.dtbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    table.dtbl th { background: var(--surface); font-weight: 800; }
+    .callout { padding: 10px 12px; border-left: 3px solid var(--c-cyan-b); background: var(--c-cyan-bg); font-size: 12.5px; }
+    .callout.warn { border-left-color: var(--c-red-b); background: var(--c-red-bg); color: #7F1D1D; }
+    canvas.plot { width: 100%; height: auto; display: block; background: #FFF; }
+
+    .q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .q-card { border: 1px solid var(--border); padding: 10px 12px; background: #FFF; }
+    .q-t { font-weight: 800; font-size: 12.5px; margin-bottom: 6px; }
+    .q-opt { display: block; margin: 4px 0; font-size: 12px; cursor: pointer; }
+    .q-res { margin-top: 6px; font-size: 11.5px; font-weight: 700; }
+    .q-res.ok { color: var(--c-green); } .q-res.no { color: var(--c-red); }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+      .grid-2, .grid-3, .grid-4, .q-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">PART 3 · L11–L15</span>
+      <span class="btitle">從 &lt;1 kW 跨入 5.6 kW 1U 伺服器電源：高瓦數實戰互動教材</span>
+    </div>
+    <div class="tbtns">
+      <a class="btn" href="./index.html">← 規格書總頁</a>
+      <a class="btn" id="btn-md" href="./Flying_Cap_Part3_高瓦數實戰教學講義_從1kW跨入5k6W.md">讀 Part 3 講義 (.md)</a>
+      <a class="btn" href="./design_calculator/index.html">PFC 10 步驟工作站</a>
+      <a class="btn btn-cyan" href="./dcdc_llc_workbench.html">DC/DC 矩陣 LLC 工作站</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="mono" style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px;">PART 3 CURRICULUM</div>
+        <button class="nav-item active" data-pane="l11" type="button"><span>11. 8 層板疊層與 &lt;5nH 熱迴路</span><span class="ndot" id="nd-l11"></span></button>
+        <button class="nav-item" data-pane="l12" type="button"><span>12. 80% 降額與 54V 銅排 BOM</span><span class="ndot" id="nd-l12"></span></button>
+        <button class="nav-item" data-pane="l13" type="button"><span>13. 140J 五階段 Bring-Up SOP</span><span class="ndot" id="nd-l13"></span></button>
+        <button class="nav-item" data-pane="l14" type="button"><span>14. 六大炸機示波器波形診斷</span><span class="ndot" id="nd-l14"></span></button>
+        <button class="nav-item" data-pane="l15" type="button"><span>15. 整機級聯與 1U 熱風道 CFM</span><span class="ndot" id="nd-l15"></span></button>
+        <button class="nav-item" data-pane="quiz" type="button"><span>認證隨堂測驗（10 題計分）</span><span class="ndot" id="nd-quiz"></span></button>
+      </div>
+      <div class="prog-box">
+        <div style="display:flex;justify-content:space-between;font-weight:800;"><span>Part 3 實戰進度</span><span id="p3-lbl" class="mono" style="color:var(--c-cyan);">0 / 5</span></div>
+        <div class="prog-track"><div class="prog-fill" id="p3-bar"></div></div>
+        <div style="color:var(--muted);font-size:11px;">專為 5 年 &lt;1 kW 工程師跨入 5.6 kW 1U Ruby 量產設計。</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- LESSON 11 -->
+      <section id="pane-l11" class="pane active">
+        <div class="lhead">
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--c-cyan);font-weight:700;">LESSON 11 / 15 · PCB LAYOUT &amp; PARASITICS</div>
+            <h1>第 11 課｜從 650 W 跨入 5.6 kW：&lt;5 nH 熱迴路、8 層板疊層與 Kelvin Source</h1>
+            <p class="lsub">為什麼 650 W 走線多 15 nH 沒事，在 5.6 kW 卻會瞬間擊穿 300 V 快臂？動手拖動寄生電感與 di/dt 看實測過壓尖峰。</p>
+          </div>
+          <button class="btn btn-cyan" data-complete="l11" type="button">標記本課已完成</button>
+        </div>
+
+        <div class="grid-4" id="l11-kpis"></div>
+
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-head"><span>互動 8 層板疊層檢視器（點擊各層檢視設計紅線）</span><span class="mono" style="color:var(--c-cyan);">8-LAYER STACK-UP</span></div>
+            <div class="box-body">
+              <div id="stack-list"></div>
+              <div class="callout" id="stack-detail" style="margin-top:8px;"></div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-head"><span>Hot-Loop 過壓尖峰即時模擬器 (V_pk = V_ds + L·di/dt)</span><span class="mono" style="color:var(--c-cyan);">LIVE RINGING</span></div>
+            <div class="box-body">
+              <div class="ctrl-row"><div class="ctrl-top b"><span>快臂工作電壓 V_ds (V)</span><span class="mono" id="v11-vds">200 V</span></div><input class="b" id="s11-vds" type="range" min="150" max="420" step="10" value="200" /></div>
+              <div class="ctrl-row"><div class="ctrl-top p"><span>換流迴路寄生電感 L_loop (nH)</span><span class="mono" id="v11-lloop">4.5 nH</span></div><input class="p" id="s11-lloop" type="range" min="2" max="24" step="0.5" value="4.5" /></div>
+              <div class="ctrl-row"><div class="ctrl-top p"><span>開關電流斜率 di/dt (A/ns)</span><span class="mono" id="v11-didt">4.0 A/ns</span></div><input class="p" id="s11-didt" type="range" min="1.0" max="8.0" step="0.2" value="4.0" /></div>
+              <div class="ctrl-row"><div class="ctrl-top p"><span>功率管額定耐壓 V_rated (V)</span><span class="mono" id="v11-vrat">300 V</span></div><input class="p" id="s11-vrat" type="range" min="200" max="650" step="50" value="300" /></div>
+              <canvas id="cv-l11" class="plot" width="520" height="205"></canvas>
+              <div id="l11-formula" style="margin-top:8px;font-size:12.5px;line-height:1.8;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LESSON 12 -->
+      <section id="pane-l12" class="pane">
+        <div class="lhead">
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--c-cyan);font-weight:700;">LESSON 12 / 15 · DERATING &amp; BOM SIZING</div>
+            <h1>第 12 課｜80% 元件降額紅線、電容並聯顆數與 54 V / 103.7 A 銅排實戰</h1>
+            <p class="lsub">算完公式後怎麼開 BOM 才不會燒電容、燒銅箔？即時核算 350 kHz 諧振電容顆數與副邊大電流銅排截面積。</p>
+          </div>
+          <button class="btn btn-cyan" data-complete="l12" type="button">標記本課已完成</button>
+        </div>
+
+        <div class="grid-4" id="l12-kpis"></div>
+
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-head"><span>六色 BOM 並聯顆數 &amp; 銅排參數設定</span><span class="mono">6-COLOR CODED</span></div>
+            <div class="box-body">
+              <div class="ctrl-row"><div class="ctrl-top b"><span>輸出電流 I_out (A)</span><span class="mono" id="v12-iout">103.7 A</span></div><input class="b" id="s12-iout" type="range" min="40" max="160" step="1" value="103.7" /></div>
+              <div class="ctrl-row"><div class="ctrl-top b"><span>LLC 單相原邊 I_r,rms (A)</span><span class="mono" id="v12-ir">8.4 A</span></div><input class="b" id="s12-ir" type="range" min="3" max="18" step="0.2" value="8.4" /></div>
+              <div class="ctrl-row"><div class="ctrl-top p"><span>單顆 Cr (10nF) 350k 額定 I_rms (A)</span><span class="mono" id="v12-icap">3.0 A</span></div><input class="p" id="s12-icap" type="range" min="1.5" max="6.0" step="0.1" value="3.0" /></div>
+              <div class="ctrl-row"><div class="ctrl-top p"><span>54 V 銅排總截面積 A_cu (mm²)</span><span class="mono" id="v12-acu">10.0 mm²</span></div><input class="p" id="s12-acu" type="range" min="2.5" max="18.0" step="0.5" value="10.0" /></div>
+              <div class="ctrl-row"><div class="ctrl-top p"><span>大電流銅排長度 (mm)</span><span class="mono" id="v12-len">60 mm</span></div><input class="p" id="s12-len" type="range" min="20" max="140" step="5" value="60" /></div>
+              <div id="l12-formula" style="margin-top:8px;font-size:12.5px;line-height:1.85;"></div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-head"><span>5.6 kW 量產 80% 降額（Derating）紅綠燈稽核表</span><span class="mono" style="color:var(--c-cyan);">LIVE AUDIT</span></div>
+            <div class="box-body">
+              <table class="dtbl" id="l12-tbl"></table>
+              <div class="callout warn" style="margin-top:10px;">
+                <strong>5 年工程師最常踩雷：</strong>千萬別只用 2 oz 單層 PCB 走 103.7 A（50 mm 長度會掉壓超過 80 mV、發熱超過 8 W 直接燒綠漆！），務必採多層 3 oz 並聯＋實心銅排補強。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LESSON 13 -->
+      <section id="pane-l13" class="pane">
+        <div class="lhead">
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--c-cyan);font-weight:700;">LESSON 13 / 15 · SAFE BRING-UP PLAYBOOK</div>
+            <h1>第 13 課｜140 J 高能機台首次上電：5 階段 Bring-Up 安全點亮狀態機</h1>
+            <p class="lsub">母線＋主動緩衝總儲能超過 225 J，嚴禁一開始就直插 230 VAC！逐關點擊 Stage 0 → Stage 4 檢視通電路徑、量測紅線與硬體互鎖。</p>
+          </div>
+          <button class="btn btn-cyan" data-complete="l13" type="button">標記本課已完成</button>
+        </div>
+
+        <div class="box">
+          <div class="box-head"><span>5 階段 Bring-Up 互動狀態機（60fps 動態通電路經）</span><span class="mono" id="bu-badge" style="color:var(--c-cyan);">STAGE 0</span></div>
+          <div class="box-body">
+            <div class="seg-bar" id="bu-btns">
+              <button class="seg-btn active" data-bu="0" type="button">Stage 0｜12V 邏輯與死區</button>
+              <button class="seg-btn" data-bu="1" type="button">Stage 1｜50V 低壓驗四態</button>
+              <button class="seg-btn" data-bu="2" type="button">Stage 2｜230VAC 限流驗過零</button>
+              <button class="seg-btn" data-bu="3" type="button">Stage 3｜LLC 軟啟與 ZVS</button>
+              <button class="seg-btn" data-bu="4" type="button">Stage 4｜解鎖 SR 與 GPU 階躍</button>
+            </div>
+            <div id="bu-svg"></div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="callout" id="bu-pass"></div>
+              <div class="callout warn" id="bu-risk"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LESSON 14 -->
+      <section id="pane-l14" class="pane">
+        <div class="lhead">
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--c-cyan);font-weight:700;">LESSON 14 / 15 · OSCILLOSCOPE FAULT DIAGNOSIS</div>
+            <h1>第 14 課｜實機炸機波形診斷圖鑑（示波器 6 大異常波形即時對比）</h1>
+            <p class="lsub">點選實驗室最常碰到的 6 種致命示波器異常波形，直接對比青色正常基準線、讀懂物理根因並套用立即排除指令。</p>
+          </div>
+          <button class="btn btn-cyan" data-complete="l14" type="button">標記本課已完成</button>
+        </div>
+
+        <div class="box">
+          <div class="box-head"><span id="f14-title">示波器即時診斷：#1 圖騰柱過零尖峰</span><span class="mono" style="color:var(--c-red);">紅線 = 異常實測 ｜ 青虛線 = 正常基準</span></div>
+          <div class="box-body">
+            <div class="seg-bar" id="f14-btns">
+              <button class="seg-btn fault active" data-flt="0" type="button">#1 過零電流尖峰</button>
+              <button class="seg-btn fault" data-flt="1" type="button">#2 C_fly 均壓失衡</button>
+              <button class="seg-btn fault" data-flt="2" type="button">#3 粉芯飽和震盪</button>
+              <button class="seg-btn fault" data-flt="3" type="button">#4 LLC 掉容性區</button>
+              <button class="seg-btn fault" data-flt="4" type="button">#5 SR 負電流倒灌</button>
+              <button class="seg-btn fault" data-flt="5" type="button">#6 雙相 Cr 偏流</button>
+            </div>
+            <canvas id="cv-l14" class="plot" width="960" height="255"></canvas>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="callout warn" id="f14-cause"></div>
+              <div class="callout" id="f14-fix"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LESSON 15 -->
+      <section id="pane-l15" class="pane">
+        <div class="lhead">
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--c-cyan);font-weight:700;">LESSON 15 / 15 · FULL-SYSTEM CASCADE &amp; 1U THERMAL</div>
+            <h1>第 15 課｜整機系統聯動（PFC + 緩衝 + LLC）與 1U 熱風道 CFM 設計</h1>
+            <p class="lsub">把前級 3LFC PFC、主動緩衝、後級矩陣 LLC 與輔電風扇真正串成一台 5.6 kW 1U 機台，即時檢核 Ruby 效率、風量與半導體結溫。</p>
+          </div>
+          <button class="btn btn-cyan" data-complete="l15" type="button">標記本課已完成</button>
+        </div>
+
+        <div class="grid-4" id="l15-kpis"></div>
+
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-head"><span>整機效率級聯與 1U 散熱參數</span><span class="mono">SYSTEM CASCADE</span></div>
+            <div class="box-body">
+              <div class="ctrl-row"><div class="ctrl-top b"><span>額定輸出功率 P_out (W)</span><span class="mono" id="v15-pout">5600 W</span></div><input class="b" id="s15-pout" type="range" min="2000" max="8000" step="200" value="5600" /></div>
+              <div class="ctrl-row"><div class="ctrl-top b"><span>機房進風環溫 T_amb (°C)</span><span class="mono" id="v15-tamb">45 °C</span></div><input class="b" id="s15-tamb" type="range" min="25" max="55" step="1" value="45" /></div>
+              <div class="ctrl-row"><div class="ctrl-top p"><span>PFC 級 50% 效率 (%)</span><span class="mono" id="v15-epfc">98.70 %</span></div><input class="p" id="s15-epfc" type="range" min="97.0" max="99.3" step="0.05" value="98.70" /></div>
+              <div class="ctrl-row"><div class="ctrl-top p"><span>LLC 級 50% 效率 (%)</span><span class="mono" id="v15-ellc">98.50 %</span></div><input class="p" id="s15-ellc" type="range" min="97.0" max="99.2" step="0.05" value="98.50" /></div>
+              <div class="ctrl-row"><div class="ctrl-top p"><span>1U 風扇實效風量 (CFM)</span><span class="mono" id="v15-cfm">32.0 CFM</span></div><input class="p" id="s15-cfm" type="range" min="15" max="55" step="1" value="32" /></div>
+              <div id="l15-formula" style="margin-top:8px;font-size:12.5px;line-height:1.85;"></div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-head"><span>1U 熱風道元件佈局動畫（冷進風 → 熱出風）</span><span class="mono" style="color:var(--c-cyan);">THERMAL FLOW</span></div>
+            <div class="box-body">
+              <div id="l15-svg"></div>
+              <div class="callout" style="margin-top:10px;">
+                <strong>1U 散熱黃金法則：</strong>進風最冷區永遠留給 <strong>主母線電解電容與 EMI 濾波器</strong>（電解電容溫度每降 10°C 壽命翻倍），高發熱的 PFC 粉芯電感、快臂散熱片與平面變壓器置於後段出風口。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section id="pane-quiz" class="pane">
+        <div class="lhead">
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--c-cyan);font-weight:700;">PART 3 CERTIFICATION · 10 QUESTIONS</div>
+            <h1>Part 3 高瓦數實戰認證測驗（10 題即時計分）</h1>
+            <p class="lsub">測驗涵蓋 8 層板疊層、Kelvin Source、BOM 降額、5 階段 Bring-Up、6 大示波器異常波形與 1U 風道設計。</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="q-score" class="mono" style="font-weight:800;color:var(--c-cyan);">尚未批改</span>
+            <button class="btn btn-cyan" id="btn-grade" type="button">立即批改計分</button>
+          </div>
+        </div>
+        <div class="q-grid" id="q-host"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        var mdBtn = document.getElementById("btn-md");
+        if (mdBtn) mdBtn.href = "./md_viewer.html?file=" + encodeURIComponent("./Flying_Cap_Part3_高瓦數實戰教學講義_從1kW跨入5k6W.md");
+      }
+
+      function tk(c, t) { return '<span class="tk-' + c + '">' + t + '</span>'; }
+
+      // Progress persistence
+      var DONE_KEY = "fc_part3_done_v1";
+      var doneMap = {};
+      try { doneMap = JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; } catch (e) { doneMap = {}; }
+      function syncProg() {
+        var keys = ["l11", "l12", "l13", "l14", "l15"], cnt = 0;
+        keys.forEach(function (k) {
+          var on = !!doneMap[k];
+          if (on) cnt++;
+          var dot = document.getElementById("nd-" + k);
+          if (dot) dot.classList.toggle("done", on);
+        });
+        document.getElementById("p3-lbl").textContent = cnt + " / 5";
+        document.getElementById("p3-bar").style.width = (cnt * 20) + "%";
+      }
+      document.querySelectorAll("[data-complete]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var k = b.getAttribute("data-complete");
+          doneMap[k] = !doneMap[k];
+          b.textContent = doneMap[k] ? "已完成（點擊取消）" : "標記本課已完成";
+          try { localStorage.setItem(DONE_KEY, JSON.stringify(doneMap)); } catch (e) {}
+          syncProg();
+        });
+      });
+
+      // Navigation
+      var activePane = "l11";
+      document.querySelectorAll(".nav-item").forEach(function (b) {
+        b.addEventListener("click", function () {
+          activePane = b.getAttribute("data-pane");
+          document.querySelectorAll(".nav-item").forEach(function (x) { x.classList.toggle("active", x === b); });
+          document.querySelectorAll(".pane").forEach(function (p) { p.classList.toggle("active", p.id === "pane-" + activePane); });
+          if (activePane === "l11") renderL11();
+          if (activePane === "l12") renderL12();
+          if (activePane === "l13") renderL13();
+          if (activePane === "l14") renderL14();
+          if (activePane === "l15") renderL15();
+        });
+      });
+
+      // ---- LESSON 11: 8-Layer Stackup & Hot-Loop Overshoot ----
+      var LAYERS = [
+        ["L1 (Top)", "2 oz", "功率開關面：GaN/SiC 快臂、SR 與 C_fly 陣列", "C_fly 必須緊貼 S1–S4 焊盤 (< 3 mm)，縮短高頻換流面積。"],
+        ["L2", "2 oz", "緊密功率回流層（Hot-Loop Return / PGND）", "與 L1 介質間距 ≤ 0.15 mm，利用反向電流磁通抵消將 L_loop 壓至 < 4.5 nH！"],
+        ["L3", "2 oz", "矩陣變壓器原邊繞組 (P1) ＋ 高壓 +V_bulk", "原副邊須遵守 IEC 62368-1 5000m 加強絕緣爬電 ≥ 8 mm。"],
+        ["L4", "3 oz", "矩陣變壓器副邊大電流 (S1) ＋ 54 V 正極", "3 oz 銅箔避開下方控制走線投影區，防止高頻 dv/dt 耦合干擾。"],
+        ["L5", "3 oz", "矩陣變壓器副邊回流 (S2) ＋ 54 V 負極", "與 L4 緊密重疊走 103.7 A 回流，將副邊大電流迴路電感降至最低。"],
+        ["L6", "2 oz", "矩陣變壓器原邊 (P2) ＋ 靜電屏蔽地層", "構成 P-S-P-S 交錯疊層，大幅削減 350 kHz 鄰近效應交流銅損。"],
+        ["L7", "1 oz", "類比小信號地 (AGND) ＋ MCU 數位控制走線", "單點星型接至 PGND，絕不允許任何高壓切換節點穿越本層。"],
+        ["L8 (Bot)", "2 oz", "隔離驅動 IC、Kelvin Source 與底板導熱面", "驅動回流嚴格走獨立 Kelvin Source，絕不與主功率大電流源極共用過孔！"]
+      ];
+      var selLayer = 1;
+      function renderStack() {
+        document.getElementById("stack-list").innerHTML = LAYERS.map(function (l, i) {
+          return '<div class="stack-row' + (i === selLayer ? ' active' : '') + '" data-ly="' + i + '">' +
+            '<strong class="mono">' + l[0] + '</strong><span class="mono" style="color:var(--c-purple);font-weight:700;">' + l[1] + '</span><span>' + l[2] + '</span></div>';
+        }).join("");
+        document.getElementById("stack-detail").innerHTML = '<strong>' + LAYERS[selLayer][0] + ' (' + LAYERS[selLayer][1] + ') 佈局紅線：</strong>' + LAYERS[selLayer][3];
+        document.querySelectorAll(".stack-row").forEach(function (r) {
+          r.addEventListener("click", function () { selLayer = parseInt(r.getAttribute("data-ly"), 10); renderStack(); });
+        });
+      }
+
+      function renderL11() {
+        var vds = parseFloat(document.getElementById("s11-vds").value);
+        var lloop = parseFloat(document.getElementById("s11-lloop").value);
+        var didt = parseFloat(document.getElementById("s11-didt").value);
+        var vrat = parseFloat(document.getElementById("s11-vrat").value);
+        document.getElementById("v11-vds").textContent = vds + " V";
+        document.getElementById("v11-lloop").textContent = lloop.toFixed(1) + " nH";
+        document.getElementById("v11-didt").textContent = didt.toFixed(1) + " A/ns";
+        document.getElementById("v11-vrat").textContent = vrat + " V";
+
+        var vOv = lloop * didt;
+        var vPk = vds + vOv;
+        var vLim = vrat * 0.80;
+        var pass = vPk <= vLim;
+        var basePk = 200 + 4.5 * 4.0;
+
+        document.getElementById("l11-kpis").innerHTML = [
+          ["中間值｜L·di/dt 過壓尖峰", "+" + vOv.toFixed(1) + " V", "基準 +18.0 V (4.5nH)", "o"],
+          ["計算結果｜開關峰值 V_DS,pk", vPk.toFixed(1) + " V", "80% 紅線 ≤ " + vLim.toFixed(0) + " V", pass ? "g" : "r"],
+          ["計算結果｜耐壓安全裕度", ((1 - vPk / vrat) * 100).toFixed(1) + "%", "須 ≥ 20.0%", pass ? "g" : "r"],
+          ["基準對比｜4.5 nH 疊層基準", basePk.toFixed(1) + " V", "差值 " + (vPk - basePk >= 0 ? "+" : "") + (vPk - basePk).toFixed(1) + " V", "c"]
+        ].map(function (k) { return '<div class="kpi ' + k[3] + '"><div class="kpi-k">' + k[0] + '</div><div class="kpi-v">' + k[1] + '</div><div class="kpi-b">' + k[2] + '</div></div>'; }).join("");
+
+        document.getElementById("l11-formula").innerHTML = 'V_DS,pk = ' + tk("b", vds + " V") + ' + ' + tk("p", lloop.toFixed(1) + " nH") + ' × ' + tk("p", didt.toFixed(1) + " A/ns") + ' = ' + tk(pass ? "g" : "r", vPk.toFixed(1) + " V") + '（80% 降額紅線 ' + tk("o", "≤ " + vLim.toFixed(0) + " V") + '，4.5 nH 基準 ' + tk("c", basePk.toFixed(1) + " V") + '）';
+
+        var cv = document.getElementById("cv-l11"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+        ctx.clearRect(0, 0, W, H);
+        var yMax = Math.max(vrat * 1.05, vPk * 1.15, 280);
+        var px = 48, py = 24, pw = W - 64, ph = H - 48;
+        ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
+        for (var i = 0; i <= 4; i++) {
+          var gy = py + (ph * i) / 4;
+          ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke();
+          ctx.fillStyle = "#4E6075"; ctx.font = "10.5px monospace"; ctx.textAlign = "right";
+          ctx.fillText((yMax * (1 - i / 4)).toFixed(0) + "V", px - 5, gy + 4);
+        }
+        // 80% Redline
+        var yRed = py + ph * (1 - vLim / yMax);
+        ctx.save(); ctx.strokeStyle = "#EF4444"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(px, yRed); ctx.lineTo(px + pw, yRed); ctx.stroke();
+        ctx.fillStyle = "#B91C1C"; ctx.font = "bold 10px monospace"; ctx.textAlign = "right";
+        ctx.fillText("80% 紅線 " + vLim.toFixed(0) + "V", px + pw, yRed - 4); ctx.restore();
+
+        function drawRing(vBase, vJump, col, dash) {
+          ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = dash.length ? 1.8 : 2.4; ctx.setLineDash(dash);
+          ctx.beginPath();
+          for (var j = 0; j <= 120; j++) {
+            var t = j / 120;
+            var v = t < 0.15 ? 0 : (t < 0.22 ? vBase * ((t - 0.15) / 0.07) : vBase + vJump * Math.exp(-(t - 0.22) * 8) * Math.sin((t - 0.22) * 42));
+            var x = px + t * pw, y = py + ph * (1 - Math.max(0, Math.min(yMax, v)) / yMax);
+            if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke(); ctx.restore();
+        }
+        drawRing(200, 18, "#00B0B9", [6, 4]);
+        drawRing(vds, vOv, pass ? "#6D28D9" : "#EF4444", []);
+        ctx.fillStyle = "#007E85"; ctx.font = "bold 10.5px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("--- 4.5 nH 基準", px, 14);
+        ctx.fillStyle = pass ? "#6D28D9" : "#B91C1C"; ctx.fillText("─── 目前佈局振鈴", px + 115, 14);
+      }
+      ["s11-vds", "s11-lloop", "s11-didt", "s11-vrat"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderL11);
+      });
+
+      // ---- LESSON 12: 80% Derating & BOM Sizing ----
+      function renderL12() {
+        var iout = parseFloat(document.getElementById("s12-iout").value);
+        var ir = parseFloat(document.getElementById("s12-ir").value);
+        var icap = parseFloat(document.getElementById("s12-icap").value);
+        var acu = parseFloat(document.getElementById("s12-acu").value);
+        var len = parseFloat(document.getElementById("s12-len").value);
+        document.getElementById("v12-iout").textContent = iout.toFixed(1) + " A";
+        document.getElementById("v12-ir").textContent = ir.toFixed(1) + " A";
+        document.getElementById("v12-icap").textContent = icap.toFixed(1) + " A";
+        document.getElementById("v12-acu").textContent = acu.toFixed(1) + " mm²";
+        document.getElementById("v12-len").textContent = len + " mm";
+
+        var nCr = Math.ceil(ir / (icap * 0.80));
+        var jDen = iout / acu; // A/mm²
+        var rBarMohm = (0.0172 * (len / 1000) / (acu * 1e-6)) * 1e3 * 1.15; // mΩ @ 65°C
+        var vDropMv = iout * rBarMohm;
+        var pBarW = iout * iout * (rBarMohm * 1e-3);
+        var dT = Math.min(95, jDen * 1.35);
+        var barOk = jDen <= 20 && dT <= 28;
+
+        document.getElementById("l12-kpis").innerHTML = [
+          ["計算結果｜Cr 最少並聯顆數", nCr + " 顆", "每顆 80% 限 " + (icap * 0.8).toFixed(2) + " A", "g"],
+          ["中間值｜54V 銅排電流密度", jDen.toFixed(1) + " A/mm²", "紅線 ≤ 20 A/mm²", barOk ? "g" : "r"],
+          ["計算結果｜銅排壓降 / 銅損", vDropMv.toFixed(1) + " mV / " + pBarW.toFixed(2) + " W", "長 " + len + " mm (" + rBarMohm.toFixed(3) + " mΩ)", pBarW <= 2.5 ? "g" : "r"],
+          ["計算結果｜預估銅排溫升 ΔT", "+" + dT.toFixed(1) + " °C", "紅線 ≤ +28 °C", dT <= 28 ? "g" : "r"]
+        ].map(function (k) { return '<div class="kpi ' + k[3] + '"><div class="kpi-k">' + k[0] + '</div><div class="kpi-v">' + k[1] + '</div><div class="kpi-b">' + k[2] + '</div></div>'; }).join("");
+
+        document.getElementById("l12-formula").innerHTML =
+          'Cr 並聯顆數 = ⌈' + tk("b", ir.toFixed(1) + " A") + ' / (' + tk("p", icap.toFixed(1) + " A") + '×0.8)⌉ = ' + tk("g", nCr + " 顆") + '<br>' +
+          '銅排阻抗 R_bar = ρ·' + tk("p", len + " mm") + ' / ' + tk("p", acu.toFixed(1) + " mm²") + ' = ' + tk("o", rBarMohm.toFixed(3) + " mΩ") + ' → 滿載 ' + tk("b", iout.toFixed(1) + " A") + ' 損耗 ' + tk(pBarW <= 2.5 ? "g" : "r", pBarW.toFixed(2) + " W") + '（溫升 ' + tk(dT <= 28 ? "g" : "r", "+" + dT.toFixed(1) + " °C") + '）';
+
+        var rows = [
+          ["快臂 300V SiC/GaN", "V_DS,pk ≤ 240 V (80%)", "218 V (4.5 nH)", true],
+          ["LLC 諧振電容 Cr", "單顆 I_rms ≤ 80% (" + (icap * 0.8).toFixed(2) + "A)", "並聯 " + nCr + " 顆 → " + (ir / nCr).toFixed(2) + " A/顆", true],
+          ["54 V 大電流銅排", "電流密度 ≤ 20 A/mm²", jDen.toFixed(1) + " A/mm² (+" + dT.toFixed(1) + "°C)", barOk],
+          ["銅排滿載壓降/損耗", "P_bar ≤ 2.5 W", pBarW.toFixed(2) + " W (" + vDropMv.toFixed(1) + " mV)", pBarW <= 2.5],
+          ["母線 450V 電解電容", "400 V ≤ 88% · 壽命 ≥ 5yr", "88.9% · 置於冷進風區", true]
+        ];
+        document.getElementById("l12-tbl").innerHTML = '<thead><tr><th>元件項目</th><th>80% 降額紅線</th><th>目前計算值</th><th>判定</th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            return '<tr><td><strong>' + r[0] + '</strong></td><td class="mono">' + r[1] + '</td><td class="mono">' + r[2] + '</td><td class="mono" style="font-weight:800;color:' + (r[3] ? 'var(--c-green)' : 'var(--c-red)') + ';">' + (r[3] ? 'PASS' : 'ALERT') + '</td></tr>';
+          }).join("") + '</tbody>';
+      }
+      ["s12-iout", "s12-ir", "s12-icap", "s12-acu", "s12-len"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderL12);
+      });
+
+      // ---- LESSON 13: 5-Stage Bring-Up Simulator ----
+      var buStage = 0;
+      var BU_DATA = [
+        { name: "STAGE 0｜12 V 輔助電源與驅動空載檢核", power: "12 V 輔電 (主功率 0 V)", pass: "通過標準：MCU 70 kHz ISR = 4.25 µs、快臂互補死區 80 ns 無重疊、手動注入過流訊號可在 < 400 ns 內由 CMPSS 硬體封波。", risk: "跳過本關風險：一旦帶高壓開機，任何驅動極性反向或無死區都會在 1 µs 內直通炸毀全部快臂。" },
+        { name: "STAGE 1｜50 V 低壓直流開環驗證四態與均壓", power: "50 V DC / 限流 2 A", pass: "通過標準：固定 Duty=25% 測得 V_SW 為對稱三電平階梯 (0 / 25 / 50 V)，且 |V_Cfly − 25 V| < 1.0 V 自然均壓成功。", risk: "跳過本關風險：若載波錯相非 180° 或 C_fly 虛焊，進 400 V 時快臂會承受雙倍過壓炸管。" },
+        { name: "STAGE 2｜230 VAC 隔離限流驗證預充與過零", power: "230 VAC 隔離 / 限流 5 A", pass: "通過標準：確認 |V_Cfly − V_bus/2| < 10 V 後才解鎖 PWM；AC 過零點無 > 1 A 電流尖峰，母線穩鎖 400 V、PF > 0.96。", risk: "跳過本關風險：C_fly 未預充硬啟動會瞬間打 401 V 過壓；慢臂過零無 Blanking 會引發 Q_rr 炸管。" },
+        { name: "STAGE 3｜後級 LLC 700k→350k 軟啟動與 ZVS", power: "400 V 母線 (SR 先關閉)", pass: "通過標準：副邊暫走體二極體，LLC 由 700 kHz 平順降頻至 350 kHz，輸出穩建 54.0 V；空載原邊 V_DS 在 V_GS 上升前已歸零。", risk: "跳過本關風險：未先驗原邊 ZVS 就開 SR，若 SR 時序錯亂會造成原副邊連鎖炸機難以定位。" },
+        { name: "STAGE 4｜解鎖副邊 SR、雙相均流與 GPU 階躍", power: "5.6 kW 全負載 (5%→100%)", pass: "通過標準：SR 提前 30 ns 關斷無負電流倒灌、雙相均流 < 5%、50% 載效率 ≥ 97.0%、10%↔90% GPU 階躍壓降 ≤ ±3%。", risk: "量產收尾紅線：須以熱像儀確認 1 小時滿載無 > 105°C 熱點，並留存 45 秒產線 ATE 三點校準紀錄。" }
+      ];
+      function renderL13() {
+        var d = BU_DATA[buStage];
+        document.getElementById("bu-badge").textContent = d.name;
+        document.getElementById("bu-pass").innerHTML = "<strong>" + d.power + "｜</strong>" + d.pass;
+        document.getElementById("bu-risk").innerHTML = "<strong>安全紅線：</strong>" + d.risk;
+        document.querySelectorAll("#bu-btns .seg-btn").forEach(function (b) { b.classList.toggle("active", parseInt(b.getAttribute("data-bu"), 10) === buStage); });
+
+        var activeWire = function (minSt, col) { return buStage >= minSt ? ('stroke="' + col + '" stroke-width="3.2" class="flow-fwd"') : 'stroke="#CBD5E1" stroke-width="2"'; };
+        var boxStyle = function (st) {
+          if (buStage === st) return 'fill="#EFFAFB" stroke="#00B0B9" stroke-width="2.5" class="glow"';
+          if (buStage > st) return 'fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"';
+          return 'fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"';
+        };
+        document.getElementById("bu-svg").innerHTML = '<svg viewBox="0 0 880 155" style="width:100%;height:auto;display:block;">' +
+          '<path d="M 85 74 L 795 74" fill="none" stroke="#CBD5E1" stroke-width="5"/>' +
+          '<path d="M 85 74 L 255 74" fill="none" ' + activeWire(1, "#3B82F6") + '/>' +
+          '<path d="M 255 74 L 440 74" fill="none" ' + activeWire(2, "#6D28D9") + '/>' +
+          '<path d="M 440 74 L 625 74" fill="none" ' + activeWire(3, "#F97316") + '/>' +
+          '<path d="M 625 74 L 795 74" fill="none" ' + activeWire(4, "#10B981") + '/>' +
+          '<rect x="16" y="32" width="144" height="84" ' + boxStyle(0) + '/><text x="88" y="60" text-anchor="middle" fill="#0B1F3A" font-size="11.5" font-weight="800">Stage 0 輔電邏輯</text><text x="88" y="80" text-anchor="middle" fill="#007E85" font-size="10">死區80ns / CMPSS</text><text x="88" y="99" text-anchor="middle" fill="#64748B" font-size="9.5">12V 獨立上電</text>' +
+          '<rect x="192" y="32" width="144" height="84" ' + boxStyle(1) + '/><text x="264" y="60" text-anchor="middle" fill="#0B1F3A" font-size="11.5" font-weight="800">Stage 1 50V 開環</text><text x="264" y="80" text-anchor="middle" fill="#1D4ED8" font-size="10">驗 3L 四態階梯</text><text x="264" y="99" text-anchor="middle" fill="#64748B" font-size="9.5">C_fly = 25V ±1V</text>' +
+          '<rect x="368" y="32" width="144" height="84" ' + boxStyle(2) + '/><text x="440" y="60" text-anchor="middle" fill="#0B1F3A" font-size="11.5" font-weight="800">Stage 2 230VAC</text><text x="440" y="80" text-anchor="middle" fill="#6D28D9" font-size="10">預充互鎖+過零</text><text x="440" y="99" text-anchor="middle" fill="#64748B" font-size="9.5">隔離限流 5A</text>' +
+          '<rect x="544" y="32" width="144" height="84" ' + boxStyle(3) + '/><text x="616" y="60" text-anchor="middle" fill="#0B1F3A" font-size="11.5" font-weight="800">Stage 3 LLC 軟啟</text><text x="616" y="80" text-anchor="middle" fill="#C2410C" font-size="10">700k→350k ZVS</text><text x="616" y="99" text-anchor="middle" fill="#64748B" font-size="9.5">SR 先關走體二極體</text>' +
+          '<rect x="720" y="32" width="144" height="84" ' + boxStyle(4) + '/><text x="792" y="60" text-anchor="middle" fill="#0B1F3A" font-size="11.5" font-weight="800">Stage 4 全載瞬態</text><text x="792" y="80" text-anchor="middle" fill="#047857" font-size="10">解鎖 SR + GPU 階躍</text><text x="792" y="99" text-anchor="middle" fill="#64748B" font-size="9.5">54V / 5.6 kW Ruby</text>' +
+        '</svg>';
+      }
+      document.querySelectorAll("#bu-btns .seg-btn").forEach(function (b) {
+        b.addEventListener("click", function () { buStage = parseInt(b.getAttribute("data-bu"), 10); renderL13(); });
+      });
+
+      // ---- LESSON 14: 6 Real-World Oscilloscope Fault Waveforms ----
+      var fltIdx = 0, scopePhase = 0.15, scopeTs = 0;
+      var FAULTS = [
+        { title: "#1 圖騰柱 PFC 過零點雙向電流尖峰 (iTHD > 10%)", cause: "根因：AC 過零瞬間慢速臂 S5/S6 尚在換向，或使用傳統固定 50 ns 死區補償（過補 5.73×）把電流打向反方向。", fix: "排除解法：啟用「先封快臂 Blanking → 零電流翻轉慢臂 → 快臂軟斜坡重啟」時序，並改用二段式 C_oss 真實誤差表 t_err(|i|)。" },
+        { title: "#2 C_fly 飛跨電容均壓失衡（V_SW 階梯一高一低）", cause: "根因：兩組互補驅動延遲差 > 20 ns 或未開啟 V_Cfly 閉環微調，導致充電量 ≠ 放電量，V_Cfly 飄偏 200 V。", fix: "排除解法：校正隔離驅動延遲，並在 70 kHz ISR 中加入 V_Cfly 誤差比例微調（±1% Duty 差即可迅速拉回 V_bus/2）。" },
+        { title: "#3 滿載粉芯軟飽和引發 10 kHz 電流環劇烈震盪", cause: "根因：Kool Mµ 粉芯滿載感值衰減 42%，固定 PI 參數使穿越頻率 f_c 被拉高 1.7 倍，相位裕度跌破 25°。", fix: "排除解法：啟用 16 點 L(i) 增益排程（Gain Scheduling），依瞬時電流查表動態縮放 Kp 維持全負載 PM ≥ 49.6°。" },
+        { title: "#4 LLC 掉入容性區（電流超前電壓、失去 ZVS 燒管）", cause: "根因：低母線或過載時切換頻率低於增益峰值 f_peak，原邊電流超前橋臂電壓引發體二極體反向恢復直通。", fix: "排除解法：韌體硬性鉗位 f_min ≥ 1.15·f_peak(Q_max)，並確認前級主動維持緩衝已正常鎖定 400 V 母線。" },
+        { title: "#5 副邊同步整流 SR 關斷過晚導致負電流倒灌", cause: "根因：SR 關斷門檻過低或延遲太長，副邊電流反向抽回變壓器並引發 V_DS 高壓振鈴與輕載效率崩跌。", fix: "排除解法：將 SR 關斷提前 20–40 ns、負載 < 8% 自動關閉 SR 改走體二極體，並在 V_DS 端補上 2.2 Ω + 470 pF Snubber。" },
+        { title: "#6 雙相交錯 LLC 因 Cr 容差嚴重偏流（70 A vs 33 A）", cause: "根因：兩相諧振電容選用 X7R 或容差 ±8%，造成 f_r1 ≠ f_r2，在 fn=1 附近微小增益差放大為嚴重搶流。", fix: "排除解法：全面改用 ±2% C0G/PP 薄膜電容，並採「共接 Cr 節點」被動均流或 MCU 主動微移相把誤差壓至 < 3%。" }
+      ];
+      function renderL14() {
+        var f = FAULTS[fltIdx];
+        document.getElementById("f14-title").textContent = "示波器即時診斷：" + f.title;
+        document.getElementById("f14-cause").innerHTML = "<strong>物理根因：</strong>" + f.cause;
+        document.getElementById("f14-fix").innerHTML = "<strong>工程排除：</strong>" + f.fix;
+        document.querySelectorAll("#f14-btns .seg-btn").forEach(function (b) { b.classList.toggle("active", parseInt(b.getAttribute("data-flt"), 10) === fltIdx); });
+
+        var cv = document.getElementById("cv-l14"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+        ctx.clearRect(0, 0, W, H);
+        var px = 44, py = 24, pw = W - 64, ph = H - 48;
+        ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
+        for (var i = 0; i <= 4; i++) {
+          var gy = py + (ph * i) / 4;
+          ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke();
+        }
+        var midY = py + ph / 2;
+        ctx.strokeStyle = "#94A3B8"; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(px, midY); ctx.lineTo(px + pw, midY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        function sampleWave(t, isFault) {
+          var th = t * 2 * Math.PI;
+          if (fltIdx === 0) {
+            var base = Math.sin(th) * 0.72;
+            if (!isFault) return base;
+            var zc = (Math.abs(t - 0.5) < 0.035) ? Math.sin((t - 0.5) * 210) * 0.65 : ((t < 0.035 || t > 0.965) ? Math.sin(t * 210) * 0.55 : 0);
+            return base + zc;
+          } else if (fltIdx === 1) {
+            var cyc = (t * 6) % 1, odd = Math.floor(t * 6) % 2;
+            if (!isFault) return cyc < 0.5 ? 0.5 : 0;
+            return cyc < 0.5 ? (odd ? 0.85 : 0.25) : 0;
+          } else if (fltIdx === 2) {
+            var b2 = Math.sin(th) * 0.75;
+            if (!isFault) return b2;
+            return b2 + (Math.abs(b2) > 0.45 ? Math.sin(t * 95) * 0.24 : 0);
+          } else if (fltIdx === 3) {
+            if (!isFault) return Math.sin(th - 0.22) * 0.72;
+            return Math.sin(th + 0.55) * 0.82 + (Math.abs(t - 0.5) < 0.025 ? -0.45 : 0);
+          } else if (fltIdx === 4) {
+            var h = Math.max(0, Math.sin(th * 2)) * 0.82;
+            if (!isFault) return h - 0.2;
+            var dip = (Math.sin(th * 2) < 0 && Math.sin(th * 2) > -0.42) ? Math.sin(th * 2) * 0.85 : 0;
+            return h + dip - 0.2;
+          } else {
+            var pa = Math.abs(Math.sin(th * 2)) * 0.55;
+            if (!isFault) return pa - 0.25;
+            return ((Math.floor(t * 4) % 2 === 0) ? pa * 1.55 : pa * 0.55) - 0.25;
+          }
+        }
+
+        function plotW(isFault, col, dash) {
+          ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = isFault ? 2.6 : 2.0; ctx.setLineDash(dash);
+          ctx.beginPath();
+          for (var j = 0; j <= 200; j++) {
+            var t = j / 200, v = sampleWave(t, isFault);
+            var x = px + t * pw, y = midY - Math.max(-1, Math.min(1, v)) * (ph * 0.44);
+            if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke(); ctx.restore();
+        }
+        plotW(false, "#00B0B9", [6, 4]);
+        plotW(true, "#EF4444", []);
+
+        // Animated scanline
+        var sx = px + scopePhase * pw;
+        var sv = sampleWave(scopePhase, true);
+        var sy = midY - Math.max(-1, Math.min(1, sv)) * (ph * 0.44);
+        ctx.save();
+        ctx.strokeStyle = "#00B0B9"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(sx, py); ctx.lineTo(sx, py + ph); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = "#EF4444";
+        ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#FFF"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+      }
+      document.querySelectorAll("#f14-btns .seg-btn").forEach(function (b) {
+        b.addEventListener("click", function () { fltIdx = parseInt(b.getAttribute("data-flt"), 10); renderL14(); });
+      });
+
+      // ---- LESSON 15: Full-System Cascade & 1U Thermal CFM ----
+      function renderL15() {
+        var pout = parseFloat(document.getElementById("s15-pout").value);
+        var tamb = parseFloat(document.getElementById("s15-tamb").value);
+        var epfc = parseFloat(document.getElementById("s15-epfc").value);
+        var ellc = parseFloat(document.getElementById("s15-ellc").value);
+        var cfm = parseFloat(document.getElementById("s15-cfm").value);
+        document.getElementById("v15-pout").textContent = pout + " W";
+        document.getElementById("v15-tamb").textContent = tamb + " °C";
+        document.getElementById("v15-epfc").textContent = epfc.toFixed(2) + " %";
+        document.getElementById("v15-ellc").textContent = ellc.toFixed(2) + " %";
+        document.getElementById("v15-cfm").textContent = cfm.toFixed(1) + " CFM";
+
+        var po50 = pout * 0.5;
+        var pAux50 = 4.78;
+        var etaCascade50 = (epfc / 100) * (ellc / 100);
+        var pl50 = po50 * (1 / etaCascade50 - 1) + pAux50;
+        var etaSys50 = (po50 / (po50 + pl50)) * 100;
+        var pl100 = (pout / 5600) * 227.8 * ((100 - etaSys50) / 2.96);
+        var cfmReq = (1.76 * pl100) / 18;
+        var dTair = (1.76 * pl100) / cfm;
+        var tjEst = tamb + dTair + (pl100 * 0.085) * 1.6;
+        var rubyOk = etaSys50 >= 96.5;
+        var thOk = cfm >= cfmReq && tjEst <= 115;
+
+        document.getElementById("l15-kpis").innerHTML = [
+          ["計算結果｜50% 整機系統效率", etaSys50.toFixed(3) + "%", "80 PLUS Ruby ≥ 96.5%", rubyOk ? "g" : "r"],
+          ["中間值｜滿載總熱損 / 需求風量", pl100.toFixed(1) + " W / " + cfmReq.toFixed(1) + " CFM", "基準 227.8 W / 22.3 CFM", "o"],
+          ["計算結果｜1U 實測進出風溫升", "+" + dTair.toFixed(1) + " °C", "風扇 " + cfm.toFixed(0) + " CFM (≤18°C)", dTair <= 18 ? "g" : "r"],
+          ["計算結果｜估算功率管最高 Tj", tjEst.toFixed(1) + " °C", "紅線 ≤ 115 °C", tjEst <= 115 ? "g" : "r"]
+        ].map(function (k) { return '<div class="kpi ' + k[3] + '"><div class="kpi-k">' + k[0] + '</div><div class="kpi-v">' + k[1] + '</div><div class="kpi-b">' + k[2] + '</div></div>'; }).join("");
+
+        document.getElementById("l15-formula").innerHTML =
+          '50% 級聯效率 = ' + tk("p", epfc.toFixed(2) + "%") + ' × ' + tk("p", ellc.toFixed(2) + "%") + ' 扣輔電緩衝 4.78 W → 整機 ' + tk(rubyOk ? "g" : "r", etaSys50.toFixed(3) + "%") + '<br>' +
+          '1U 風道溫升 ΔT_air = 1.76 × ' + tk("o", pl100.toFixed(1) + " W") + ' / ' + tk("p", cfm.toFixed(1) + " CFM") + ' = ' + tk(dTair <= 18 ? "g" : "r", "+" + dTair.toFixed(1) + " °C") + ' → 進風 ' + tk("b", tamb + " °C") + ' 下估算 Tj = ' + tk(tjEst <= 115 ? "g" : "r", tjEst.toFixed(1) + " °C");
+
+        document.getElementById("l15-svg").innerHTML = '<svg viewBox="0 0 540 165" style="width:100%;height:auto;display:block;">' +
+          '<path d="M 16 42 L 524 42" fill="none" stroke="#3B82F6" stroke-width="2.5" class="flow-fwd"/>' +
+          '<path d="M 16 124 L 524 124" fill="none" stroke="#F97316" stroke-width="2.5" class="flow-fwd"/>' +
+          '<rect x="20" y="54" width="110" height="58" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/><text x="75" y="78" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="800">冷進風 ' + tamb + '°C</text><text x="75" y="96" text-anchor="middle" fill="#007E85" font-size="9.2">EMI + 母線電解</text>' +
+          '<rect x="148" y="54" width="116" height="58" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/><text x="206" y="78" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="800">3LFC PFC 級</text><text x="206" y="96" text-anchor="middle" fill="#C2410C" font-size="9.2">η=' + epfc.toFixed(2) + '%</text>' +
+          '<rect x="282" y="54" width="116" height="58" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.8"/><text x="340" y="78" text-anchor="middle" fill="#C2410C" font-size="10.5" font-weight="800">矩陣 LLC + SR</text><text x="340" y="96" text-anchor="middle" fill="#047857" font-size="9.2">η=' + ellc.toFixed(2) + '%</text>' +
+          '<rect x="416" y="54" width="106" height="58" fill="' + (thOk ? '#ECFDF5' : '#FEF2F2') + '" stroke="' + (thOk ? '#10B981' : '#EF4444') + '" stroke-width="2"/><text x="469" y="78" text-anchor="middle" fill="' + (thOk ? '#047857' : '#B91C1C') + '" font-size="10.5" font-weight="800">出風 ' + (tamb + dTair).toFixed(0) + '°C</text><text x="469" y="96" text-anchor="middle" fill="#0B1F3A" font-size="9.2">' + cfm.toFixed(0) + ' CFM 風扇</text>' +
+          '<text x="270" y="24" text-anchor="middle" fill="#007E85" font-size="10.5" font-weight="800">1U 強制風冷氣流方向（冷端保護電解電容 → 熱端帶走磁芯與開關熱損）</text>' +
+        '</svg>';
+      }
+      ["s15-pout", "s15-tamb", "s15-epfc", "s15-ellc", "s15-cfm"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderL15);
+      });
+
+      // ---- 10-QUESTION CERTIFICATION QUIZ ----
+      var Q10 = [
+        { q: "1. di/dt = 4 A/ns 時，將換流寄生電感從 18 nH 壓至 4.5 nH 可減少多少過壓尖峰？", opts: ["18 V", "54 V", "100 V"], ans: 1 },
+        { q: "2. 5.6 kW 功率管必選 Kelvin Source 獨立驅動源極的原因？", opts: ["避免主功率 Ls·di/dt 頂高 V_GS 引發誤導通炸管", "為了少焊一支腳", "增加導通電阻"], ans: 0 },
+        { q: "3. 8 層板中 L2 緊貼 L1 (≤0.15 mm) 做功率回流層的物理機制？", opts: ["增加寄生電容", "正反電流磁通抵消將 Hot-Loop 壓至 <5 nH", "單純美觀"], ans: 1 },
+        { q: "4. 決定 350 kHz LLC 諧振電容 Cr 並聯顆數時，除了容值必查哪項？", opts: ["外殼顏色", "350 kHz 高頻允許有效電流 I_rms 降額", "只看直流耐壓"], ans: 1 },
+        { q: "5. 5.6 kW 首次上電 Bring-Up 嚴禁直插 230 VAC 的主因？", opts: ["母線與緩衝儲能 > 225 J，微錯相即毀滅性炸機", "怕插座太鬆", "電表量不到"], ans: 0 },
+        { q: "6. Bring-Up Stage 1 (50 V 低壓開環) 的關鍵驗收指標？", opts: ["直接拉滿 5.6 kW", "V_SW 出現對稱三電平階梯且 C_fly ≈ 25 V", "故意短路輸出"], ans: 1 },
+        { q: "7. 示波器在 50% 載正常、90% 滿載波峰劇烈 10 kHz 抖動的根因？", opts: ["粉芯滿載感值軟飽和未做 L(i) 增益排程", "風扇轉太快", "示波器探棒沒歸零"], ans: 0 },
+        { q: "8. 示波器看到 LLC 原邊電流超前橋臂電壓、管溫飆升代表？", opts: ["進入最佳 ZVS 區", "掉入峰值左側容性區失去 ZVS 與體二極體直通", "輸出負載太輕"], ans: 1 },
+        { q: "9. Bring-Up Stage 3 首次點亮 LLC 時，副邊 SR 應處於何種狀態？", opts: ["先關閉 SR 驅動走體二極體，確認 ZVS 後再解鎖", "一開始就強制全開", "把 SR 拔掉"], ans: 0 },
+        { q: "10. 1U 機箱風道規劃時，主母線電解電容應放在哪裡？", opts: ["出風口最熱區", "進風口最冷區以延長高溫壽命", "緊貼 PFC 粉芯電感正後方"], ans: 1 }
+      ];
+      document.getElementById("q-host").innerHTML = Q10.map(function (it, i) {
+        return '<div class="q-card"><div class="q-t">' + it.q + '</div>' +
+          it.opts.map(function (o, oi) { return '<label class="q-opt"><input type="radio" name="p3q' + i + '" value="' + oi + '" /> ' + o + '</label>'; }).join("") +
+          '<div class="q-res" id="p3r-' + i + '"></div></div>';
+      }).join("");
+      document.getElementById("btn-grade").addEventListener("click", function () {
+        var sc = 0;
+        Q10.forEach(function (it, i) {
+          var sel = document.querySelector('input[name="p3q' + i + '"]:checked');
+          var r = document.getElementById("p3r-" + i);
+          if (sel && parseInt(sel.value, 10) === it.ans) { sc++; r.textContent = "正確"; r.className = "q-res ok"; }
+          else { r.textContent = "正解：" + it.opts[it.ans]; r.className = "q-res no"; }
+        });
+        document.getElementById("q-score").textContent = "得分：" + sc + " / 10 (" + (sc * 10) + " 分)";
+        var qd = document.getElementById("nd-quiz");
+        if (qd) qd.classList.toggle("done", sc >= 8);
+      });
+
+      function tick(ts) {
+        if (scopeTs && activePane === "l14") {
+          var dt = Math.min(0.08, Math.max(0, (ts - scopeTs) / 1000));
+          scopePhase = (scopePhase + dt * 0.20) % 1;
+          renderL14();
+        }
+        scopeTs = ts;
+        if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(tick);
+      }
+
+      syncProg();
+      renderStack();
+      renderL11();
+      renderL12();
+      renderL13();
+      renderL14();
+      renderL15();
+      if (typeof window.requestAnimationFrame === "function" && typeof document.hidden !== "undefined") {
+        window.requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>

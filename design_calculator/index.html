@@ -179,6 +179,15 @@
       padding: 7px 11px; border-top: 1px solid var(--rule); background: var(--c-cyan-bg);
       font-size: 11.5px; color: var(--ink); font-weight: 600;
     }
+    .whatif-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 10px;
+      border: 1px solid var(--c-red-br); background: var(--c-red-bg); font-size: 11.5px;
+    }
+    .wi-btn {
+      padding: 3px 9px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--c-red-br);
+      background: #FFF; color: var(--c-red); cursor: pointer;
+    }
+    .wi-btn:hover { background: var(--c-red); color: #FFF; }
 
     /* Semantic KPI Grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -295,6 +304,14 @@
 
       <!-- Shared Live KPI Strip (Orange Intermediate + Green/Red Result + Cyan Baseline) -->
       <div class="kpi-grid" id="kpi-strip"></div>
+
+      <div class="whatif-bar" id="whatif-bar">
+        <strong style="color:var(--c-red);">一鍵踩坑體驗（What-If 紅燈對比基準）：</strong>
+        <button class="wi-btn" data-wi="2l" type="button">① 退回 2-Level 傳統 PFC</button>
+        <button class="wi-btn" data-wi="leak" type="button">② 305V/60Hz 漏電超標</button>
+        <button class="wi-btn" data-wi="emi" type="button">③ 取消 EMI 阻尼 (Q&gt;2)</button>
+        <button class="wi-btn" data-wi="hold" type="button">④ Hold-Up 容差不足</button>
+      </div>
 
       <!-- Tab 1: Circuit & Waveforms -->
       <section id="panel-t1" class="tab-panel active">
@@ -1303,6 +1320,21 @@
       document.getElementById("btn-prev").addEventListener("click", function () { setStep(curStep - 1); });
       document.getElementById("btn-next").addEventListener("click", function () { setStep(curStep + 1); });
       document.getElementById("btn-reset").addEventListener("click", function () { P = Object.assign({}, BASELINE); buildInputs(); renderWorkspace(); });
+
+      var WI_PRESETS = {
+        "2l": { step: 2, patch: { N_level: 2 } },
+        leak: { step: 7, patch: { V_ac_max_V: 305, C_y_each_nF: 8.2, n_cy_total: 4 } },
+        emi:  { step: 6, patch: { C_d2_uF: 0.55, C_x1_uF: 1.10 } },
+        hold: { step: 5, patch: { C_buf_uF: 920, buf_cap_tol_pct: 15 } }
+      };
+      document.querySelectorAll(".wi-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var cfg = WI_PRESETS[b.getAttribute("data-wi")];
+          if (!cfg) return;
+          P = Object.assign({}, BASELINE, cfg.patch);
+          setStep(cfg.step);
+        });
+      });
 
       function downloadFile(name, content, mime) {
         var blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob);
