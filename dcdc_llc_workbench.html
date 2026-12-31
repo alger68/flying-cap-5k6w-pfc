@@ -136,7 +136,32 @@
     .kpi-b { font-size: 11px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
 
     .tab-panel { display: none; flex-direction: column; gap: 12px; }
-    .tab-panel.active { display: flex; }
+    .tab-panel.active { display: flex; animation: dcFadeIn 0.22s ease-out; }
+    @keyframes dcFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes flowFwd { to { stroke-dashoffset: -28; } }
+    @keyframes flowRev { to { stroke-dashoffset: 28; } }
+    @keyframes zvsPulse { 0%, 100% { opacity: 0.42; } 50% { opacity: 1; } }
+    .flow-fwd { stroke-dasharray: 8 6; animation: flowFwd 0.65s linear infinite; }
+    .flow-rev { stroke-dasharray: 8 6; animation: flowRev 0.65s linear infinite; }
+    .flow-slow { stroke-dasharray: 6 6; animation: flowFwd 1.1s linear infinite; }
+    .zvs-glow { animation: zvsPulse 0.85s ease-in-out infinite; }
+    .anim-paused .flow-fwd, .anim-paused .flow-rev, .anim-paused .flow-slow, .anim-paused .zvs-glow { animation-play-state: paused; }
+    .anim-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 10px; border-bottom: 1px solid var(--border); background: #FFFFFF;
+    }
+    .anim-btns { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .abtn {
+      padding: 3px 8px; font-size: 11px; font-weight: 700; border: 1px solid var(--border);
+      background: #FFF; color: var(--ink-sub); cursor: pointer; font-family: ui-monospace, Menlo, monospace;
+    }
+    .abtn:hover { border-color: var(--c-cyan-b); color: var(--c-cyan); }
+    .abtn.on { background: var(--c-cyan-b); border-color: var(--c-cyan-b); color: #FFF; }
+    .abtn.st-on { background: var(--c-purple-bg); border-color: var(--c-purple-b); color: var(--c-purple); }
+    .anim-note {
+      padding: 7px 11px; border-top: 1px solid var(--border); background: var(--c-cyan-bg);
+      font-size: 11.5px; color: var(--ink); font-weight: 600;
+    }
     .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .box { border: 1px solid var(--border); background: #FFF; }
     .box-head {
@@ -240,13 +265,26 @@
 
       <section id="panel-t1" class="tab-panel active">
         <div class="split-2">
-          <div class="box">
-            <div class="box-head"><span>DC/DC TOPOLOGY（對應級向量線路圖）</span><span class="mono" style="color:var(--c-cyan);">6-COLOR CODED</span></div>
+          <div class="box" id="svg-box">
+            <div class="box-head"><span>DC/DC TOPOLOGY（即時換流動態線路圖）</span><span class="mono" id="anim-phase-lbl" style="color:var(--c-cyan);">LIVE 60FPS · S1</span></div>
+            <div class="anim-bar">
+              <div class="anim-btns">
+                <button class="abtn on" id="btn-anim-play" type="button">暫停動畫</button>
+                <button class="abtn" id="btn-anim-spd" type="button">速度 1×</button>
+              </div>
+              <div class="anim-btns" id="anim-state-btns">
+                <button class="abtn st-on" data-astate="0" type="button">S1 正半週</button>
+                <button class="abtn" data-astate="1" type="button">S2 死區ZVS</button>
+                <button class="abtn" data-astate="2" type="button">S3 負半週</button>
+                <button class="abtn" data-astate="3" type="button">S4 死區ZVS</button>
+              </div>
+            </div>
             <div id="svg-host"></div>
+            <div class="anim-note" id="anim-note">載入動態換流狀態中…</div>
           </div>
           <div class="box">
-            <div class="box-head"><span id="cv1-title">TIME-DOMAIN WAVEFORM（即時波形 vs 原始基準）</span><span class="mono" style="color:var(--c-cyan);">虛線 = 原始基準</span></div>
-            <canvas id="cv-wave" class="plot" width="540" height="250"></canvas>
+            <div class="box-head"><span id="cv1-title">TIME-DOMAIN WAVEFORM（即時波形 vs 原始基準）</span><span class="mono" id="wave-live-val" style="color:var(--c-cyan);">虛線 = 原始基準</span></div>
+            <canvas id="cv-wave" class="plot" width="540" height="255"></canvas>
           </div>
         </div>
       </section>
@@ -312,6 +350,8 @@
       };
       var P = Object.assign({}, BASELINE);
       var curStep = 1, curTab = "t1";
+      var animPlaying = true, animSpeed = 1, animPhase = 0.12, animState = 0, animLastTs = 0;
+      var lastWaveMeta = null, lastModelR = null;
 
       var STEPS = [
         { id: 1, short: "01 規格匝比", title: "Step 01｜系統規格、匝比與雙相矩陣分配",
@@ -484,7 +524,7 @@
         return nice * pow;
       }
 
-      function drawPlot(cvId, ptsCur, ptsBase, yMinHint, yMaxHint, xLbl, yLbl, curCol) {
+      function drawPlot(cvId, ptsCur, ptsBase, yMinHint, yMaxHint, xLbl, yLbl, curCol, cursorPhase) {
         var cv = document.getElementById(cvId);
         if (!cv || !cv.getContext) return;
         var ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
@@ -557,55 +597,218 @@
         }
         strokePts(ptsBase, "#00B0B9", [6, 4], 2.0);
         strokePts(ptsCur, curCol || "#6D28D9", [], 2.6);
+
+        // Animated live playhead cursor synced with SVG switching state
+        if (typeof cursorPhase === "number" && Number.isFinite(cursorPhase) && ptsCur.length > 1) {
+          var cp = Math.max(0, Math.min(1, cursorPhase));
+          var cx = px + cp * pw;
+          var idxF = cp * (ptsCur.length - 1);
+          var i0 = Math.floor(idxF), i1 = Math.min(ptsCur.length - 1, i0 + 1), fr = idxF - i0;
+          var curVal = ptsCur[i0] + (ptsCur[i1] - ptsCur[i0]) * fr;
+          var cy = py + ph * (1 - (curVal - yMin) / Math.max(1e-6, yMax - yMin));
+          ctx.save();
+          ctx.strokeStyle = "#00B0B9"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(cx, py); ctx.lineTo(cx, py + ph); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#00B0B9";
+          ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.restore();
+          var lv = document.getElementById("wave-live-val");
+          if (lv) lv.textContent = "即時掃描 φ=" + cp.toFixed(2) + " · " + curVal.toFixed(dec) + (yLbl ? " " + yLbl : "");
+        }
         ctx.restore();
 
         ctx.save(); ctx.fillStyle = "#0B1F3A"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
         ctx.fillText(xLbl, px + pw / 2, H - 8); ctx.restore();
       }
 
+      function updateAnimButtons(step) {
+        var labelsByStep = {
+          1: ["S1 正半週", "S2 死區ZVS", "S3 負半週", "S4 死區ZVS"],
+          2: ["S1 正半週", "S2 死區ZVS", "S3 負半週", "S4 死區ZVS"],
+          3: ["S1 正半週", "S2 死區ZVS", "S3 負半週", "S4 死區ZVS"],
+          4: ["S1 正向勵磁", "S2 峰磁交越", "S3 反向勵磁", "S4 負峰交越"],
+          5: ["S1 SR導通", "S2 提前關斷", "S3 GPU階躍", "S4 閉環回補"],
+          6: ["S1 Ph-A主導", "S2 Ph-B交錯", "S3 Cr均流", "S4 5%Burst"]
+        };
+        var lbls = labelsByStep[step] || labelsByStep[1];
+        document.querySelectorAll("#anim-state-btns .abtn").forEach(function (b, idx) {
+          b.textContent = lbls[idx];
+          b.classList.toggle("st-on", idx === animState);
+        });
+        var pl = document.getElementById("anim-phase-lbl");
+        if (pl) pl.textContent = (animPlaying ? "LIVE 60FPS · " : "PAUSED · ") + lbls[animState];
+        var box = document.getElementById("svg-box");
+        if (box) box.classList.toggle("anim-paused", !animPlaying);
+      }
+
       function drawSchematic(step, R) {
         var host = document.getElementById("svg-host");
+        var note = document.getElementById("anim-note");
+        var st = animState; // 0, 1, 2, 3
+        updateAnimButtons(step);
+
         if (step === 4) {
-          host.innerHTML = '<svg viewBox="0 0 540 230" style="width:100%;height:auto;display:block;">' +
-            '<line x1="28" y1="115" x2="512" y2="115" stroke="#0B1F3A" stroke-width="2"/>' +
-            '<rect x="26" y="64" width="106" height="102" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>' +
-            '<text x="79" y="96" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="800">原邊串聯</text>' +
-            '<text x="79" y="116" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700">' + P.n_sub_tx + ' 顆子變壓器</text>' +
-            '<text x="79" y="136" text-anchor="middle" fill="#C2410C" font-size="9.5" font-weight="700">單顆 ' + R.s1.V_pri_sub.toFixed(0) + ' V</text>' +
-            '<rect x="158" y="42" width="196" height="146" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>' +
-            '<text x="256" y="70" text-anchor="middle" fill="#6D28D9" font-size="11" font-weight="800">矩陣平面磁芯 (' + P.f_r_kHz + ' kHz)</text>' +
-            '<text x="256" y="94" text-anchor="middle" fill="#C2410C" font-size="10" font-weight="700">Np = ' + P.Np_turns + 'T · Ae = ' + P.Ae_cm2.toFixed(2) + ' cm²</text>' +
-            '<text x="256" y="118" text-anchor="middle" fill="' + (R.s4.B_max_mT <= 75 ? '#047857' : '#B91C1C') + '" font-size="11" font-weight="800">B_max = ' + R.s4.B_max_mT.toFixed(1) + ' mT (≤75)</text>' +
-            '<text x="256" y="142" text-anchor="middle" fill="#0B1F3A" font-size="9.8">銅厚 ' + P.copper_oz.toFixed(1) + ' oz / δ=' + R.s4.skin_mm.toFixed(3) + ' mm</text>' +
-            '<text x="256" y="164" text-anchor="middle" fill="#C2410C" font-size="9.8" font-weight="700">鐵損估計 ' + R.s4.P_core_W.toFixed(2) + ' W</text>' +
-            '<rect x="380" y="64" width="134" height="102" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>' +
-            '<text x="447" y="98" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="800">副邊並聯均流</text>' +
-            '<text x="447" y="118" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700">n_sub = ' + R.s1.n_sub_ratio.toFixed(2) + '</text>' +
-            '<text x="447" y="138" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">P-S-P-S 交錯疊層</text>' +
+          var isPos4 = (st === 0 || st === 1), isDead4 = (st === 1 || st === 3);
+          var priCls = isPos4 ? "flow-fwd" : "flow-rev";
+          var priCol = isDead4 ? "#F97316" : "#6D28D9";
+          var fluxArrow = isPos4 ? "▲ B(t) → +" + R.s4.B_max_mT.toFixed(0) + "mT" : "▼ B(t) → −" + R.s4.B_max_mT.toFixed(0) + "mT";
+          host.innerHTML = '<svg viewBox="0 0 560 236" style="width:100%;height:auto;display:block;">' +
+            // Wires FIRST (behind opaque boxes so text is never overlapped)
+            '<path d="M 80 54 L 195 54 L 195 182 L 80 182" fill="none" stroke="#CBD5E1" stroke-width="4"/>' +
+            '<path d="M 80 54 L 195 54 L 195 182 L 80 182" fill="none" stroke="' + priCol + '" stroke-width="3" class="' + priCls + '"/>' +
+            '<path d="M 335 72 L 480 72 L 480 116" fill="none" stroke="#CBD5E1" stroke-width="3.5"/>' +
+            '<path d="M 335 72 L 480 72 L 480 116" fill="none" stroke="' + (isDead4 ? '#94A3B8' : '#10B981') + '" stroke-width="2.6" class="' + (isDead4 ? '' : 'flow-fwd') + '"/>' +
+            '<path d="M 335 164 L 480 164 L 480 120" fill="none" stroke="#CBD5E1" stroke-width="3.5"/>' +
+            '<path d="M 335 164 L 480 164 L 480 120" fill="none" stroke="' + (isDead4 ? '#94A3B8' : '#10B981') + '" stroke-width="2.6" class="' + (isDead4 ? '' : 'flow-fwd') + '"/>' +
+            // Boxes ON TOP of wires
+            '<rect x="18" y="68" width="96" height="100" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>' +
+            '<text x="66" y="96" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="800">原邊串聯</text>' +
+            '<text x="66" y="116" text-anchor="middle" fill="#6D28D9" font-size="10" font-weight="700">同電流均流</text>' +
+            '<text x="66" y="136" text-anchor="middle" fill="#C2410C" font-size="9.5" font-weight="700">單顆 ' + R.s1.V_pri_sub.toFixed(0) + ' V</text>' +
+            '<text x="66" y="154" text-anchor="middle" fill="#0B1F3A" font-size="9">I_r=' + R.s3.I_r_rms.toFixed(1) + ' A</text>' +
+            '<rect x="150" y="34" width="206" height="74" fill="#F5F3FF" stroke="' + priCol + '" stroke-width="2"/>' +
+            '<text x="253" y="56" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="800">子變壓器 Tx-A (Np=' + P.Np_turns + 'T · Ae=' + P.Ae_cm2.toFixed(1) + ')</text>' +
+            '<text x="253" y="76" text-anchor="middle" fill="' + (R.s4.B_max_mT <= 75 ? '#047857' : '#B91C1C') + '" font-size="10" font-weight="800">' + fluxArrow + '</text>' +
+            '<text x="253" y="95" text-anchor="middle" fill="#4E6075" font-size="9">P-S-P-S 交錯疊層 · ' + P.copper_oz.toFixed(1) + ' oz</text>' +
+            '<rect x="150" y="128" width="206" height="74" fill="#F5F3FF" stroke="' + priCol + '" stroke-width="2"/>' +
+            '<text x="253" y="150" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="800">子變壓器 Tx-B (共 ' + P.n_sub_tx + ' 顆串聯)</text>' +
+            '<text x="253" y="170" text-anchor="middle" fill="#C2410C" font-size="10" font-weight="700">鐵損 ' + R.s4.P_core_W.toFixed(1) + ' W + 銅損 ' + R.s4.P_cu_W.toFixed(1) + ' W</text>' +
+            '<text x="253" y="189" text-anchor="middle" fill="#007E85" font-size="9">δ=' + R.s4.skin_mm.toFixed(3) + ' mm · 比值 ' + R.s4.cu_ratio.toFixed(2) + '×</text>' +
+            '<rect x="424" y="68" width="120" height="100" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>' +
+            '<text x="484" y="98" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="800">副邊並聯匯流</text>' +
+            '<text x="484" y="118" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700">' + P.V_out_V.toFixed(1) + ' V / ' + R.s1.I_out.toFixed(0) + ' A</text>' +
+            '<text x="484" y="138" text-anchor="middle" fill="#047857" font-size="9.2" font-weight="700">短迴路 &lt;10 mm</text>' +
+            '<text x="484" y="154" text-anchor="middle" fill="#C2410C" font-size="9">n_sub=' + R.s1.n_sub_ratio.toFixed(2) + '</text>' +
           '</svg>';
+          if (note) note.textContent = isDead4
+            ? "【磁通峰值交越】磁芯達 ±" + R.s4.B_max_mT.toFixed(1) + " mT，副邊零電流關斷 (ZCS)，激磁電流在原邊串聯迴路維持 ZVS。"
+            : "【" + (isPos4 ? "正向" : "反向") + "功率勵磁】單一原邊電流串流通過 " + P.n_sub_tx + " 顆矩陣子變壓器強制均流，副邊雙路並聯輸出 " + R.s1.I_out.toFixed(1) + " A。";
+        } else if (step === 5) {
+          var isAdv = (st === 1), isStep = (st === 2), isRec = (st === 3);
+          host.innerHTML = '<svg viewBox="0 0 560 236" style="width:100%;height:auto;display:block;">' +
+            // Power rails behind boxes
+            '<path d="M 90 100 L 490 100" fill="none" stroke="#CBD5E1" stroke-width="4.5"/>' +
+            '<path d="M 90 100 L 490 100" fill="none" stroke="' + (isAdv ? '#94A3B8' : '#10B981') + '" stroke-width="3" class="' + (isAdv ? '' : 'flow-fwd') + '"/>' +
+            '<path d="M 332 100 L 332 184" fill="none" stroke="#CBD5E1" stroke-width="4"/>' +
+            '<path d="M 332 184 L 332 100" fill="none" stroke="' + (isStep ? '#EF4444' : (isRec ? '#00B0B9' : (isAdv ? '#00B0B9' : '#94A3B8'))) + '" stroke-width="3" class="' + (isStep ? 'flow-fwd' : (isRec ? 'flow-rev' : (isAdv ? 'flow-slow' : ''))) + '"/>' +
+            '<rect x="20" y="60" width="110" height="84" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>' +
+            '<text x="75" y="88" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="800">矩陣變壓器副邊</text>' +
+            '<text x="75" y="108" text-anchor="middle" fill="#C2410C" font-size="9.5" font-weight="700">' + P.f_r_kHz + ' kHz ZCS</text>' +
+            '<text x="75" y="128" text-anchor="middle" fill="#0B1F3A" font-size="9">' + (isAdv ? '電流歸零前 30ns' : '全波整流輸出') + '</text>' +
+            '<rect x="152" y="54" width="128" height="96" fill="' + (isAdv ? '#FFF7ED' : '#ECFDF5') + '" stroke="' + (isAdv ? '#F97316' : '#10B981') + '" stroke-width="2" class="' + (isAdv ? 'zvs-glow' : '') + '"/>' +
+            '<text x="216" y="78" text-anchor="middle" fill="' + (isAdv ? '#C2410C' : '#047857') + '" font-size="10.5" font-weight="800">SR 同步整流 (' + P.n_sr_par + ' 顆)</text>' +
+            '<text x="216" y="98" text-anchor="middle" fill="#0B1F3A" font-size="9.5" font-weight="700">' + (isAdv ? '提前關斷 · 零倒灌!' : '低阻導通 ' + R.s5.R_sr_eff_mohm.toFixed(2) + ' mΩ') + '</text>' +
+            '<text x="216" y="118" text-anchor="middle" fill="#C2410C" font-size="9.2">50% 損 ' + R.s5.P_sr_50.toFixed(2) + ' W</text>' +
+            '<text x="216" y="136" text-anchor="middle" fill="#007E85" font-size="8.8">80V/100V 全橋 SR</text>' +
+            '<rect x="294" y="148" width="108" height="68" fill="' + (isStep ? '#FEF2F2' : '#EFFAFB') + '" stroke="' + (isStep ? '#EF4444' : '#00B0B9') + '" stroke-width="2"/>' +
+            '<text x="348" y="170" text-anchor="middle" fill="' + (isStep ? '#B91C1C' : '#007E85') + '" font-size="10" font-weight="800">C_out ' + P.Cout_uF + 'µF</text>' +
+            '<text x="348" y="188" text-anchor="middle" fill="#C2410C" font-size="9.2">ESR ' + P.Resr_mohm.toFixed(1) + ' mΩ</text>' +
+            '<text x="348" y="205" text-anchor="middle" fill="' + (isStep ? '#B91C1C' : '#047857') + '" font-size="9" font-weight="700">' + (isStep ? '緊急放電補 ΔI!' : (isRec ? '閉環充電回補' : '低紋波穩壓')) + '</text>' +
+            '<rect x="422" y="54" width="122" height="96" fill="' + (isStep ? '#FEF2F2' : '#EFF6FF') + '" stroke="' + (isStep ? '#EF4444' : '#1D4ED8') + '" stroke-width="2"/>' +
+            '<text x="483" y="80" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="800">AI GPU 負載</text>' +
+            '<text x="483" y="100" text-anchor="middle" fill="' + (isStep ? '#B91C1C' : '#047857') + '" font-size="10" font-weight="800">' + (isStep ? '10%→90% 階躍!' : P.V_out_V.toFixed(1) + ' V 穩態') + '</text>' +
+            '<text x="483" y="120" text-anchor="middle" fill="#C2410C" font-size="9.2">ΔI = ' + R.s5.dI_step.toFixed(1) + ' A</text>' +
+            '<text x="483" y="138" text-anchor="middle" fill="' + (R.s5.dV_pct <= 3 ? '#047857' : '#B91C1C') + '" font-size="9.2" font-weight="700">ΔV = ' + R.s5.dV_tot.toFixed(2) + ' V (' + R.s5.dV_pct.toFixed(1) + '%)</text>' +
+          '</svg>';
+          var n5 = [
+            "【S1 SR 穩態低阻導通】" + P.n_sr_par + " 顆同步整流管並聯導通，等效阻抗僅 " + R.s5.R_sr_eff_mohm.toFixed(3) + " mΩ，50% 載導通損耗僅 " + R.s5.P_sr_50.toFixed(2) + " W。",
+            "【S2 提前 30ns 關斷防倒灌】SR 驅動 IC 在電流歸零前提早關斷，杜絕副邊負電流倒灌拉崩輕載效率與引發尖峰過壓。",
+            "【S3 AI GPU 10%→90% 階躍瞬間】負載瞬間暴增 " + R.s5.dI_step.toFixed(1) + " A，在閉環反應前由 C_out (" + P.Cout_uF + " µF) 緊急放電撐住母線，壓降 " + R.s5.dV_tot.toFixed(3) + " V。",
+            "【S4 閉環 " + P.t_loop_us + " µs 回補穩壓】LLC 降頻提高增益並快速回充 C_out，輸出電壓平順恢復至 " + P.V_out_V.toFixed(1) + " V。"
+          ];
+          if (note) note.textContent = n5[st];
+        } else if (step === 6) {
+          var isA = (st === 0), isB = (st === 1), isSh = (st === 2), isBurst = (st === 3);
+          host.innerHTML = '<svg viewBox="0 0 560 236" style="width:100%;height:auto;display:block;">' +
+            '<path d="M 118 74 L 440 74 L 440 112" fill="none" stroke="#CBD5E1" stroke-width="4"/>' +
+            '<path d="M 118 74 L 440 74 L 440 112" fill="none" stroke="' + (isBurst ? '#F97316' : '#6D28D9') + '" stroke-width="3" class="' + (isB ? 'flow-slow' : 'flow-fwd') + '"/>' +
+            '<path d="M 118 166 L 440 166 L 440 124" fill="none" stroke="#CBD5E1" stroke-width="4"/>' +
+            '<path d="M 118 166 L 440 166 L 440 124" fill="none" stroke="' + (isBurst ? '#94A3B8' : '#00B0B9') + '" stroke-width="3" class="' + (isBurst ? '' : (isA ? 'flow-slow' : 'flow-fwd')) + '"/>' +
+            '<path d="M 278 106 L 278 134" fill="none" stroke="' + (isSh ? '#10B981' : '#94A3B8') + '" stroke-width="3" class="' + (isSh ? 'flow-fwd' : '') + '"/>' +
+            '<rect x="18" y="64" width="102" height="112" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>' +
+            '<text x="69" y="96" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="800">400V 母線</text>' +
+            '<text x="69" y="116" text-anchor="middle" fill="#007E85" font-size="9.2" font-weight="700">1800 µF 緩衝</text>' +
+            '<text x="69" y="138" text-anchor="middle" fill="#C2410C" font-size="9">' + (isBurst ? '吸收 5% 脈動' : 'Ln = ' + P.Ln_ratio.toFixed(1)) + '</text>' +
+            '<rect x="176" y="42" width="204" height="64" fill="#F5F3FF" stroke="' + (isA ? '#6D28D9' : '#8B5CF6') + '" stroke-width="' + (isA ? '2.5' : '1.6') + '"/>' +
+            '<text x="278" y="66" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="800">Phase A 矩陣 LLC (0°)</text>' +
+            '<text x="278" y="88" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">' + (isBurst ? 'Soft-Burst 間歇脈衝' : (isA ? '峰值輸出電流' : '90° 交錯續流')) + '</text>' +
+            '<rect x="176" y="134" width="204" height="64" fill="#EFFAFB" stroke="' + (isB ? '#007E85' : '#00B0B9') + '" stroke-width="' + (isB ? '2.5' : '1.6') + '"/>' +
+            '<text x="278" y="158" text-anchor="middle" fill="#007E85" font-size="10.5" font-weight="800">Phase B 矩陣 LLC (90°)</text>' +
+            '<text x="278" y="180" text-anchor="middle" fill="' + (isSh ? '#047857' : '#C2410C') + '" font-size="9.5" font-weight="700">' + (isBurst ? '輕載切相休眠省損' : (isSh ? '共接 Cr 均流誤差 ' + R.s6.imbal_shared_pct.toFixed(1) + '%' : 'Cr ±' + P.cr_tol_pct + '% 交錯')) + '</text>' +
+            '<rect x="424" y="64" width="120" height="112" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>' +
+            '<text x="484" y="94" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="800">Ruby DC/DC</text>' +
+            '<text x="484" y="114" text-anchor="middle" fill="' + (R.s6.rows[3].pass ? '#047857' : '#B91C1C') + '" font-size="10.5" font-weight="800">50%: ' + R.s6.rows[3].eff.toFixed(2) + '%</text>' +
+            '<text x="484" y="136" text-anchor="middle" fill="#1D4ED8" font-size="9.5" font-weight="700">5%: ' + R.s6.rows[0].eff.toFixed(1) + '%</text>' +
+            '<text x="484" y="156" text-anchor="middle" fill="#C2410C" font-size="9">均流 ' + R.s6.imbal_shared_pct.toFixed(2) + '%</text>' +
+          '</svg>';
+          var n6 = [
+            "【S1 Phase A 0° 主導輸出】兩相交錯 90° 運行，Phase A 處於峰值傳能，Phase B 同步錯相大幅抵消輸出電容漣波。",
+            "【S2 Phase B 90° 交錯接棒】輸出總電流疊加平順，高頻紋波頻率倍增至 4×f_r。",
+            "【S3 共接 Cr 自動均流】Cr 容差 ±" + P.cr_tol_pct + "% 原會造成 " + R.s6.imbal_uncomp_pct.toFixed(1) + "% 搶流，經共接電容節點自動回授壓回 " + R.s6.imbal_shared_pct.toFixed(2) + "%！",
+            "【S4 5% 輕載 Soft-Burst 脫鉤】關閉 Phase B 並讓 Phase A 進 1–3 kHz 軟起停 Burst（固定損 " + P.P_burst_idle_W.toFixed(1) + " W），前級 PFC 不打嗝確保 5% 效率 " + R.s6.rows[0].eff.toFixed(1) + "%。"
+          ];
+          if (note) note.textContent = n6[st];
         } else {
-          host.innerHTML = '<svg viewBox="0 0 560 230" style="width:100%;height:auto;display:block;">' +
-            '<line x1="20" y1="115" x2="540" y2="115" stroke="#0B1F3A" stroke-width="2.2"/>' +
-            '<rect x="20" y="66" width="100" height="98" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>' +
-            '<text x="70" y="96" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="800">V_bulk 輸入</text>' +
-            '<text x="70" y="116" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="700">' + P.V_bulk_V + ' V</text>' +
-            '<text x="70" y="138" text-anchor="middle" fill="#007E85" font-size="9.2">' + P.n_phases + ' 相交錯</text>' +
-            '<rect x="136" y="56" width="150" height="118" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>' +
-            '<text x="211" y="82" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-weight="800">LLC 諧振槽 (' + P.f_r_kHz + 'k)</text>' +
-            '<text x="211" y="102" text-anchor="middle" fill="#C2410C" font-size="9.5" font-weight="700">Lr=' + P.L_r_uH.toFixed(2) + 'µH · Lm=' + R.s2.L_m_uH.toFixed(1) + 'µH</text>' +
-            '<text x="211" y="122" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">Cr=' + R.s2.C_r_nF.toFixed(1) + 'nF · Q=' + R.s2.Q_llc.toFixed(3) + '</text>' +
-            '<text x="211" y="142" text-anchor="middle" fill="' + (R.s3.pass ? '#047857' : '#B91C1C') + '" font-size="9.5" font-weight="800">ZVS=' + R.s3.zvs_margin.toFixed(2) + '× (Im=' + R.s3.I_m_pk.toFixed(2) + 'A)</text>' +
-            '<text x="211" y="160" text-anchor="middle" fill="#007E85" font-size="9">n=' + R.s1.n_ratio.toFixed(2) + ' (' + P.n_sub_tx + ' 矩陣)</text>' +
-            '<rect x="302" y="66" width="110" height="98" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.8"/>' +
-            '<text x="357" y="96" text-anchor="middle" fill="#C2410C" font-size="10.5" font-weight="800">副邊 SR (' + P.n_sr_par + ' 顆)</text>' +
-            '<text x="357" y="116" text-anchor="middle" fill="#C2410C" font-size="9.5" font-weight="700">' + P.R_sr_mohm.toFixed(1) + ' mΩ</text>' +
-            '<text x="357" y="138" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700">50%: ' + R.s5.P_sr_50.toFixed(2) + ' W</text>' +
-            '<rect x="428" y="66" width="112" height="98" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>' +
-            '<text x="484" y="94" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="800">V_out = ' + P.V_out_V.toFixed(1) + ' V</text>' +
-            '<text x="484" y="114" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700">I_out = ' + R.s1.I_out.toFixed(1) + ' A</text>' +
-            '<text x="484" y="134" text-anchor="middle" fill="' + (R.s6.rows[3].pass ? '#047857' : '#B91C1C') + '" font-size="9.5" font-weight="700">50% η=' + R.s6.rows[3].eff.toFixed(2) + '%</text>' +
-            '<text x="484" y="152" text-anchor="middle" fill="#C2410C" font-size="9">ΔV=' + R.s5.dV_tot.toFixed(2) + 'V</text>' +
+          // Steps 1, 2, 3: Full-Bridge LLC 4-State Power Transfer + ZVS Deadtime Animation
+          var s1 = (st === 0), s2 = (st === 1), s3 = (st === 2), s4 = (st === 3);
+          var q1On = s1, q4On = s1, q2On = s3, q3On = s3;
+          var isDead = (s2 || s4);
+          var pCol = isDead ? "#F97316" : "#6D28D9";
+          var pCls = (s1 || s2) ? "flow-fwd" : "flow-rev";
+          var srCol = isDead ? "#94A3B8" : "#10B981";
+          function swBox(x, y, name, on, zvsTarget) {
+            var fill = on ? "#ECFDF5" : (zvsTarget ? "#FFF7ED" : "#F8FAFC");
+            var strk = on ? "#10B981" : (zvsTarget ? "#F97316" : "#CBD5E1");
+            var txt = on ? "ON" : (zvsTarget ? "ZVS→0V" : "OFF");
+            var tcol = on ? "#047857" : (zvsTarget ? "#C2410C" : "#64748B");
+            return '<rect x="' + x + '" y="' + y + '" width="64" height="44" fill="' + fill + '" stroke="' + strk + '" stroke-width="' + (on || zvsTarget ? '2.2' : '1.4') + '" class="' + (zvsTarget ? 'zvs-glow' : '') + '"/>' +
+              '<text x="' + (x + 32) + '" y="' + (y + 18) + '" text-anchor="middle" fill="#0B1F3A" font-size="10" font-weight="800">' + name + '</text>' +
+              '<text x="' + (x + 32) + '" y="' + (y + 34) + '" text-anchor="middle" fill="' + tcol + '" font-size="9" font-weight="800">' + txt + '</text>';
+          }
+          host.innerHTML = '<svg viewBox="0 0 560 236" style="width:100%;height:auto;display:block;">' +
+            // Bus rails & animated current loop FIRST (behind opaque boxes)
+            '<line x1="20" y1="30" x2="220" y2="30" stroke="#1D4ED8" stroke-width="2.5"/>' +
+            '<line x1="20" y1="206" x2="220" y2="206" stroke="#0B1F3A" stroke-width="2.5"/>' +
+            '<path d="M 102 52 L 102 184 M 186 52 L 186 184" fill="none" stroke="#CBD5E1" stroke-width="2.5"/>' +
+            '<path d="M 102 118 L 350 118" fill="none" stroke="#CBD5E1" stroke-width="4.5"/>' +
+            '<path d="M 102 118 L 350 118" fill="none" stroke="' + pCol + '" stroke-width="3" class="' + pCls + '"/>' +
+            '<path d="M 390 118 L 534 118" fill="none" stroke="#CBD5E1" stroke-width="4.5"/>' +
+            '<path d="M 390 118 L 534 118" fill="none" stroke="' + srCol + '" stroke-width="3" class="' + (isDead ? '' : 'flow-fwd') + '"/>' +
+            // Bus labels
+            '<text x="120" y="20" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="800">+V_bulk = ' + P.V_bulk_V + ' V</text>' +
+            '<text x="120" y="224" text-anchor="middle" fill="#0B1F3A" font-size="10" font-weight="800">PGND (0 V) · ' + P.f_r_kHz + ' kHz 全橋</text>' +
+            // Primary Full Bridge Q1-Q4
+            swBox(70, 44, "Q1", q1On, s4) +
+            swBox(70, 148, "Q2", q2On, s2) +
+            swBox(154, 44, "Q3", q3On, s2) +
+            swBox(154, 148, "Q4", q4On, s4) +
+            // Resonant Tank Lr + Cr + Lm
+            '<rect x="234" y="68" width="128" height="100" fill="#F5F3FF" stroke="' + pCol + '" stroke-width="2"/>' +
+            '<text x="298" y="90" text-anchor="middle" fill="#6D28D9" font-size="10.2" font-weight="800">諧振槽 &amp; 矩陣變壓器</text>' +
+            '<text x="298" y="109" text-anchor="middle" fill="#C2410C" font-size="9.2" font-weight="700">Lr=' + P.L_r_uH.toFixed(2) + 'µ · Lm=' + R.s2.L_m_uH.toFixed(1) + 'µ</text>' +
+            '<text x="298" y="128" text-anchor="middle" fill="#047857" font-size="9.2" font-weight="700">Cr=' + R.s2.C_r_nF.toFixed(1) + 'nF · n=' + R.s1.n_ratio.toFixed(2) + '</text>' +
+            '<text x="298" y="149" text-anchor="middle" fill="' + (isDead ? '#C2410C' : '#007E85') + '" font-size="9.2" font-weight="800">' + (isDead ? 'Im=' + R.s3.I_m_pk.toFixed(2) + 'A 抽乾 Coss!' : 'ZVS=' + R.s3.zvs_margin.toFixed(2) + '×') + '</text>' +
+            // Isolation barrier dashed line
+            '<line x1="376" y1="44" x2="376" y2="192" stroke="#00B0B9" stroke-width="2" stroke-dasharray="5 4"/>' +
+            // Secondary SR + Output
+            '<rect x="392" y="76" width="66" height="84" fill="' + (isDead ? '#F8FAFC' : '#FFF7ED') + '" stroke="' + (isDead ? '#94A3B8' : '#F97316') + '" stroke-width="1.8"/>' +
+            '<text x="425" y="104" text-anchor="middle" fill="#C2410C" font-size="10" font-weight="800">副邊 SR</text>' +
+            '<text x="425" y="124" text-anchor="middle" fill="' + (isDead ? '#64748B' : '#047857') + '" font-size="9" font-weight="800">' + (isDead ? 'ZCS OFF' : (s1 ? 'SR1/4 ON' : 'SR2/3 ON')) + '</text>' +
+            '<text x="425" y="144" text-anchor="middle" fill="#4E6075" font-size="8.5">' + P.n_sr_par + ' 顆並聯</text>' +
+            '<rect x="468" y="76" width="78" height="84" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>' +
+            '<text x="507" y="104" text-anchor="middle" fill="#047857" font-size="10.2" font-weight="800">' + P.V_out_V.toFixed(1) + ' V</text>' +
+            '<text x="507" y="124" text-anchor="middle" fill="#1D4ED8" font-size="9.5" font-weight="700">' + R.s1.I_out.toFixed(0) + ' A</text>' +
+            '<text x="507" y="144" text-anchor="middle" fill="#047857" font-size="8.8">' + (P.P_out_W / 1000).toFixed(1) + ' kW</text>' +
           '</svg>';
+          var n1 = [
+            "【S1 正半週功率傳輸】Q1、Q4 導通，主諧振電流正向流經 Lr/Cr 與矩陣變壓器原邊，副邊 SR1/SR4 導通輸送 " + P.V_out_V.toFixed(1) + " V 功率。",
+            "【S2 死區 ZVS 換向 (" + P.t_dead_ns + " ns)】原邊全關、副邊零電流關斷 (ZCS)；激磁電流 +I_m,pk (" + R.s3.I_m_pk.toFixed(2) + " A) 抽乾 Q2/Q3 的 Co(tr) 至 0 V（裕度 " + R.s3.zvs_margin.toFixed(2) + "×）。",
+            "【S3 負半週功率傳輸】Q2、Q3 在 0 V 下零損耗開啟 (ZVS)，諧振電流反向傳能，副邊 SR2/SR3 持續正向輸出 " + P.V_out_V.toFixed(1) + " V。",
+            "【S4 死區 ZVS 換向 (" + P.t_dead_ns + " ns)】負向激磁電流 −I_m,pk 抽乾 Q1/Q4 的 Co(tr) 至 0 V，準備迎接下一週期零電壓切換！"
+          ];
+          if (note) note.textContent = n1[st];
         }
       }
 
@@ -810,8 +1013,10 @@
         document.getElementById("formula-host").innerHTML = trace;
         document.getElementById("cv1-title").textContent = wTitle;
         document.getElementById("cv2-title").textContent = gTitle;
+        lastModelR = R;
+        lastWaveMeta = { wCur: wCur, wBase: wBase, wY: wY, wXL: wXL, wYL: wYL };
         drawSchematic(curStep, R);
-        drawPlot("cv-wave", wCur, wBase, wY[0], wY[1], wXL, wYL, "#6D28D9");
+        drawPlot("cv-wave", wCur, wBase, wY[0], wY[1], wXL, wYL, "#6D28D9", animPhase);
         drawPlot("cv-gain", gCur, gBase, gY[0], gY[1], gXL, gYL, "#047857");
 
         document.getElementById("cmp-table").innerHTML = '<thead><tr><th>比較指標</th><th>目前設計值</th><th style="color:var(--c-cyan);">原始 5.6 kW 基準</th><th>差值 Δ</th><th>紅線判定</th></tr></thead><tbody>' +
@@ -896,10 +1101,67 @@
         downloadFile("DCDC_LLC_5k6W_Calc.json", JSON.stringify({ params: P, results: runModel(P), baseline: BASE_R }, null, 2), "application/json;charset=utf-8");
       });
 
+      // Live Animation Controls & 60fps Synchronized Playhead Loop
+      var btnPlay = document.getElementById("btn-anim-play");
+      var btnSpd = document.getElementById("btn-anim-spd");
+      var speeds = [0.5, 1, 2], spdIdx = 1;
+      if (btnPlay) {
+        btnPlay.addEventListener("click", function () {
+          animPlaying = !animPlaying;
+          btnPlay.textContent = animPlaying ? "暫停動畫" : "播放動畫";
+          btnPlay.classList.toggle("on", animPlaying);
+          updateAnimButtons(curStep);
+        });
+      }
+      if (btnSpd) {
+        btnSpd.addEventListener("click", function () {
+          spdIdx = (spdIdx + 1) % speeds.length;
+          animSpeed = speeds[spdIdx];
+          btnSpd.textContent = "速度 " + animSpeed + "×";
+        });
+      }
+      document.querySelectorAll("#anim-state-btns .abtn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var s = parseInt(b.getAttribute("data-astate"), 10);
+          animPlaying = false;
+          if (btnPlay) { btnPlay.textContent = "播放動畫"; btnPlay.classList.remove("on"); }
+          animState = s;
+          animPhase = [0.20, 0.46, 0.70, 0.95][s] || 0;
+          if (lastModelR) drawSchematic(curStep, lastModelR);
+          if (lastWaveMeta) drawPlot("cv-wave", lastWaveMeta.wCur, lastWaveMeta.wBase, lastWaveMeta.wY[0], lastWaveMeta.wY[1], lastWaveMeta.wXL, lastWaveMeta.wYL, "#6D28D9", animPhase);
+        });
+      });
+
+      function phaseToState(ph) {
+        if (curStep === 5 || curStep === 6) return Math.min(3, Math.floor(ph * 4));
+        if (ph < 0.40) return 0;
+        if (ph < 0.50) return 1;
+        if (ph < 0.90) return 2;
+        return 3;
+      }
+
+      function animTick(ts) {
+        if (animLastTs && animPlaying && curTab === "t1" && lastWaveMeta) {
+          var dt = Math.min(0.08, Math.max(0, (ts - animLastTs) / 1000));
+          animPhase = (animPhase + dt * 0.16 * animSpeed) % 1;
+          var nextSt = phaseToState(animPhase);
+          if (nextSt !== animState) {
+            animState = nextSt;
+            if (lastModelR) drawSchematic(curStep, lastModelR);
+          }
+          drawPlot("cv-wave", lastWaveMeta.wCur, lastWaveMeta.wBase, lastWaveMeta.wY[0], lastWaveMeta.wY[1], lastWaveMeta.wXL, lastWaveMeta.wYL, "#6D28D9", animPhase);
+        }
+        animLastTs = ts;
+        if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(animTick);
+      }
+
       buildStepStrip();
       buildInputs();
       buildQuiz();
       renderWorkspace();
+      if (typeof window.requestAnimationFrame === "function" && typeof document.hidden !== "undefined") {
+        window.requestAnimationFrame(animTick);
+      }
     })();
   </script>
 </body>
