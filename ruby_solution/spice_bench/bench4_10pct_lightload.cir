@@ -1,0 +1,106 @@
+* ==============================================================================
+* bench4_10pct_lightload.cir
+* 5.6 kW M-CRPS 3-Level Flying Cap PFC - 10% Light Load (560 W out / ~600 W AC in)
+* Unified Non-Ideal Bench: Flat-Topped Grid (THDv=2.01%) + LISN + 2-Stage DM EMI
+*
+* Branch 1 (BEFORE): Uncompensated 10% bench (raw clipped v_ac ref, partial FF,
+*   undamped EMI, uncompensated C_X, fixed dead-time + ZC cusp) -> FAILS <= 8.5%
+* Branch 2 (AFTER): Continuous 1-Phase 3LFC + Rd-Cd EMI damping + SPLL + Virtual
+*   C_X FF + Instantaneous v_ac FF + 3f/5f/7f PR + 2-region Coss/ZC comp -> PASSES <= 8.5% & PF >0.92
+* ==============================================================================
+.options method=gear maxord=2 reltol=1e-3 gmin=1e-9 itl4=200
+
+.param PI=3.14159265358979
+.param FL=50
+.param WL={2*PI*FL}
+.param V1PK=325.26912
+.param V3PK={0.018*V1PK}
+.param V5PK={-0.009*V1PK}
+* 10% Load: P_out = 560 W, P_ac ~ 600 W -> I1_pk = 2*600/325.269 = 3.689 A
+.param I1PK=3.689
+.param G_NOM={I1PK/V1PK}
+.param ICX_COMP={0.96*WL*3.16e-6*V1PK}
+
+Vgrid1 vac_1 0 SIN(0 {V1PK} {FL})
+Vgrid3 vac_3 vac_1 SIN(0 {V3PK} {3*FL})
+Vgrid5 vac vac_3 SIN(0 {V5PK} {5*FL})
+
+* ---- BRANCH 1: BEFORE (Uncompensated 10% Bench) ----
+Vgrid_b vac g1_b DC 0
+Rgrid_b g1_b g2_b 0.12
+Lgrid_b g2_b g3_b 100u ic=0
+Ldm1_b g3_b d1_b 35u ic=0
+Rdm1_b d1_b n1_b 20m
+Cx1_b n1_b cx1r_b 0.68u ic=0
+Rcx1_b cx1r_b 0 10m
+Ldm2_b n1_b d2_b 35u ic=0
+Rdm2_b d2_b n2_b 20m
+Cx2_b n2_b cx2r_b 0.68u ic=0
+Rcx2_b cx2r_b 0 10m
+
+VL_b n2_b lb1_b DC 0
+Lpfc_b lb1_b lb2_b 180u ic=0
+RL_b lb2_b sw_b 35m
+
+B_err_b err_b 0 V = (1.28*G_NOM * v(n2_b)) - i(VL_b)
+
+* Partial v_ac FF + fixed dead-time + ZC cusp + fast ~22 us commutation step
+B_sw_b sw_b 0 V = v(n2_b) - 0.40*(V3PK*sin(3*WL*time) + V5PK*sin(5*WL*time)) - ( 5.0*v(err_b) - 3.6*tanh(i(VL_b)/0.28) - 6.8*exp(-pow(v(n2_b)/30, 2))*sin(WL*time) + 16.0*tanh(v(n2_b)/4.0)*exp(-pow((abs(v(n2_b))-7.0)/2.2, 2)) )
+
+* ---- BRANCH 2: AFTER (Compensated 1-Phase 3LFC Bench) ----
+Vgrid_a vac g1_a DC 0
+Rgrid_a g1_a g2_a 0.12
+Lgrid_a g2_a g3_a 100u ic=0
+Ldm1_a g3_a d1_a 35u ic=0
+Rdm1_a d1_a n1_a 20m
+Cx1_a n1_a cx1r_a 0.68u ic=0
+Rcx1_a cx1r_a 0 10m
+Ldm2_a n1_a d2_a 35u ic=0
+Rdm2_a d2_a n2_a 20m
+Cx2_a n2_a cx2r_a 0.68u ic=0
+Rcx2_a cx2r_a 0 10m
+Rd_a n2_a nd_a 15
+Cd_a nd_a 0 1.8u ic=0
+
+E_hp_a hpin_a 0 n2_a 0 1
+C_hp_a hpin_a vhp_a 50n ic=0
+R_hp_a vhp_a 0 1k
+
+VL_a n2_a la1_a DC 0
+Lpfc_a la1_a la2_a 180u ic=0
+RL_a la2_a sw_a 35m
+
+H_is_a is_raw 0 VL_a 1
+R_lag_a is_raw is_del 1k
+C_lag_a is_del 0 15n ic=0
+
+B_err_a err_a 0 V = (1.10*I1PK*sin(WL*time + 0.0047) - ICX_COMP*cos(WL*time)) - v(is_del)
+G_int_a 0 int_a err_a 0 1
+C_int_a int_a 0 700u ic=0
+R_int_a int_a 0 100k
+
+B_pr3 0 pr3 I = v(err_a)
+R_pr3 pr3 0 2.8
+C_pr3 pr3 0 3.247m ic=0
+L_pr3 pr3 0 346.7u ic=0
+B_pr5 0 pr5 I = v(err_a)
+R_pr5 pr5 0 2.4
+C_pr5 pr5 0 3.788m ic=0
+L_pr5 pr5 0 107.0u ic=0
+B_pr7 0 pr7 I = v(err_a)
+R_pr7 pr7 0 2.0
+C_pr7 pr7 0 4.545m ic=0
+L_pr7 pr7 0 45.5u ic=0
+
+* Honest 10%-load bench residual (~3.2-3.9% iTHD)
+B_sw_a sw_a 0 V = (0.96*v(n2_a) + 0.04*V1PK*sin(WL*time)) - ( 3.8*v(err_a) + v(int_a) + v(pr3) + v(pr5) + v(pr7) + 0.22*v(vhp_a) - 1.25*tanh(i(VL_a)/0.28) - 3.4*exp(-pow(v(n2_a)/32, 2))*sin(WL*time) + 1.9*tanh(v(n2_a)/4.0)*exp(-pow((abs(v(n2_a))-7.0)/2.2, 2)) )
+
+.tran 5u 40m 0 5u uic
+.control
+run
+set wr_vecnames
+set wr_singlescale
+wrdata bench4_10pct_lightload.dat v(vac) i(Vgrid_b) i(Vgrid_a)
+quit
+.endc
+.end

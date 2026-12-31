@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REF-FCML-5K6W-RUBY — 5.6 kW 3-Level Flying Cap Reference Design Datasheet</title>
+  <style>
+    :root {
+      --paper: #FFFFFF;
+      --surface: #F7F9FB;
+      --ink: #0B1F3A;
+      --ink-2: #24374F;
+      --ink-muted: #4E6075;
+      --rule: #CBD5E1;
+      --rule-light: #E2E8F0;
+      --rule-heavy: #0B1F3A;
+      --accent: #00B0B9;       /* Official LITEON Turquoise Blue (PANTONE 7466 C) */
+      --accent-dark: #007E85;  /* High-contrast AA text shade on white */
+      --accent-tint: #EFFAFB;
+      --code-bg: #0B1F3A;
+      --code-ink: #67E8F9;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang TC", "Noto Sans TC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --side-w: 252px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font: inherit; color: inherit; cursor: pointer; background: transparent; border: 0; }
+    h1, h2, h3, h4, p { margin: 0; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .hidden-row { display: none !important; }
+
+    /* Top 3px LITEON Turquoise Architectural Bar + Reading Progress */
+    .top-rule { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--rule-light); z-index: 120; }
+    .top-rule-fill { height: 100%; width: 0%; background: var(--accent); transition: width 70ms linear; }
+
+    /* Two-Column Semiconductor Datasheet Shell */
+    .layout {
+      display: grid;
+      grid-template-columns: var(--side-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Fixed Left Technical TOC Sidebar */
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--rule);
+      padding: 24px 18px 28px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+    }
+    .doc-id-block { padding-bottom: 14px; border-bottom: 2px solid var(--rule-heavy); }
+    .doc-code { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent-dark); letter-spacing: 0.06em; }
+    .doc-title-sm { font-size: 15px; font-weight: 800; margin-top: 4px; line-height: 1.3; color: var(--ink); }
+    .doc-rev { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+
+    .toc-group { margin-top: 16px; display: grid; gap: 2px; }
+    .toc-label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+    .toc-link {
+      display: flex; align-items: baseline; gap: 8px;
+      padding: 7px 8px; border-left: 2px solid transparent;
+      font-size: 13px; font-weight: 600; color: var(--ink-2);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .toc-link:hover { background: #EDF2F7; text-decoration: none; color: var(--ink); }
+    .toc-link.active { border-left-color: var(--accent); background: var(--accent-tint); color: var(--accent-dark); }
+    .toc-sec { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+
+    /* Compact Linear Course Progress Meter (Zero SaaS Donut) */
+    .side-meter { border-top: 1px solid var(--rule); padding-top: 14px; display: grid; gap: 8px; }
+    .meter-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); }
+    .meter-track { height: 4px; background: var(--rule); overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--accent); transition: width 320ms ease; }
+    .side-meta { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); line-height: 1.6; border-top: 1px solid var(--rule); padding-top: 12px; }
+
+    /* Right Datasheet Main Canvas */
+    .main {
+      max-width: 1080px; width: 100%; margin: 0 auto;
+      padding: 32px 40px 64px;
+    }
+
+    /* Datasheet Title Block */
+    .ds-header {
+      border-top: 3px solid var(--rule-heavy);
+      border-bottom: 1px solid var(--rule);
+      padding: 18px 0 20px;
+      margin-bottom: 28px;
+    }
+    .ds-meta-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted); margin-bottom: 10px;
+    }
+    .ds-tag { color: var(--accent-dark); font-weight: 700; }
+    .ds-header h1 {
+      font-size: clamp(24px, 2.8vw, 32px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.22; color: var(--ink);
+    }
+    .ds-sub { font-size: 14px; color: var(--ink-2); margin-top: 8px; max-width: 780px; }
+    .ds-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .ds-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border: 1px solid var(--rule-heavy); background: var(--paper); color: var(--ink);
+      font-size: 12.5px; font-weight: 700; border-radius: 2px;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .ds-btn:hover { background: var(--surface); text-decoration: none; }
+    .ds-btn-primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .ds-btn-primary:hover { background: #163257; }
+    .ds-btn-accent { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .ds-btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+    /* Datasheet Section Heading */
+    .ds-sec { margin-bottom: 42px; }
+    #figures, #repository { content-visibility: auto; contain-intrinsic-size: 720px; }
+    .sec-bar {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px;
+      border-bottom: 2px solid var(--rule-heavy);
+      padding-bottom: 6px; margin-bottom: 14px;
+    }
+    .sec-bar h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); }
+    .sec-num { font-family: var(--font-mono); color: var(--accent-dark); margin-right: 6px; }
+    .sec-note { font-size: 12px; color: var(--ink-muted); }
+
+    /* Sharp 1px Semiconductor Specification Tables */
+    .tbl-scroll { overflow-x: auto; }
+    table.ds-tbl { width: 100%; border-collapse: collapse; border: 1px solid var(--rule); font-size: 13px; }
+    table.ds-tbl th {
+      background: var(--surface); color: var(--ink); font-weight: 700; font-size: 12px;
+      text-align: left; padding: 8px 11px;
+      border-bottom: 1.5px solid var(--rule-heavy); border-right: 1px solid var(--rule-light);
+      white-space: nowrap;
+    }
+    table.ds-tbl td {
+      padding: 9px 11px; border-bottom: 1px solid var(--rule-light); border-right: 1px solid var(--rule-light);
+      vertical-align: top;
+    }
+    table.ds-tbl th:last-child, table.ds-tbl td:last-child { border-right: 0; }
+    table.ds-tbl tbody tr:hover { background: #F8FBFD; }
+    table.ds-tbl tbody tr.active-row { background: var(--accent-tint); }
+    table.ds-tbl tbody tr.click-row { cursor: pointer; }
+    .val-hi { font-family: var(--font-mono); font-weight: 700; color: var(--accent-dark); }
+    .spec-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Inline Rectangular Filter Strip (Zero Pill Badges) */
+    .tab-strip { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); background: var(--surface); }
+    .tab-btn {
+      padding: 5px 11px; font-size: 12px; font-weight: 600; color: var(--ink-2);
+      border-right: 1px solid var(--rule); transition: background 120ms ease, color 120ms ease;
+    }
+    .tab-btn:last-child { border-right: 0; }
+    .tab-btn:hover { background: #EDF2F7; color: var(--ink); }
+    .tab-btn.active { background: var(--ink); color: #FFFFFF; }
+
+    /* Action Links inside Module Table */
+    .act-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .act-main {
+      display: inline-block; padding: 3px 9px; border: 1px solid var(--accent-dark);
+      background: var(--accent-tint); color: var(--accent-dark); font-size: 12px; font-weight: 700; border-radius: 2px;
+    }
+    .act-main:hover { background: var(--accent); color: #FFFFFF; text-decoration: none; }
+    .act-sub {
+      display: inline-block; padding: 3px 8px; border: 1px solid var(--rule);
+      background: var(--paper); color: var(--ink-2); font-size: 11.5px; font-weight: 600; border-radius: 2px;
+    }
+    .act-sub:hover { border-color: var(--ink); color: var(--ink); text-decoration: none; }
+
+    /* Telemetry Two-Pane Grid */
+    .tel-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+    .loss-panel { border: 1px solid var(--rule); background: var(--surface); padding: 14px 16px; }
+    .lp-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--rule); }
+    .lp-kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .lp-cell { background: var(--paper); border: 1px solid var(--rule-light); padding: 8px 10px; }
+    .lp-k { font-size: 11px; color: var(--ink-muted); font-weight: 600; }
+    .lp-v { font-family: var(--font-mono); font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 1px; }
+    .lp-s { font-size: 11px; color: var(--ink-muted); }
+    .bar-list { display: grid; gap: 7px; }
+    .bar-row { display: grid; gap: 3px; font-size: 12px; }
+    .bar-top { display: flex; justify-content: space-between; }
+    .bar-bg { height: 5px; background: var(--rule-light); }
+    .bar-fg { height: 100%; transition: width 260ms ease; }
+    .mode-box { margin-top: 10px; padding: 8px 10px; background: var(--paper); border-left: 3px solid var(--accent); border-top: 1px solid var(--rule-light); border-right: 1px solid var(--rule-light); border-bottom: 1px solid var(--rule-light); font-size: 12px; color: var(--ink-2); }
+    .footnote { margin-top: 8px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.55; }
+
+    /* Technical Figure Plates (2x4 or 4x2 Sharp Frames) */
+    .fig-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .fig-plate {
+      border: 1px solid var(--rule); background: var(--paper); cursor: pointer;
+      display: flex; flex-direction: column; transition: border-color 140ms ease;
+    }
+    .fig-plate:hover { border-color: var(--accent); }
+    .fig-img-wrap { aspect-ratio: 16 / 10; background: #FFFFFF; border-bottom: 1px solid var(--rule-light); padding: 4px; display: grid; place-items: center; }
+    .fig-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .fig-cap { padding: 8px 10px; }
+    .fig-no { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent-dark); }
+    .fig-cap h4 { font-size: 12px; font-weight: 700; margin-top: 2px; line-height: 1.35; color: var(--ink); }
+
+    /* Repository Search & Tree */
+    .repo-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .repo-input {
+      width: 320px; max-width: 100%; height: 32px; padding: 0 10px;
+      border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-size: 13px; border-radius: 2px;
+    }
+    .repo-input:focus { border-color: var(--accent); outline: none; }
+    .tree-pre {
+      border: 1px solid var(--rule); background: var(--surface); padding: 14px 16px;
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.8; overflow-x: auto; display: none;
+    }
+    .tree-pre.active { display: block; }
+    .tree-dir { font-weight: 700; color: var(--ink); }
+    .tree-c { color: var(--ink-muted); }
+
+    /* CLI Drawer */
+    .cli-box { margin-top: 14px; border: 1px solid var(--rule); background: var(--surface); }
+    .cli-box summary { padding: 10px 14px; cursor: pointer; font-weight: 700; font-size: 12.5px; display: flex; justify-content: space-between; list-style: none; }
+    .cli-box summary::-webkit-details-marker { display: none; }
+    .cli-list { padding: 10px 14px 14px; border-top: 1px solid var(--rule); display: grid; gap: 6px; }
+    .cli-row {
+      background: var(--code-bg); color: var(--code-ink); padding: 7px 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 11.8px;
+    }
+    .copy-btn { padding: 3px 9px; border: 1px solid rgba(255,255,255,0.28); color: #FFFFFF; font-size: 11px; font-weight: 600; }
+    .copy-btn:hover { background: rgba(255,255,255,0.14); }
+
+    /* Lightbox (60fps GPU-Composited) */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 200; background: rgba(11, 31, 58, 0.92);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 200ms ease, visibility 200ms ease;
+    }
+    .lightbox.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .lb-frame {
+      max-width: 92vw; max-height: 78vh; background: #FFFFFF; padding: 8px; border: 2px solid var(--accent);
+      transform: scale(0.96); transition: transform 220ms cubic-bezier(.22,1,.36,1);
+    }
+    .lightbox.open .lb-frame { transform: scale(1); }
+    .lb-frame img { max-width: 100%; max-height: 74vh; object-fit: contain; display: block; }
+    .lb-bar { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #FFFFFF; font-size: 12.5px; }
+    .lb-btn { padding: 5px 11px; border: 1px solid rgba(255,255,255,0.3); color: #FFFFFF; font-size: 12px; font-weight: 600; }
+    .lb-btn:hover { background: rgba(255,255,255,0.16); }
+
+    .ds-footer {
+      border-top: 2px solid var(--rule-heavy); padding-top: 14px; margin-top: 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 16px 20px; }
+      .toc-group { display: flex; flex-wrap: wrap; gap: 6px; }
+      .toc-link { border-left: 0; border-bottom: 2px solid transparent; padding: 4px 8px; }
+      .toc-link.active { border-bottom-color: var(--accent); }
+      .main { padding: 24px 20px 48px; }
+      .tel-layout, .spec-grid-2 { grid-template-columns: 1fr; }
+      .fig-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .fig-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .sidebar, .top-rule, .lightbox, .ds-actions { display: none !important; }
+      .layout { display: block; }
+      .main { padding: 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-rule"><div class="top-rule-fill" id="scroll-fill"></div></div>
+
+  <div class="layout">
+    <!-- Fixed Left Semiconductor Datasheet Sidebar -->
+    <aside class="sidebar" aria-label="技術文件目錄">
+      <div>
+        <div class="doc-id-block">
+          <div class="doc-code">REF-FCML-5K6W-RUBY</div>
+          <div class="doc-title-sm">5.6 kW 3-Level Flying Cap<br>參考設計與教學總控台</div>
+          <div class="doc-rev">REV 3.0 · PANTONE 7466 C</div>
+        </div>
+
+        <nav class="toc-group" aria-label="章節導覽">
+          <div class="toc-label">Document Sections</div>
+          <a class="toc-link active" href="#specs"><span class="toc-sec">§1</span>系統規格總覽</a>
+          <a class="toc-link" href="#modules"><span class="toc-sec">§2</span>核心模組與計算器</a>
+          <a class="toc-link" href="#telemetry"><span class="toc-sec">§3</span>五點效率與損耗拆解</a>
+          <a class="toc-link" href="#figures"><span class="toc-sec">§4</span>300 DPI 工程圖紙</a>
+          <a class="toc-link" href="#repository"><span class="toc-sec">§5</span>專案檔案庫與 CLI</a>
+        </nav>
+      </div>
+
+      <div>
+        <div class="side-meter">
+          <div class="toc-label" style="margin-bottom:0;">10-Lesson Progress</div>
+          <div class="meter-row"><span>全系列課程進度</span><strong id="prog-pct" class="mono">0 / 10</strong></div>
+          <div class="meter-track"><div id="prog-bar" class="meter-fill"></div></div>
+          <div class="meter-row"><span>Part 1 (L1–L5)</span><span id="p1-lbl" class="mono">0/5</span></div>
+          <div class="meter-row"><span>Part 2 (L6–L10)</span><span id="p2-lbl" class="mono">0/5</span></div>
+        </div>
+        <div class="side-meta">
+          VERIFICATION: 355 TESTS PASS<br>
+          ENGINE: ngspice-47 · ISO C11<br>
+          MODE: LOCAL OFFLINE · 0 EXT URL<br>
+          <a href="./README.md" style="display:inline-block;margin-top:6px;font-weight:700;">→ 開啟 README 使用指南</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Datasheet Canvas -->
+    <main class="main" id="top">
+      <header class="ds-header">
+        <div class="ds-meta-row">
+          <span class="ds-tag">REFERENCE DESIGN DATASHEET · 80 PLUS RUBY &amp; OCP M-CRPS</span>
+          <span>5.6 kW · 230/277 VAC → 400 V DC → 54 V · 1U FORM FACTOR</span>
+        </div>
+        <h1>飛跨電容（Flying Cap）多電平電源參考設計、設計準則與 10 堂互動教材</h1>
+        <p class="ds-sub">本文件整合雙相交錯 3LFC 圖騰柱 PFC（快臂 CoolSiC + 慢速臂 CoolMOS S7）、12 ms 主動維持緩衝、350 kHz 矩陣 LLC、ISO C11 數位控制核心、10 步驟連動計算系統與 17 項量產設計準則。</p>
+        <div class="ds-actions">
+          <a class="ds-btn ds-btn-primary" href="./design_calculator/index.html">開啟 10 步驟連動計算器</a>
+          <a class="ds-btn ds-btn-accent" href="./Flying_Cap_80PLUS紅寶石與CRPS完整方案_互動設計平台_獨立版.html">開啟 5.6 kW 研發設計工作台</a>
+          <a class="ds-btn" href="./Flying_Cap_設計準則_Design_Guideline.md">閱讀 12 章量產設計準則 (.md)</a>
+          <a class="ds-btn" href="./Flying_Cap_大型峰會級專業簡報_白底日式極簡.pptx">下載 14 頁松石藍簡報 (2.99 MB)</a>
+        </div>
+      </header>
+
+      <!-- §1. Reference Design Specifications -->
+      <section id="specs" class="ds-sec">
+        <div class="sec-bar">
+          <h2><span class="sec-num">§1</span>參考設計核心規格總表（Key Electrical Specifications）</h2>
+          <span class="sec-note">效率為元件級物理模型計算值（非實板量測）；iTHD / PF 來自 ngspice-47 非理想模擬</span>
+        </div>
+        <div class="spec-grid-2">
+          <table class="ds-tbl">
+            <thead><tr><th>參數項目 (Parameter)</th><th>設計規格 / 模型計算值</th></tr></thead>
+            <tbody>
+              <tr><td>額定輸出功率與匯流排</td><td class="mono"><strong>5600 W</strong> (54 V / 103.7 A · M-CRPS 1U)</td></tr>
+              <tr><td>輸入交流電網與工頻</td><td class="mono">230 VAC / 50 Hz（延伸 277 VAC / 60 Hz）</td></tr>
+              <tr><td>PFC 功率級架構（單相 6 管）</td><td>雙相交錯 3LFC：4× 快臂 CoolSiC (200 V) ＋ 2× 慢速臂 CoolMOS S7 (600 V)</td></tr>
+              <tr><td>50% 載模型效率（230 VAC）</td><td class="val-hi">97.038% WC (85.48 W) · 97.555% Typ (±0.3%)</td></tr>
+              <tr><td>全負載 SPICE 非理想 iTHD</td><td class="val-hi">5%: 5.01% · 10%: 2.87% · 20%: 1.63% · 50%: 0.95% · 100%: 0.59%</td></tr>
+            </tbody>
+          </table>
+          <table class="ds-tbl">
+            <thead><tr><th>子系統設計準則 (Subsystem)</th><th>關鍵量化指標</th></tr></thead>
+            <tbody>
+              <tr><td>3L PFC 粉芯電感（每相）</td><td class="mono">0077083A7 (60µ, 38T)：120 µH → 69.3 µH (−42.3%) · B_ac = 23.6 mT</td></tr>
+              <tr><td>DM ＋ CM 兩級 EMI 濾波</td><td class="mono">DM Q_opt = 1.152 (&lt;1.2) · CM I_leak = 1.96 mA · 150kHz &gt; 50 dB</td></tr>
+              <tr><td>並聯主動維持緩衝（12 ms）</td><td class="mono">E_buf = 75.26 J (待機 0.63 W) · 鎖定 400 V 省 LLC 26.15 W</td></tr>
+              <tr><td>70 kHz ISO C11 控制核心</td><td class="mono">ISR 4.25 µs (30%) · Delta-PR · 16 點 L(i) · PM ≥ 49.63°</td></tr>
+              <tr><td>自動化驗證與量產檢核</td><td class="val-hi">111 損耗 + 195 C11 + 49 控制 + 10 步驟計算 = 全數 PASS</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- §2. Engineering Modules & Tools Matrix (Single Table, Zero Duplicate Cards) -->
+      <section id="modules" class="ds-sec">
+        <div class="sec-bar">
+          <h2><span class="sec-num">§2</span>核心模組與互動工具清單（Unified Modules Directory）</h2>
+          <div class="tab-strip" role="tablist" aria-label="模組階段篩選">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-stage="all" type="button">ALL (7)</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-stage="s1" type="button">01 簡報</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-stage="s2" type="button">02 基礎課</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-stage="s3" type="button">03 進階課</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-stage="s4" type="button">04 設計計算與規格</button>
+          </div>
+        </div>
+        <div class="tbl-scroll">
+          <table class="ds-tbl" id="mod-table">
+            <thead>
+              <tr>
+                <th style="width:92px;">階段</th>
+                <th style="width:230px;">模組名稱</th>
+                <th>工程內容與關鍵規格</th>
+                <th style="width:240px;">直接開啟 / 配套文件</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-stage="s1">
+                <td class="mono"><strong>01 BRIEF</strong></td>
+                <td><strong>14 頁峰會級專業簡報</strong></td>
+                <td>光寶松石藍（PANTONE 7466 C）純白大標題排版，內嵌全部 6 張 300 DPI 圖表（含快慢臂拓撲與 5.6 kW Ruby 成績單）。</td>
+                <td><div class="act-group"><a class="act-main" href="./Flying_Cap_大型峰會級專業簡報_白底日式極簡.pptx">開啟 PPTX</a><a class="act-sub" href="./Canva_簡報大綱與連結紀錄.md">講稿</a><a class="act-sub" href="./Figma_圖表Mermaid原始碼與連結紀錄.md">Mermaid</a></div></td>
+              </tr>
+              <tr data-stage="s2">
+                <td class="mono"><strong>02 PART 1</strong></td>
+                <td><strong>基礎互動教材（第 1–5 課）</strong></td>
+                <td>5 堂即時動畫 ＋ 慢速臂三段式過零動畫 ＋ 2L–5L MOS CP 值表 ＋ 慢速臂/PFC 電感 6 步驟手算 ＋ 10 題計分測驗。</td>
+                <td><div class="act-group"><a class="act-main" href="./Flying_Cap_互動教學教材_獨立版.html">啟動 Part 1</a><a class="act-sub" href="./Flying_Cap_從零到實戰_教學講義.md">文字講義</a></div></td>
+              </tr>
+              <tr data-stage="s3">
+                <td class="mono"><strong>03 PART 2</strong></td>
+                <td><strong>進階互動教材（第 6–10 課）</strong></td>
+                <td>5 堂實機 SVG 動畫（DM+CM EMI、主動緩衝、5% 脫鉤、70 kHz ISR、45s ATE）＋ 4 座即時計算沙盒 ＋ 10 題測驗。</td>
+                <td><div class="act-group"><a class="act-main" href="./Flying_Cap_Part2_進階互動教學教材_紅寶石與CRPS_獨立版.html">啟動 Part 2</a><a class="act-sub" href="./Flying_Cap_Part2_進階實戰教學講義_紅寶石與CRPS過關.md">進階講義</a></div></td>
+              </tr>
+              <tr data-stage="s4">
+                <td class="mono"><strong>04 CALC</strong></td>
+                <td><strong>工程師 10 步驟連動計算系統</strong></td>
+                <td>Step 01–10 串聯推導（功率流 → 快慢臂 → PFC 電感 → C_fly → 主動緩衝 → DM/CM EMI → LLC → 控制 → Ruby 彙總），支援一鍵匯出計算書。</td>
+                <td><div class="act-group"><a class="act-main" href="./design_calculator/index.html">開啟計算器</a><a class="act-sub" href="./design_calculator/calc_engine.py">Python 引擎</a></div></td>
+              </tr>
+              <tr data-stage="s4">
+                <td class="mono"><strong>04 BENCH</strong></td>
+                <td><strong>5.6 kW 紅寶石 &amp; CRPS 設計平台</strong></td>
+                <td>5 分頁研發工作台：600 格元件級損耗模型、削頂電網 SPICE iTHD 模擬、可採購 BOM、C11 韌體時序與 ATE 校準。</td>
+                <td><div class="act-group"><a class="act-main" href="./Flying_Cap_80PLUS紅寶石與CRPS完整方案_互動設計平台_獨立版.html">開啟工作台</a><a class="act-sub" href="./Flying_Cap_80PLUS紅寶石與CRPS實測過關_完整工程方案.md">總綱白皮書</a></div></td>
+              </tr>
+              <tr data-stage="s4">
+                <td class="mono"><strong>04 SPICE</strong></td>
+                <td><strong>基礎拓撲與 ngspice-47 報告</strong></td>
+                <td>互動式 3-Level 四態換流 SVG、2L/3L/N-L 漣波曲線、MLCC 直流偏壓衰減工具，對照 6 組 ngspice-47 瞬態基準。</td>
+                <td><div class="act-group"><a class="act-main" href="./Flying_Cap_完整報告與真實SPICE模擬_獨立版.html">開啟實驗室</a><a class="act-sub" href="./Flying_Cap_伺服器與高壓電源完整詳解.md">技術百科</a></div></td>
+              </tr>
+              <tr data-stage="s4">
+                <td class="mono"><strong>04 SPECS</strong></td>
+                <td><strong>量產設計準則與 ISO C11 核心</strong></td>
+                <td>12 章量產設計準則（含 1U 散熱、2kV/4kV 雷擊、&lt;400 ns 保護、PCB 安規、GPU 暫態＋17 項簽核紅線）＋ 3 份量產規格書。</td>
+                <td><div class="act-group"><a class="act-main" href="./Flying_Cap_設計準則_Design_Guideline.md">設計準則</a><a class="act-sub" href="./ruby_solution/pfc_ruby_control_core.c">C11 核心</a><a class="act-sub" href="./ruby_solution/01_硬體架構_磁性元件與關鍵BOM損耗帳本.md">01</a><a class="act-sub" href="./ruby_solution/02_非理想實機環境SPICE壓力測試報告.md">02</a><a class="act-sub" href="./ruby_solution/03_數位控制韌體演算法與產線ATE校準規範.md">03</a></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- §3. 5.6 kW Benchmark Telemetry & 6-Stage Loss Breakdown -->
+      <section id="telemetry" class="ds-sec">
+        <div class="sec-bar">
+          <h2><span class="sec-num">§3</span>5.6 kW 物理損耗模型五點成績單與六級損耗拆解</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <div class="tab-strip" role="group" aria-label="輸入電網切換">
+              <button class="tab-btn active" aria-pressed="true" data-line="230VAC_50Hz" type="button">230 VAC / 50 Hz</button>
+              <button class="tab-btn" aria-pressed="false" data-line="277VAC_60Hz" type="button">277 VAC / 60 Hz</button>
+            </div>
+            <div class="tab-strip" role="group" aria-label="角別切換">
+              <button class="tab-btn active" aria-pressed="true" data-corner="wc" type="button">量產最壞角 (WC)</button>
+              <button class="tab-btn" aria-pressed="false" data-corner="typ" type="button">常溫典型 (Typ)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tel-layout">
+          <div>
+            <div class="tbl-scroll" tabindex="0">
+              <table class="ds-tbl">
+                <thead>
+                  <tr>
+                    <th scope="col">負載點</th>
+                    <th scope="col">Ruby 門檻</th>
+                    <th scope="col">模型效率 (總損耗)</th>
+                    <th scope="col">SPICE iTHD (前→後)</th>
+                    <th scope="col">OCP 規範 / 內控</th>
+                    <th scope="col">模擬 PF</th>
+                  </tr>
+                </thead>
+                <tbody id="score-tbody"></tbody>
+              </table>
+            </div>
+            <p class="footnote">
+              註 1：80 PLUS Ruby 官方認證基準為 230 VAC 內部冗餘電源；切換 277 VAC 時效率由同一物理模型延伸計算，iTHD / PF 沿用 230 VAC 非理想 SPICE 結果。<br>
+              註 2：「OCP 規範 / 內控」前值為 OCP M-CRPS 上限（≤8.5 / ≤8.5 / &lt;7.5 / &lt;5.0 / &lt;3.5%），後值為針對 10%–50% 加嚴一級之內部設計內控線（≤7.5 / ≤5.0 / ≤3.5%）。點擊任一列可檢視右側六級損耗明細。
+            </p>
+          </div>
+
+          <div class="loss-panel">
+            <div class="lp-head">
+              <strong id="panel-load-title" style="font-size:13.5px;">50% 負載（2800 W）六級損耗</strong>
+              <span id="panel-corner-tag" class="mono" style="font-size:11.5px;color:var(--accent-dark);font-weight:700;">230V · WC</span>
+            </div>
+            <div class="lp-kpi">
+              <div class="lp-cell"><div class="lp-k">模型效率</div><div id="d-eff" class="lp-v" style="color:var(--accent-dark);">97.038%</div><div id="d-eff-m" class="lp-s">+0.538%</div></div>
+              <div class="lp-cell"><div class="lp-k">總損耗</div><div id="d-loss" class="lp-v">85.48 W</div><div id="d-loss-s" class="lp-s">輸出 2800 W</div></div>
+              <div class="lp-cell"><div class="lp-k">SPICE iTHD</div><div id="d-ithd" class="lp-v">0.95%</div><div id="d-ithd-s" class="lp-s">前 6.51%</div></div>
+              <div class="lp-cell"><div class="lp-k">模擬 PF</div><div id="d-pf" class="lp-v">&gt;0.9999</div><div id="d-pf-s" class="lp-s">前 0.9973</div></div>
+            </div>
+            <div id="stage-bars" class="bar-list"></div>
+            <div id="d-mode" class="mode-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- §4. 300 DPI Engineering Figures -->
+      <section id="figures" class="ds-sec">
+        <div class="sec-bar">
+          <h2><span class="sec-num">§4</span>300 DPI 工程圖紙與 ngspice-47 波形（Engineering Figures）</h2>
+          <div class="tab-strip" role="group" aria-label="圖紙分類">
+            <button class="tab-btn active" aria-pressed="true" data-gcat="all" type="button">ALL (<span id="cnt-gal-all">8</span>)</button>
+            <button class="tab-btn" aria-pressed="false" data-gcat="ruby" type="button">5.6 kW 紅寶石 (<span id="cnt-gal-ruby">3</span>)</button>
+            <button class="tab-btn" aria-pressed="false" data-gcat="base" type="button">基礎拓撲 (<span id="cnt-gal-base">5</span>)</button>
+          </div>
+        </div>
+        <div id="gal-grid" class="fig-grid"></div>
+      </section>
+
+      <!-- §5. Workspace Repository & Verification CLI -->
+      <section id="repository" class="ds-sec">
+        <div class="sec-bar">
+          <h2><span class="sec-num">§5</span>專案檔案庫與本機驗證指令（Workspace Repository）</h2>
+          <div class="tab-strip" role="group" aria-label="檢視模式">
+            <button class="tab-btn active" aria-pressed="true" data-rview="list" type="button">索引表 (<span id="cnt-cat-all">45</span>)</button>
+            <button class="tab-btn" aria-pressed="false" data-rview="tree" type="button">資料夾樹狀圖</button>
+          </div>
+        </div>
+
+        <div id="repo-list-wrap">
+          <div class="repo-bar">
+            <input id="file-search" class="repo-input" type="search" placeholder="篩選檔名或關鍵字（如 準則、10步、C11、SPICE）..." aria-label="搜尋檔案" />
+            <div class="tab-strip" id="fmt-filters" role="group" aria-label="格式篩選">
+              <button class="tab-btn active" aria-pressed="true" data-fmt="all" type="button">全部</button>
+              <button class="tab-btn" aria-pressed="false" data-fmt="html" type="button">HTML</button>
+              <button class="tab-btn" aria-pressed="false" data-fmt="md" type="button">MD</button>
+              <button class="tab-btn" aria-pressed="false" data-fmt="code" type="button">CODE</button>
+              <button class="tab-btn" aria-pressed="false" data-fmt="data" type="button">SPICE/JSON</button>
+              <button class="tab-btn" aria-pressed="false" data-fmt="pptx" type="button">PPTX</button>
+            </div>
+          </div>
+          <div class="tbl-scroll">
+            <table class="ds-tbl">
+              <thead><tr><th style="width:96px;">分類</th><th style="width:310px;">檔案路徑</th><th>說明</th><th style="width:82px;text-align:right;">大小</th></tr></thead>
+              <tbody id="repo-tbody" aria-live="polite"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="repo-tree-wrap" class="tree-pre">
+          <div class="tree-dir">Flying CAP/</div>
+          <div>├── <a href="./index.html">index.html</a> <span class="tree-c"># 參考設計規格書總首頁（本頁）</span></div>
+          <div>├── <a href="./README.md">README.md</a> <span class="tree-c"># 使用指南</span></div>
+          <div>├── <a href="./Flying_Cap_設計準則_Design_Guideline.md">Flying_Cap_設計準則_Design_Guideline.md</a> <span class="tree-c"># 12 章量產設計準則＋17 項簽核紅線</span></div>
+          <div>├── <a href="./Flying_Cap_互動教學教材_獨立版.html">Flying_Cap_互動教學教材_獨立版.html</a> · <a href="./Flying_Cap_Part2_進階互動教學教材_紅寶石與CRPS_獨立版.html">Part2_進階互動教材.html</a></div>
+          <div>├── <a href="./Flying_Cap_80PLUS紅寶石與CRPS完整方案_互動設計平台_獨立版.html">5.6kW_研發設計平台.html</a> · <a href="./Flying_Cap_完整報告與真實SPICE模擬_獨立版.html">基礎SPICE報告.html</a> · <a href="./Flying_Cap_大型峰會級專業簡報_白底日式極簡.pptx">14頁松石藍簡報.pptx</a></div>
+          <div class="tree-dir">├── design_calculator/ <span class="tree-c" style="font-weight:400;">(工程師 10 步驟連動計算系統)</span></div>
+          <div>│   └── <a href="./design_calculator/index.html">index.html</a> · <a href="./design_calculator/calc_engine.py">calc_engine.py</a></div>
+          <div class="tree-dir">├── ruby_solution/ <span class="tree-c" style="font-weight:400;">(3 份量產規格書、損耗模型、ISO C11 韌體與非理想 SPICE)</span></div>
+          <div>│   ├── <a href="./ruby_solution/01_硬體架構_磁性元件與關鍵BOM損耗帳本.md">01_硬體架構.md</a> · <a href="./ruby_solution/02_非理想實機環境SPICE壓力測試報告.md">02_SPICE壓力報告.md</a> · <a href="./ruby_solution/03_數位控制韌體演算法與產線ATE校準規範.md">03_韌體與ATE.md</a></div>
+          <div>│   ├── <a href="./ruby_solution/pfc_ruby_control_core.c">pfc_ruby_control_core.c</a> · <a href="./ruby_solution/loss_budget_5k6w.py">loss_budget_5k6w.py</a> · <a href="./ruby_solution/verify_control_math.py">verify_control_math.py</a></div>
+          <div>│   └── spice_bench/ (<a href="./ruby_solution/spice_bench/analyze_bench_spice.py">analyze_bench_spice.py</a> · <a href="./ruby_solution/spice_bench/bench_spice_results.json">bench_spice_results.json</a> · bench1–5.cir/.dat)</div>
+          <div class="tree-dir">├── charts_keynote/ <span class="tree-c" style="font-weight:400;">(chart1–chart6 300 DPI PNG 與簡報腳本)</span></div>
+          <div>│   └── <a href="./charts_keynote/generate_keynote_charts.py">generate_keynote_charts.py</a> · <a href="./charts_keynote/generate_ruby_and_bench_chart.py">generate_ruby_and_bench_chart.py</a> · <a href="./charts_keynote/build_keynote_pptx.py">build_keynote_pptx.py</a></div>
+          <div class="tree-dir">└── simulation/ <span class="tree-c" style="font-weight:400;">(基準 2L/3L/4L、預充過壓、自然均壓與 PFC sim3)</span></div>
+          <div>    └── <a href="./simulation/SPICE_真實模擬報告.md">SPICE_真實模擬報告.md</a> · <a href="./simulation/analyze_and_plot.py">analyze_and_plot.py</a> · <a href="./simulation/spice_results.json">spice_results.json</a></div>
+        </div>
+
+        <details class="cli-box">
+          <summary><span>CLI VERIFICATION COMMANDS（本機重跑損耗模型、ISO C11 自檢、10 步驟計算引擎與簡報生成）</span><span class="mono" style="color:var(--accent-dark);">[ 展開 ]</span></summary>
+          <div class="cli-list">
+            <div class="cli-row"><code>python3 design_calculator/calc_engine.py</code><button class="copy-btn" type="button" data-cmd="python3 design_calculator/calc_engine.py">COPY</button></div>
+            <div class="cli-row"><code>python3 ruby_solution/loss_budget_5k6w.py</code><button class="copy-btn" type="button" data-cmd="python3 ruby_solution/loss_budget_5k6w.py">COPY</button></div>
+            <div class="cli-row"><code>clang -std=c11 -Wall -Wextra -Werror -DPFC_CORE_SELFTEST -O2 ruby_solution/pfc_ruby_control_core.c -lm -o /tmp/pfc_test &amp;&amp; /tmp/pfc_test</code><button class="copy-btn" type="button" data-cmd="clang -std=c11 -Wall -Wextra -Werror -DPFC_CORE_SELFTEST -O2 ruby_solution/pfc_ruby_control_core.c -lm -o /tmp/pfc_test && /tmp/pfc_test">COPY</button></div>
+            <div class="cli-row"><code>python3 ruby_solution/verify_control_math.py</code><button class="copy-btn" type="button" data-cmd="python3 ruby_solution/verify_control_math.py">COPY</button></div>
+            <div class="cli-row"><code>python3 charts_keynote/build_keynote_pptx.py</code><button class="copy-btn" type="button" data-cmd="python3 charts_keynote/build_keynote_pptx.py">COPY</button></div>
+          </div>
+        </details>
+      </section>
+
+      <footer class="ds-footer">
+        <span>DOC REF-FCML-5K6W-RUBY · REV 3.0 · PURE WHITE + LITEON TURQUOISE (#00B0B9)</span>
+        <span>LOCAL OFFLINE BUILD · ZERO EXTERNAL REQUESTS · <a href="#top">TOP ↑</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Full-Screen Keyboard-Navigable Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="工程圖紙檢視器">
+    <div class="lb-frame"><img id="lightbox-img" src="" alt="工程圖紙" /></div>
+    <div class="lb-bar">
+      <button class="lb-btn" id="lb-prev" type="button" aria-label="上一張">← PREV</button>
+      <span id="lightbox-cap"></span>
+      <span id="lb-counter" class="mono">1 / 8</span>
+      <button class="lb-btn" id="lb-next" type="button" aria-label="下一張">NEXT →</button>
+      <button class="lb-btn" id="lb-close" type="button" aria-label="關閉">CLOSE (ESC)</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var TELEMETRY = {"230VAC_50Hz": {"5": {"pout_W": 280, "ruby_lim": 90.0, "wc_eff": 95.044, "wc_loss": 14.6, "wc_pf": 0.9984, "wc_stages": {"S1_input_EMI_relays": 0.93, "S2_3LFC_TP_PFC": 4.64, "S3_active_holdup_buffer": 0.63, "S4_LLC_matrix_SR": 4.99, "S5_output_ORing": 0.06, "S6_aux_mcu_fan": 3.35}, "typ_eff": 95.724, "typ_loss": 12.51, "typ_stages": {"S1_input_EMI_relays": 0.87, "S2_3LFC_TP_PFC": 3.83, "S3_active_holdup_buffer": 0.55, "S4_LLC_matrix_SR": 4.2, "S5_output_ORing": 0.06, "S6_aux_mcu_fan": 3.0}, "ithd_before": 94.41, "ithd_after": 5.01, "mcrps_lim": 8.5, "bench_pf_before": 0.7256, "bench_pf_after": 0.9987, "mode": "前級 3LFC 單相 70 kHz 連續抽電 ＋ 後級 LLC 200 Hz 跳週期打嗝省電（1800 µF 母線吸收僅 2.34 Vpp）"}, "10": {"pout_W": 560, "ruby_lim": 91.0, "wc_eff": 96.522, "wc_loss": 20.18, "wc_pf": 0.9995, "wc_stages": {"S1_input_EMI_relays": 1.06, "S2_3LFC_TP_PFC": 5.28, "S3_active_holdup_buffer": 0.63, "S4_LLC_matrix_SR": 9.38, "S5_output_ORing": 0.2, "S6_aux_mcu_fan": 3.64}, "typ_eff": 97.042, "typ_loss": 17.07, "typ_stages": {"S1_input_EMI_relays": 0.99, "S2_3LFC_TP_PFC": 4.32, "S3_active_holdup_buffer": 0.55, "S4_LLC_matrix_SR": 7.79, "S5_output_ORing": 0.17, "S6_aux_mcu_fan": 3.25}, "ithd_before": 13.53, "ithd_after": 2.87, "mcrps_lim": 8.5, "bench_pf_before": 0.9905, "bench_pf_after": 0.9995, "mode": "前級 3LFC 單相 70 kHz 連續切換 ＋ 後級 350 kHz 矩陣 LLC 單相連續 ZVS 諧振 ＋ 關閉半數 SR 驅動"}, "20": {"pout_W": 1120, "ruby_lim": 95.0, "wc_eff": 96.056, "wc_loss": 45.98, "wc_pf": 0.9998, "wc_stages": {"S1_input_EMI_relays": 1.58, "S2_3LFC_TP_PFC": 7.5, "S3_active_holdup_buffer": 0.63, "S4_LLC_matrix_SR": 30.72, "S5_output_ORing": 0.75, "S6_aux_mcu_fan": 4.8}, "typ_eff": 96.703, "typ_loss": 38.18, "typ_stages": {"S1_input_EMI_relays": 1.46, "S2_3LFC_TP_PFC": 5.96, "S3_active_holdup_buffer": 0.55, "S4_LLC_matrix_SR": 25.32, "S5_output_ORing": 0.65, "S6_aux_mcu_fan": 4.26}, "ithd_before": 9.11, "ithd_after": 1.63, "mcrps_lim": 7.5, "bench_pf_before": 0.9958, "bench_pf_after": 0.9999, "mode": "雙相交錯 3LFC 喚醒（等效 280 kHz 漣波）＋ 1.8 µF + 5.6 Ω 無損阻尼抑振 11.7 kHz EMI (-22.02 dB)"}, "50": {"pout_W": 2800, "ruby_lim": 96.5, "wc_eff": 97.038, "wc_loss": 85.48, "wc_pf": 1.0, "wc_stages": {"S1_input_EMI_relays": 4.69, "S2_3LFC_TP_PFC": 20.55, "S3_active_holdup_buffer": 0.63, "S4_LLC_matrix_SR": 46.14, "S5_output_ORing": 4.81, "S6_aux_mcu_fan": 8.66}, "typ_eff": 97.555, "typ_loss": 70.18, "typ_stages": {"S1_input_EMI_relays": 4.2, "S2_3LFC_TP_PFC": 15.59, "S3_active_holdup_buffer": 0.55, "S4_LLC_matrix_SR": 37.93, "S5_output_ORing": 4.15, "S6_aux_mcu_fan": 7.76}, "ithd_before": 6.51, "ithd_after": 0.95, "mcrps_lim": 5.0, "bench_pf_before": 0.9973, "bench_pf_after": 1.0, "mode": "雙相 3LFC ＋ 主動緩衝休眠鎖定 400 V 母線（待機 0.63 W）＋ 雙相 350 kHz 矩陣 LLC（Ln = 10 最佳甜蜜點）"}, "100": {"pout_W": 5600, "ruby_lim": 92.0, "wc_eff": 96.091, "wc_loss": 227.78, "wc_pf": 1.0, "wc_stages": {"S1_input_EMI_relays": 17.88, "S2_3LFC_TP_PFC": 56.52, "S3_active_holdup_buffer": 0.63, "S4_LLC_matrix_SR": 107.33, "S5_output_ORing": 20.86, "S6_aux_mcu_fan": 24.58}, "typ_eff": 96.795, "typ_loss": 185.42, "typ_stages": {"S1_input_EMI_relays": 15.91, "S2_3LFC_TP_PFC": 40.89, "S3_active_holdup_buffer": 0.55, "S4_LLC_matrix_SR": 87.89, "S5_output_ORing": 17.96, "S6_aux_mcu_fan": 22.23}, "ithd_before": 6.41, "ithd_after": 0.59, "mcrps_lim": 3.5, "bench_pf_before": 0.9978, "bench_pf_after": 0.9998, "mode": "雙相全功率運行 ＋ 16 點粉芯 L(i) 飽和增益排程（克服滿載 -42.3% 感值衰減，消除波峰尖頂 H3）"}}, "277VAC_60Hz": {"5": {"pout_W": 280, "ruby_lim": 90.0, "wc_eff": 95.224, "wc_loss": 14.04, "wc_pf": 0.9977, "wc_stages": {"S1_input_EMI_relays": 0.96, "S2_3LFC_TP_PFC": 4.05, "S3_active_holdup_buffer": 0.63, "S4_LLC_matrix_SR": 4.99, "S5_output_ORing": 0.06, "S6_aux_mcu_fan": 3.35}, "typ_eff": 95.863, "typ_loss": 12.08, "typ_stages": {"S1_input_EMI_relays": 0.9, "S2_3LFC_TP_PFC": 3.38, "S3_active_holdup_buffer": 0.55, "S4_LLC_matrix_SR": 4.2, "S5_output_ORing": 0.06, "S6_aux_mcu_fan": 3.0}, "ithd_before": 94.41, "ithd_after": 5.01, "mcrps_lim": 8.5, "bench_pf_before": 0.7256, "bench_pf_after": 0.9987, "mode": "前級 3LFC 單相 70 kHz 連續抽電 ＋ 後級 LLC 200 Hz 跳週期打嗝省電（1800 µF 母線吸收僅 2.34 Vpp）"}, "10": {"pout_W": 560, "ruby_lim": 91.0, "wc_eff": 96.651, "wc_loss": 19.4, "wc_pf": 0.9993, "wc_stages": {"S1_input_EMI_relays": 1.05, "S2_3LFC_TP_PFC": 4.52, "S3_active_holdup_buffer": 0.63, "S4_LLC_matrix_SR": 9.38, "S5_output_ORing": 0.2, "S6_aux_mcu_fan": 3.64}, "typ_eff": 97.142, "typ_loss": 16.48, "typ_stages": {"S1_input_EMI_relays": 0.98, "S2_3LFC_TP_PFC": 3.73, "S3_active_holdup_buffer": 0.55, "S4_LLC_matrix_SR": 7.79, "S5_output_ORing": 0.17, "S6_aux_mcu_fan": 3.25}, "ithd_before": 13.53, "ithd_after": 2.87, "mcrps_lim": 8.5, "bench_pf_before": 0.9905, "bench_pf_after": 0.9995, "mode": "前級 3LFC 單相 70 kHz 連續切換 ＋ 後級 350 kHz 矩陣 LLC 單相連續 ZVS 諧振 ＋ 關閉半數 SR 驅動"}, "20": {"pout_W": 1120, "ruby_lim": 95.0, "wc_eff": 96.189, "wc_loss": 44.37, "wc_pf": 0.9998, "wc_stages": {"S1_input_EMI_relays": 1.39, "S2_3LFC_TP_PFC": 6.11, "S3_active_holdup_buffer": 0.63, "S4_LLC_matrix_SR": 30.69, "S5_output_ORing": 0.75, "S6_aux_mcu_fan": 4.8}, "typ_eff": 96.808, "typ_loss": 36.93, "typ_stages": {"S1_input_EMI_relays": 1.29, "S2_3LFC_TP_PFC": 4.9, "S3_active_holdup_buffer": 0.55, "S4_LLC_matrix_SR": 25.29, "S5_output_ORing": 0.65, "S6_aux_mcu_fan": 4.26}, "ithd_before": 9.11, "ithd_after": 1.63, "mcrps_lim": 7.5, "bench_pf_before": 0.9958, "bench_pf_after": 0.9999, "mode": "雙相交錯 3LFC 喚醒（等效 280 kHz 漣波）＋ 1.8 µF + 5.6 Ω 無損阻尼抑振 11.7 kHz EMI (-22.02 dB)"}, "50": {"pout_W": 2800, "ruby_lim": 96.5, "wc_eff": 97.221, "wc_loss": 80.05, "wc_pf": 0.9999, "wc_stages": {"S1_input_EMI_relays": 3.53, "S2_3LFC_TP_PFC": 16.35, "S3_active_holdup_buffer": 0.63, "S4_LLC_matrix_SR": 46.06, "S5_output_ORing": 4.81, "S6_aux_mcu_fan": 8.66}, "typ_eff": 97.698, "typ_loss": 65.97, "typ_stages": {"S1_input_EMI_relays": 3.18, "S2_3LFC_TP_PFC": 12.46, "S3_active_holdup_buffer": 0.55, "S4_LLC_matrix_SR": 37.86, "S5_output_ORing": 4.15, "S6_aux_mcu_fan": 7.76}, "ithd_before": 6.51, "ithd_after": 0.95, "mcrps_lim": 5.0, "bench_pf_before": 0.9973, "bench_pf_after": 1.0, "mode": "雙相 3LFC ＋ 主動緩衝休眠鎖定 400 V 母線（待機 0.63 W）＋ 雙相 350 kHz 矩陣 LLC（Ln = 10 最佳甜蜜點）"}, "100": {"pout_W": 5600, "ruby_lim": 92.0, "wc_eff": 96.413, "wc_loss": 208.32, "wc_pf": 1.0, "wc_stages": {"S1_input_EMI_relays": 12.56, "S2_3LFC_TP_PFC": 42.56, "S3_active_holdup_buffer": 0.63, "S4_LLC_matrix_SR": 107.14, "S5_output_ORing": 20.86, "S6_aux_mcu_fan": 24.58}, "typ_eff": 97.049, "typ_loss": 170.28, "typ_stages": {"S1_input_EMI_relays": 11.21, "S2_3LFC_TP_PFC": 30.61, "S3_active_holdup_buffer": 0.55, "S4_LLC_matrix_SR": 87.73, "S5_output_ORing": 17.96, "S6_aux_mcu_fan": 22.23}, "ithd_before": 6.41, "ithd_after": 0.59, "mcrps_lim": 3.5, "bench_pf_before": 0.9978, "bench_pf_after": 0.9998, "mode": "雙相全功率運行 ＋ 16 點粉芯 L(i) 飽和增益排程（克服滿載 -42.3% 感值衰減，消除波峰尖頂 H3）"}}};
+      var CATALOG = [{"path": "./Flying_Cap_互動教學教材_獨立版.html", "name": "Flying_Cap_互動教學教材_獨立版.html", "rel": "Flying_Cap_互動教學教材_獨立版.html", "fmt": "html", "badge": "主力教材 01", "size": "902.0 KB", "desc": "Part 1 基礎課電子書（第 1～5 課）：零公式入門、手算摺疊詳解 ＋ 10 題基礎測驗"}, {"path": "./Flying_Cap_Part2_進階互動教學教材_紅寶石與CRPS_獨立版.html", "name": "Flying_Cap_Part2_進階互動教學教材_紅寶石與CRPS_獨立版.html", "rel": "Flying_Cap_Part2_進階互動教學教材_紅寶石與CRPS_獨立版.html", "fmt": "html", "badge": "主力教材 02", "size": "3.41 MB", "desc": "Part 2 進階課電子書（第 6～10 課）：紅寶石與實測過關推導 ＋ 4 座試算沙盒 ＋ 10 題認證測驗"}, {"path": "./Flying_Cap_80PLUS紅寶石與CRPS完整方案_互動設計平台_獨立版.html", "name": "Flying_Cap_80PLUS紅寶石與CRPS完整方案_互動設計平台_獨立版.html", "rel": "Flying_Cap_80PLUS紅寶石與CRPS完整方案_互動設計平台_獨立版.html", "fmt": "html", "badge": "主力工具 01", "size": "2.52 MB", "desc": "5.6 kW 量產研發工作台（5 分頁）：損耗計算機、削頂電網 iTHD 模擬、BOM、C11 韌體與 ATE"}, {"path": "./design_calculator/index.html", "name": "design_calculator/index.html", "rel": "design_calculator/index.html", "fmt": "html", "badge": "10步計算器", "size": "105.3 KB", "desc": "工程師 10 步驟連動設計計算系統（Step 01–10 串聯推導、公式代入與一鍵匯出計算書）"}, {"path": "./design_calculator/calc_engine.py", "name": "design_calculator/calc_engine.py", "rel": "design_calculator/calc_engine.py", "fmt": "code", "badge": "計算引擎", "size": "15.0 KB", "desc": "同源 Python 10 步驟連動計算引擎（零外部相依，10/10 步驟自檢 PASS，支援 --json 匯出）"}, {"path": "./Flying_Cap_完整報告與真實SPICE模擬_獨立版.html", "name": "Flying_Cap_完整報告與真實SPICE模擬_獨立版.html", "rel": "Flying_Cap_完整報告與真實SPICE模擬_獨立版.html", "fmt": "html", "badge": "主力工具 02", "size": "885.7 KB", "desc": "基礎拓撲模擬實驗室（5 分頁）：3L 動態換流 SVG、2L/3L/N-L 漣波曲線與 MLCC 偏壓試算"}, {"path": "./flying_cap_interactive_lab.html", "name": "flying_cap_interactive_lab.html", "rel": "flying_cap_interactive_lab.html", "fmt": "html", "badge": "早期簡版", "size": "77.0 KB", "desc": "專案初期輕量版 4 分頁教具（完整功能已升級收錄至主力工具 02，供課前快速展示）"}, {"path": "./FlyingCap_PFC_教學計畫書.html", "name": "FlyingCap_PFC_教學計畫書.html", "rel": "FlyingCap_PFC_教學計畫書.html", "fmt": "html", "badge": "課綱企劃", "size": "48.2 KB", "desc": "專案初期規劃之教學計畫書網頁版"}, {"path": "./Flying_Cap_設計準則_Design_Guideline.md", "name": "Flying_Cap_設計準則_Design_Guideline.md", "rel": "Flying_Cap_設計準則_Design_Guideline.md", "fmt": "md", "badge": "設計準則", "size": "16.7 KB", "desc": "5.6 kW 3LFC 量產設計準則（12 章＋17 項簽核紅線：含散熱、雷擊、保護、PCB 與 GPU 暫態）"}, {"path": "./README.md", "name": "README.md", "rel": "README.md", "fmt": "md", "badge": "使用指南", "size": "21.0 KB", "desc": "專案使用指南（Markdown 版）：30 秒開檔表、教學 4 步驟、檔案分類與真實目錄結構"}, {"path": "./Flying_Cap_從零到實戰_教學講義.md", "name": "Flying_Cap_從零到實戰_教學講義.md", "rel": "Flying_Cap_從零到實戰_教學講義.md", "fmt": "md", "badge": "基礎講義", "size": "25.9 KB", "desc": "Part 1 基礎講義（第 1～5 課）：90 分鐘課綱、3 道基礎手算題與 10 題測驗文字詳解"}, {"path": "./Flying_Cap_Part2_進階實戰教學講義_紅寶石與CRPS過關.md", "name": "Flying_Cap_Part2_進階實戰教學講義_紅寶石與CRPS過關.md", "rel": "Flying_Cap_Part2_進階實戰教學講義_紅寶石與CRPS過關.md", "fmt": "md", "badge": "進階講義", "size": "40.4 KB", "desc": "Part 2 進階講義（第 6～10 課）：120 分鐘課綱、5 道設計手算例題、5 個 Lab 與 10 題詳解"}, {"path": "./Flying_Cap_80PLUS紅寶石與CRPS實測過關_完整工程方案.md", "name": "Flying_Cap_80PLUS紅寶石與CRPS實測過關_完整工程方案.md", "rel": "Flying_Cap_80PLUS紅寶石與CRPS實測過關_完整工程方案.md", "fmt": "md", "badge": "量產總綱", "size": "27.1 KB", "desc": "5.6 kW 紅寶石＋CRPS 總綱白皮書：整合硬體、磁件、非理想 SPICE、C11 韌體與產線 ATE"}, {"path": "./Flying_Cap_伺服器與高壓電源完整詳解.md", "name": "Flying_Cap_伺服器與高壓電源完整詳解.md", "rel": "Flying_Cap_伺服器與高壓電源完整詳解.md", "fmt": "md", "badge": "理論手冊", "size": "42.9 KB", "desc": "Flying Cap 基礎技術百科：48V / 400V / 800V 原理推導與 16 篇原廠權威文獻"}, {"path": "./Flying_Cap_實測iTHD過關CRPS與80PLUS紅寶石Ruby全攻略.md", "name": "Flying_Cap_實測iTHD過關CRPS與80PLUS紅寶石Ruby全攻略.md", "rel": "Flying_Cap_實測iTHD過關CRPS與80PLUS紅寶石Ruby全攻略.md", "fmt": "md", "badge": "診斷攻略", "size": "19.8 KB", "desc": "實測卡關診斷書：剖析理想模擬未涵蓋的 6 大實機缺口與攻堅路線圖"}, {"path": "./ruby_solution/01_硬體架構_磁性元件與關鍵BOM損耗帳本.md", "name": "01_硬體架構_磁性元件與關鍵BOM損耗帳本.md", "rel": "ruby_solution/01_硬體架構_磁性元件與關鍵BOM損耗帳本.md", "fmt": "md", "badge": "規格書 01", "size": "47.1 KB", "desc": "硬體六級架構、可採購 BOM、Kool Mµ 粉芯磁件、主動緩衝與 54V vs 12.2V 帳本"}, {"path": "./ruby_solution/02_非理想實機環境SPICE壓力測試報告.md", "name": "02_非理想實機環境SPICE壓力測試報告.md", "rel": "ruby_solution/02_非理想實機環境SPICE壓力測試報告.md", "fmt": "md", "badge": "規格書 02", "size": "16.6 KB", "desc": "削頂電網 THDv=2.01%、兩級 EMI 11.7kHz 諧振、5% 打嗝脫鉤與 100% 粉芯飽和實證"}, {"path": "./ruby_solution/03_數位控制韌體演算法與產線ATE校準規範.md", "name": "03_數位控制韌體演算法與產線ATE校準規範.md", "rel": "ruby_solution/03_數位控制韌體演算法與產線ATE校準規範.md", "fmt": "md", "badge": "規格書 03", "size": "36.5 KB", "desc": "70 kHz ISR 預算、Delta 型 PR、L(i) 排程、二段式 Coss 與 45 秒 ATE 三點校準規範"}, {"path": "./simulation/SPICE_真實模擬報告.md", "name": "SPICE_真實模擬報告.md", "rel": "simulation/SPICE_真實模擬報告.md", "fmt": "md", "badge": "基礎模擬", "size": "10.5 KB", "desc": "基準 ngspice-47 模擬報告（2L/3L/4L 耐壓漣波、未預充 200% 過壓、8ms 自然均壓）"}, {"path": "./Canva_簡報大綱與連結紀錄.md", "name": "Canva_簡報大綱與連結紀錄.md", "rel": "Canva_簡報大綱與連結紀錄.md", "fmt": "md", "badge": "簡報大綱", "size": "4.7 KB", "desc": "14 頁大型峰會純白日式簡報逐頁結構、設計規範與本地 .pptx 說明（已移除外部帳號連結）"}, {"path": "./Figma_圖表Mermaid原始碼與連結紀錄.md", "name": "Figma_圖表Mermaid原始碼與連結紀錄.md", "rel": "Figma_圖表Mermaid原始碼與連結紀錄.md", "fmt": "md", "badge": "架構原始碼", "size": "5.0 KB", "desc": "四大分區工程架構說明與完整 Mermaid 圖表原始碼備份（已移除外部帳號連結）"}, {"path": "./README_專案總覽與使用Skill清單.md", "name": "README_專案總覽與使用Skill清單.md", "rel": "README_專案總覽與使用Skill清單.md", "fmt": "md", "badge": "開發紀錄", "size": "16.7 KB", "desc": "專案開發使用之 AI Skills、MCP 工具鏈與跨模型審查紀錄"}, {"path": "./Flying_Cap_大型峰會級專業簡報_白底日式極簡.pptx", "name": "Flying_Cap_大型峰會級專業簡報_白底日式極簡.pptx", "rel": "Flying_Cap_大型峰會級專業簡報_白底日式極簡.pptx", "fmt": "pptx", "badge": "峰會簡報", "size": "2.99 MB", "desc": "14 頁 16:9 大型技術峰會純白日式簡報（內嵌全部 6 張 300 DPI 原創工程圖表，含 5.6 kW 紅寶石成績單）"}, {"path": "./ruby_solution/pfc_ruby_control_core.c", "name": "pfc_ruby_control_core.c", "rel": "ruby_solution/pfc_ruby_control_core.c", "fmt": "code", "badge": "C11 韌體", "size": "84.4 KB", "desc": "量產級 ISO C11 (FP32) 70 kHz 數位控制韌體核心（195 項單元與閉迴路自檢 PASS）"}, {"path": "./ruby_solution/loss_budget_5k6w.py", "name": "loss_budget_5k6w.py", "rel": "ruby_solution/loss_budget_5k6w.py", "fmt": "code", "badge": "損耗模型", "size": "53.2 KB", "desc": "5.6 kW 六級 600 格元件級物理損耗求解器與 111 項規格斷言驗證腳本"}, {"path": "./ruby_solution/verify_control_math.py", "name": "verify_control_math.py", "rel": "ruby_solution/verify_control_math.py", "fmt": "code", "badge": "穩定度驗證", "size": "32.7 KB", "desc": "256 角落離散穩定度（PM ≥ 49.63°）、100Hz 陷波與跨檔一致性驗證（49/49 PASS）"}, {"path": "./ruby_solution/spice_bench/analyze_bench_spice.py", "name": "analyze_bench_spice.py", "rel": "ruby_solution/spice_bench/analyze_bench_spice.py", "fmt": "code", "badge": "諧波腳本", "size": "30.6 KB", "desc": "非理想實機 5 檔 ngspice-47 穩態 1024-pt FFT 諧波解析與 300 DPI 繪圖腳本"}, {"path": "./simulation/analyze_and_plot.py", "name": "analyze_and_plot.py", "rel": "simulation/analyze_and_plot.py", "fmt": "code", "badge": "基礎繪圖", "size": "14.9 KB", "desc": "基準 2L/3L/4L 與預充電 SPICE 波形解析、物理邊界檢查與繪圖腳本"}, {"path": "./charts_keynote/generate_keynote_charts.py", "name": "generate_keynote_charts.py", "rel": "charts_keynote/generate_keynote_charts.py", "fmt": "code", "badge": "簡報繪圖", "size": "26.0 KB", "desc": "產出 chart1～chart5 峰會級 300 DPI 純白日式工程圖表腳本"}, {"path": "./charts_keynote/generate_ruby_and_bench_chart.py", "name": "generate_ruby_and_bench_chart.py", "rel": "charts_keynote/generate_ruby_and_bench_chart.py", "fmt": "code", "badge": "紅寶石繪圖", "size": "10.2 KB", "desc": "產出 chart6 紅寶石六級損耗配額與實機五點 iTHD 對標圖腳本"}, {"path": "./charts_keynote/build_keynote_pptx.py", "name": "build_keynote_pptx.py", "rel": "charts_keynote/build_keynote_pptx.py", "fmt": "code", "badge": "簡報排版", "size": "31.5 KB", "desc": "使用 python-pptx 自動排版生成 14 頁大型峰會級簡報腳本（含 5.6 kW 紅寶石與 chart6）"}, {"path": "./ruby_solution/loss_budget_5k6w.json", "name": "loss_budget_5k6w.json", "rel": "ruby_solution/loss_budget_5k6w.json", "fmt": "data", "badge": "損耗數據", "size": "96.2 KB", "desc": "600 格完整元件級損耗與效率輸出數據集（230/277 VAC × wc/typ × 5%–100%）"}, {"path": "./ruby_solution/spice_bench/bench_spice_results.json", "name": "bench_spice_results.json", "rel": "ruby_solution/spice_bench/bench_spice_results.json", "fmt": "data", "badge": "實機數據", "size": "11.4 KB", "desc": "非理想實機 5 檔 ngspice-47 H2..H40 諧波頻譜、PF 與 iTHD 量化數據集"}, {"path": "./ruby_solution/spice_bench/bench1_flatgrid_emires.cir", "name": "bench1_flatgrid_emires.cir", "rel": "ruby_solution/spice_bench/bench1_flatgrid_emires.cir", "fmt": "data", "badge": "SPICE 實機", "size": "6.2 KB", "desc": "20% 載平頂削波電網 (THDv=2.01%) ＋ 兩級 DM EMI 11.7kHz 諧振抑振網表"}, {"path": "./ruby_solution/spice_bench/bench2_5pct_burst_vs_decoupled.cir", "name": "bench2_5pct_burst_vs_decoupled.cir", "rel": "ruby_solution/spice_bench/bench2_5pct_burst_vs_decoupled.cir", "fmt": "data", "badge": "SPICE 實機", "size": "5.4 KB", "desc": "5% 極輕載 (280W) 前級打嗝 FAIL (94.41%) vs 前後級脫鉤 PASS (5.01%) 網表"}, {"path": "./ruby_solution/spice_bench/bench3_100pct_sat_inductor.cir", "name": "bench3_100pct_sat_inductor.cir", "rel": "ruby_solution/spice_bench/bench3_100pct_sat_inductor.cir", "fmt": "data", "badge": "SPICE 實機", "size": "6.5 KB", "desc": "100% 滿載 (5.6kW) Kool Mµ 粉芯軟飽和 -42.3% 與 L(i) 增益排程網表"}, {"path": "./ruby_solution/spice_bench/bench4_10pct_lightload.cir", "name": "bench4_10pct_lightload.cir", "rel": "ruby_solution/spice_bench/bench4_10pct_lightload.cir", "fmt": "data", "badge": "SPICE 實機", "size": "3.3 KB", "desc": "10% 輕載 (560W) 單相連續切換與虛擬 Cx + 二段式 Coss 補償網表"}, {"path": "./ruby_solution/spice_bench/bench5_50pct_midload.cir", "name": "bench5_50pct_midload.cir", "rel": "ruby_solution/spice_bench/bench5_50pct_midload.cir", "fmt": "data", "badge": "SPICE 實機", "size": "4.6 KB", "desc": "50% 半載 (2800W) 紅寶石峰值效率點雙相交錯穩態驗證網表"}, {"path": "./simulation/spice_results.json", "name": "spice_results.json", "rel": "simulation/spice_results.json", "fmt": "data", "badge": "基礎數據", "size": "2.1 KB", "desc": "基準 2L / 3L / 4L / 預充電 / 自然均壓 ngspice-47 實測結果 JSON"}, {"path": "./simulation/sim1a_2level.cir", "name": "sim1a_2level.cir", "rel": "simulation/sim1a_2level.cir", "fmt": "data", "badge": "SPICE 基礎", "size": "666 B", "desc": "傳統 2-Level Buck (400V→100V, V_DS=401.3V, ΔI_L=14.88A)"}, {"path": "./simulation/sim1b_3level.cir", "name": "sim1b_3level.cir", "rel": "simulation/sim1b_3level.cir", "fmt": "data", "badge": "SPICE 基礎", "size": "908 B", "desc": "3-Level Flying Cap (V_DS=200.7V 耐壓降半, ΔI_L=5.08A)"}, {"path": "./simulation/sim1c_4level.cir", "name": "sim1c_4level.cir", "rel": "simulation/sim1c_4level.cir", "fmt": "data", "badge": "SPICE 基礎", "size": "1.1 KB", "desc": "4-Level Flying Cap (V_DS=134.2V, ΔI_L=1.80A)"}, {"path": "./simulation/sim2a_unprecharged.cir", "name": "sim2a_unprecharged.cir", "rel": "simulation/sim2a_unprecharged.cir", "fmt": "data", "badge": "SPICE 基礎", "size": "891 B", "desc": "未預充直接開機導致 401.3V (200%) 瞬間過壓炸管實證"}, {"path": "./simulation/sim2b_balancing.cir", "name": "sim2b_balancing.cir", "rel": "simulation/sim2b_balancing.cir", "fmt": "data", "badge": "SPICE 基礎", "size": "978 B", "desc": "PS-PWM 180° 相移於 8ms 內由 120V 自然均壓收斂至 199.85V"}, {"path": "./simulation/sim3_pfc_ithd.cir", "name": "sim3_pfc_ithd.cir", "rel": "simulation/sim3_pfc_ithd.cir", "fmt": "data", "badge": "SPICE 基礎", "size": "1.3 KB", "desc": "3 kW PFC 20% 輕載理想電網基準 (11.80% → 0.39%)"}];
+      var GALLERY = [{"src": "./charts_keynote/chart6_ruby_loss_budget_and_bench_ithd.png", "cap": "FIG 01 · 80 PLUS Ruby 六級損耗預算與實機五點 iTHD 對標 — 半載最壞角 97.038% (85.48 W) ＆ 5%–100% 全過關", "cat": "ruby"}, {"src": "./ruby_solution/spice_bench/bench_fig1_lightload_and_flatgrid.png", "cap": "FIG 02 · 實機 SPICE：5% 極輕載脫鉤 vs 20% 削頂電網抑振 — 5% iTHD 94.41%→5.01%（母線 2.34 Vpp）；11.7 kHz 抑振 -22.02 dB", "cat": "ruby"}, {"src": "./ruby_solution/spice_bench/bench_fig2_full_load_saturation_and_5pt_curve.png", "cap": "FIG 03 · 實機 SPICE：100% 滿載粉芯飽和排程與五點曲線 — 克服 -42.3% 軟飽和，滿載 H3 由 5.57% 壓至 0.32%（iTHD 0.59%）", "cat": "ruby"}, {"src": "./charts_keynote/chart1_3L_schematic_and_states.png", "cap": "FIG 04 · 3-Level Flying Cap 圖騰柱 PFC 完整結構（快臂 S1–S4 ＋ 工頻慢速臂 S5–S6）與四態換流 — 70 kHz 快臂耐壓減半 ＋ 50/60 Hz 600 V 慢速臂（半載損耗 1.27 W）", "cat": "base"}, {"src": "./charts_keynote/chart2_Nlevel_voltsec_scaling.png", "cap": "FIG 05 · 2L / 3L / N-Level 電感伏秒積 1/(N-1)² 縮放定律 — 2L→3L 一舉砍掉 75% 最大伏秒積並創造 D = 0.5 零漣波點", "cat": "base"}, {"src": "./charts_keynote/chart3_spice_2L_3L_4L.png", "cap": "FIG 06 · ngspice-47 實測 2-Level vs 3-Level vs 4-Level 波形 — 耐壓 401.3 V → 200.7 V → 134.2 V；漣波 14.88 A → 5.08 A → 1.80 A", "cat": "base"}, {"src": "./charts_keynote/chart4_precharge_and_balancing.png", "cap": "FIG 07 · 未預充電開機 200% 過壓風險與 8 ms 自然均壓收斂 — 嚴禁 C_fly = 0 V 硬開機；120 V 失衡於 8 ms 自然收斂至 199.85 V", "cat": "base"}, {"src": "./charts_keynote/chart5_pfc_ithd_improvement.png", "cap": "FIG 08 · 伺服器圖騰柱 PFC 輕載過零畸變與虛擬 Cx 改善頻譜 — 理想電網 20% 載基準 iTHD 11.80% → 0.39%，PF 0.9644 → 0.99993", "cat": "base"}];
+      var STRICT_LIM = { "5": 8.5, "10": 7.5, "20": 5.0, "50": 3.5, "100": 3.5 };
+      var STAGE_META = [
+        ["S1_input_EMI_relays", "S1 輸入 EMI 與繼電器", "#64748B"],
+        ["S2_3LFC_TP_PFC", "S2 3-Level Flying Cap PFC", "#00B0B9"],
+        ["S3_active_holdup_buffer", "S3 主動維持緩衝（待機）", "#007E85"],
+        ["S4_LLC_matrix_SR", "S4 350 kHz 雙相矩陣 LLC + SR", "#0B1F3A"],
+        ["S5_output_ORing", "S5 54 V 輸出 ORing 與匯流排", "#0284C7"],
+        ["S6_aux_mcu_fan", "S6 雙 MCU、風扇與輔助電源", "#475569"]
+      ];
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function fmtPf(v) { return v >= 0.99995 ? ">0.9999" : v.toFixed(4); }
+
+      // Clear any legacy dark-mode cache so paper stays crisp White
+      try {
+        window.localStorage.removeItem("fc_portal_theme_v1");
+        window.localStorage.removeItem("fc_part2_ruby_theme_v1");
+        window.localStorage.removeItem("fc_report_theme_v1");
+      } catch (e) {}
+
+      // Dynamic Counts
+      document.getElementById("cnt-cat-all").textContent = String(CATALOG.length);
+      document.getElementById("cnt-gal-all").textContent = String(GALLERY.length);
+      document.getElementById("cnt-gal-ruby").textContent = String(GALLERY.filter(function (g) { return g.cat === "ruby"; }).length);
+      document.getElementById("cnt-gal-base").textContent = String(GALLERY.filter(function (g) { return g.cat === "base"; }).length);
+
+      // 1. Course Progress Sync
+      function syncCourseProgress() {
+        var p1 = 0, p2 = 0;
+        try { var r1 = window.localStorage.getItem("fcml_course_done"); if (r1) { var m1 = JSON.parse(r1); ["l1","l2","l3","l4","l5"].forEach(function (k) { if (m1 && m1[k]) p1++; }); } } catch (e) {}
+        try { var r2 = window.localStorage.getItem("fc_part2_ruby_progress_v1"); if (r2) { var m2 = JSON.parse(r2); ["l6","l7","l8","l9","l10"].forEach(function (k) { if (m2 && m2[k]) p2++; }); } } catch (e) {}
+        var tot = p1 + p2;
+        document.getElementById("prog-pct").textContent = tot + " / 10";
+        document.getElementById("prog-bar").style.width = (tot * 10) + "%";
+        document.getElementById("p1-lbl").textContent = p1 + "/5";
+        document.getElementById("p2-lbl").textContent = p2 + "/5";
+      }
+      syncCourseProgress();
+      window.addEventListener("focus", syncCourseProgress);
+      window.addEventListener("storage", syncCourseProgress);
+
+      // 2. Module Stage Filter
+      document.querySelectorAll("[data-stage]").forEach(function (btn) {
+        if (btn.tagName !== "BUTTON") return;
+        btn.addEventListener("click", function () {
+          var st = btn.getAttribute("data-stage");
+          document.querySelectorAll("button[data-stage]").forEach(function (b) {
+            var on = (b === btn); b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          document.querySelectorAll("#mod-table tbody tr").forEach(function (tr) {
+            tr.classList.toggle("hidden-row", !(st === "all" || tr.getAttribute("data-stage") === st));
+          });
+        });
+      });
+
+      // 3. Telemetry Table & 6-Stage Breakdown
+      var curLine = "230VAC_50Hz", curCorner = "wc", curLoad = "50";
+      function renderTelemetry() {
+        var lineData = TELEMETRY[curLine];
+        var tbody = document.getElementById("score-tbody");
+        tbody.innerHTML = ["5", "10", "20", "50", "100"].map(function (ld) {
+          var d = lineData[ld];
+          var eff = curCorner === "wc" ? d.wc_eff : d.typ_eff;
+          var loss = curCorner === "wc" ? d.wc_loss : d.typ_loss;
+          var limOp = (ld === "5" || ld === "10") ? "≤" : "&lt;";
+          var isSel = ld === curLoad;
+          return '<tr tabindex="0" role="button" aria-selected="' + (isSel ? "true" : "false") + '" data-load="' + ld + '" class="click-row' + (isSel ? " active-row" : "") + '">' +
+            '<td class="mono"><strong>' + ld + '%</strong> (' + d.pout_W + 'W)' + (ld === "50" ? ' [PEAK]' : '') + '</td>' +
+            '<td class="mono">≥ ' + d.ruby_lim.toFixed(1) + '%</td>' +
+            '<td class="mono"><strong style="color:var(--accent-dark);">' + eff.toFixed(3) + '%</strong> (' + loss.toFixed(2) + ' W)</td>' +
+            '<td class="mono">' + d.ithd_before.toFixed(2) + '% → <strong>' + d.ithd_after.toFixed(2) + '%</strong></td>' +
+            '<td class="mono">' + limOp + ' ' + d.mcrps_lim.toFixed(1) + '% / ≤ ' + STRICT_LIM[ld].toFixed(1) + '%</td>' +
+            '<td class="mono">' + esc(fmtPf(d.bench_pf_after)) + '</td>' +
+          '</tr>';
+        }).join("");
+
+        tbody.querySelectorAll("tr").forEach(function (tr) {
+          function sel() { curLoad = tr.getAttribute("data-load"); renderTelemetry(); }
+          tr.addEventListener("click", sel);
+          tr.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel(); } });
+        });
+
+        var d = lineData[curLoad];
+        var eff = curCorner === "wc" ? d.wc_eff : d.typ_eff;
+        var loss = curCorner === "wc" ? d.wc_loss : d.typ_loss;
+        var stages = curCorner === "wc" ? d.wc_stages : d.typ_stages;
+        document.getElementById("panel-load-title").textContent = curLoad + "% 負載（" + d.pout_W + " W）六級損耗";
+        document.getElementById("panel-corner-tag").textContent = (curLine === "230VAC_50Hz" ? "230V" : "277V") + " · " + (curCorner === "wc" ? "WC" : "Typ");
+        document.getElementById("d-eff").textContent = eff.toFixed(3) + "%";
+        document.getElementById("d-eff-m").textContent = "高於 Ruby +" + (eff - d.ruby_lim).toFixed(3) + "%";
+        document.getElementById("d-loss").textContent = loss.toFixed(2) + " W";
+        document.getElementById("d-loss-s").textContent = "54 V 輸出 " + d.pout_W + " W";
+        document.getElementById("d-ithd").textContent = d.ithd_after.toFixed(2) + "%";
+        document.getElementById("d-ithd-s").textContent = "補償前 " + d.ithd_before.toFixed(2) + "%";
+        document.getElementById("d-pf").textContent = fmtPf(d.bench_pf_after);
+        document.getElementById("d-pf-s").textContent = "補償前 " + d.bench_pf_before.toFixed(4);
+        document.getElementById("d-mode").textContent = "運轉策略：" + d.mode;
+
+        var maxW = Math.max.apply(null, STAGE_META.map(function (m) { return stages[m[0]] || 0; })) || 1;
+        document.getElementById("stage-bars").innerHTML = STAGE_META.map(function (m) {
+          var val = stages[m[0]] || 0, pct = Math.max(2, (val / maxW) * 100), share = loss > 0 ? (val / loss) * 100 : 0;
+          return '<div class="bar-row"><div class="bar-top"><span>' + esc(m[1]) + '</span><span class="mono"><strong>' + val.toFixed(2) + ' W</strong> (' + share.toFixed(1) + '%)</span></div><div class="bar-bg"><div class="bar-fg" style="width:' + pct.toFixed(1) + '%;background:' + m[2] + ';"></div></div></div>';
+        }).join("");
+      }
+      document.querySelectorAll("[data-line]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          curLine = b.getAttribute("data-line");
+          document.querySelectorAll("[data-line]").forEach(function (x) { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          renderTelemetry();
+        });
+      });
+      document.querySelectorAll("[data-corner]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          curCorner = b.getAttribute("data-corner");
+          document.querySelectorAll("[data-corner]").forEach(function (x) { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          renderTelemetry();
+        });
+      });
+      renderTelemetry();
+
+      // 4. Figures Gallery & Filter-Aware Lightbox
+      var galGrid = document.getElementById("gal-grid"), curGalCat = "all";
+      galGrid.innerHTML = GALLERY.map(function (g, idx) {
+        var head = (g.cap.split(" — ")[0] || ""), title = head.replace(/^FIG \d+ · /, ""), figId = "FIG. 0" + (idx + 1);
+        return '<div class="fig-plate" role="button" tabindex="0" data-gcat="' + esc(g.cat) + '" data-gidx="' + idx + '" aria-label="放大 ' + esc(figId + " " + title) + '">' +
+          '<div class="fig-img-wrap"><img src="' + esc(g.src) + '" alt="' + esc(title) + '" loading="lazy" /></div>' +
+          '<div class="fig-cap"><div class="fig-no">' + esc(figId) + '</div><h4>' + esc(title) + '</h4></div>' +
+        '</div>';
+      }).join("");
+
+      function visGal() {
+        var out = [];
+        for (var i = 0; i < GALLERY.length; i++) if (curGalCat === "all" || GALLERY[i].cat === curGalCat) out.push(i);
+        return out;
+      }
+      document.querySelectorAll("button[data-gcat]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          curGalCat = btn.getAttribute("data-gcat");
+          document.querySelectorAll("button[data-gcat]").forEach(function (b) { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+          galGrid.querySelectorAll(".fig-plate").forEach(function (c) { c.classList.toggle("hidden-row", !(curGalCat === "all" || c.getAttribute("data-gcat") === curGalCat)); });
+        });
+      });
+
+      var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lightbox-img"),
+          lbCap = document.getElementById("lightbox-cap"), lbCnt = document.getElementById("lb-counter"),
+          lbCloseBtn = document.getElementById("lb-close"), lbPos = 0, lbReturn = null;
+      function showLb(pos) {
+        var vis = visGal(); if (!vis.length) return;
+        lbPos = (pos + vis.length) % vis.length;
+        var g = GALLERY[vis[lbPos]];
+        lbImg.src = g.src; lbImg.alt = g.cap; lbCap.textContent = g.cap; lbCnt.textContent = (lbPos + 1) + " / " + vis.length;
+      }
+      function openLb(gidx, el) {
+        var vis = visGal(), pos = vis.indexOf(gidx);
+        lbReturn = el || null; showLb(pos >= 0 ? pos : 0); lb.classList.add("open");
+        if (lbCloseBtn && lbCloseBtn.focus) lbCloseBtn.focus();
+      }
+      function closeLb() { lb.classList.remove("open"); if (lbReturn && lbReturn.focus) lbReturn.focus(); }
+      galGrid.querySelectorAll(".fig-plate").forEach(function (c) {
+        function trig() { openLb(parseInt(c.getAttribute("data-gidx"), 10), c); }
+        c.addEventListener("click", trig);
+        c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); trig(); } });
+      });
+      document.getElementById("lb-prev").addEventListener("click", function () { showLb(lbPos - 1); });
+      document.getElementById("lb-next").addEventListener("click", function () { showLb(lbPos + 1); });
+      lbCloseBtn.addEventListener("click", closeLb);
+      lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
+      document.addEventListener("keydown", function (e) {
+        if (!lb.classList.contains("open")) return;
+        if (e.key === "Escape") closeLb();
+        else if (e.key === "ArrowLeft") showLb(lbPos - 1);
+        else if (e.key === "ArrowRight") showLb(lbPos + 1);
+      });
+
+      // 5. Repository Index Table & Tree Toggle (XSS-safe)
+      var curFmt = "all", curQ = "";
+      function renderRepo() {
+        var q = curQ.trim().toLowerCase();
+        var items = CATALOG.filter(function (it) {
+          if (curFmt !== "all" && it.fmt !== curFmt) return false;
+          if (!q) return true;
+          return (it.name + " " + it.rel + " " + it.badge + " " + it.desc).toLowerCase().indexOf(q) !== -1;
+        });
+        var tb = document.getElementById("repo-tbody");
+        if (!items.length) {
+          tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);padding:20px;">找不到符合「' + esc(curQ.trim()) + '」的檔案。</td></tr>';
+          return;
+        }
+        tb.innerHTML = items.map(function (it) {
+          return '<tr><td class="mono" style="font-size:11.5px;font-weight:700;">' + esc(it.badge) + '</td>' +
+            '<td class="mono" style="font-size:12px;"><a href="' + esc(it.path) + '">' + esc(it.rel) + '</a></td>' +
+            '<td style="font-size:12.5px;color:var(--ink-2);">' + esc(it.desc) + '</td>' +
+            '<td class="mono" style="text-align:right;font-size:11.5px;color:var(--ink-muted);">' + esc(it.size) + '</td></tr>';
+        }).join("");
+      }
+      document.getElementById("file-search").addEventListener("input", function (e) { curQ = e.target.value || ""; renderRepo(); });
+      document.querySelectorAll("#fmt-filters button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          curFmt = b.getAttribute("data-fmt");
+          document.querySelectorAll("#fmt-filters button").forEach(function (x) { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          renderRepo();
+        });
+      });
+      document.querySelectorAll("[data-rview]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var v = b.getAttribute("data-rview");
+          document.querySelectorAll("[data-rview]").forEach(function (x) { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          document.getElementById("repo-list-wrap").style.display = (v === "list") ? "block" : "none";
+          document.getElementById("repo-tree-wrap").classList.toggle("active", v === "tree");
+        });
+      });
+      renderRepo();
+
+      // 6. Copy CLI with file:// fallback
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        var timer = 0;
+        btn.addEventListener("click", function () {
+          var cmd = btn.getAttribute("data-cmd") || "";
+          var done = function (ok) {
+            btn.textContent = ok ? "COPIED" : "FAIL";
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(function () { btn.textContent = "COPY"; }, 1200);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd).then(function () { done(true); }, function () { done(false); });
+          } else {
+            try {
+              var ta = document.createElement("textarea"); ta.value = cmd; ta.style.position = "fixed"; ta.style.opacity = "0";
+              document.body.appendChild(ta); ta.select(); var ok = document.execCommand && document.execCommand("copy");
+              document.body.removeChild(ta); done(!!ok);
+            } catch (e) { done(false); }
+          }
+        });
+      });
+
+      // 7. rAF-Throttled Scroll Progress & Sidebar TOC Spy
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link"));
+      var secs = tocLinks.map(function (a) { return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
+      var scrollFill = document.getElementById("scroll-fill"), ticking = false;
+      function updateScroll() {
+        ticking = false;
+        var y = window.scrollY || window.pageYOffset || 0;
+        var h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollFill.style.width = Math.min(100, (y / h) * 100).toFixed(1) + "%";
+        var cur = secs[0];
+        for (var i = 0; i < secs.length; i++) if (secs[i].getBoundingClientRect().top <= 120) cur = secs[i];
+        if (cur) tocLinks.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === "#" + cur.id); });
+      }
+      window.addEventListener("scroll", function () {
+        if (!ticking) { ticking = true; (window.requestAnimationFrame || function (f) { f(); })(updateScroll); }
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

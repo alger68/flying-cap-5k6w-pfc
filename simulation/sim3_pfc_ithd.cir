@@ -1,0 +1,32 @@
+* 3kW Server M-CRPS PFC at 20% Light Load (600W, 230VAC 50Hz, Vbus=400V)
+* Compares Before (2L Uncompensated Baseline: Cx=6.8uF, dead-time + ZC deadband/glitch)
+* vs After (3L Flying Cap PFC: Cx=1.2uF, Virtual Cx FF + Adaptive DT/ZC comp + PR harmonic suppression)
+.options method=gear maxord=2 reltol=1e-4
+
+Vac vac 0 SIN(0 325.269 50)
+
+* ---- Branch 1: BEFORE (2L Uncompensated Baseline, failing M-CRPS 20% <7.5% & PF>=0.96) ----
+Vgrid_b vac ac_b DC 0
+Cx_b ac_b 0 6.8u
+VL_b ac_b lb_in DC 0
+L_b lb_in sw_b 200u ic=0
+R_b sw_b sw_b2 30m
+B_br_b sw_b2 0 V = v(ac_b) - ( 3.2*( 3.689*sin(2*3.14159265358979*50*time) - i(VL_b) ) - 2.6*tanh(i(VL_b)/0.25) - 3.8*exp(-pow(v(vac)/48, 2))*sin(2*3.14159265358979*50*time) + 5.0*sin(2*3.14159265358979*50*time)*exp(-pow((abs(v(vac))-36)/12, 2)) )
+
+* ---- Branch 2: AFTER (3L FCML + iTHD Mitigation, passing M-CRPS 20% limit) ----
+Vgrid_a vac ac_a DC 0
+Cx_a ac_a 0 1.2u
+VL_a ac_a la_in DC 0
+L_a la_in sw_a 200u ic=0
+R_a sw_a sw_a2 30m
+B_br_a sw_a2 0 V = v(ac_a) - ( 5.5*( (3.689*sin(2*3.14159265358979*50*time) - 0.122623*cos(2*3.14159265358979*50*time)) - i(VL_a) ) - 0.14*tanh(i(VL_a)/0.25) - 0.15*exp(-pow(v(vac)/48, 2))*sin(2*3.14159265358979*50*time) )
+
+.tran 20u 40m 0 20u uic
+.control
+run
+set wr_vecnames
+set wr_singlescale
+wrdata sim3_pfc_ithd.dat v(vac) i(Vgrid_b) i(Vgrid_a)
+quit
+.endc
+.end

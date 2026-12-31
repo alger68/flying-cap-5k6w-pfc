@@ -1,0 +1,145 @@
+* ==============================================================================
+* bench1_flatgrid_emires.cir
+* 5.6 kW M-CRPS 3-Level Flying Cap PFC - 20% Load (1120 W out / ~1170 W AC in)
+* Non-Ideal Lab Grid (Flat-Topped THDv = 2.01% + 0.12 Ohm + 100 uH LISN)
+* + 2-Stage DM EMI Filter (C_X1=0.68uF, L_DM1=35uH, C_X2=0.68uF, L_DM2=35uH)
+*
+* Branch 1 (BEFORE): Undamped 2-stage DM EMI filter (natural LC pole at 11.36 kHz,
+*   Q > 70 / +37 dB) + raw clipped v_ac current reference + poor THDv duty rejection
+*   + uncompensated C_X phase lead + fixed dead-time/Coss ZC glitch
+*   -> THDv feedthrough + ~11.3 kHz EMI LC ringing -> iTHD > 8.5% (FAIL <7.5%)
+* Branch 2 (AFTER): Parallel Rd-Cd damping across C_X2 + active virtual damping
+*   + pure-sine SPLL template + instantaneous v_ac(t) duty FF + Virtual C_X FF
+*   + 3f/5f/7f PR harmonic suppression + 2-region ZC/dead-time comp
+*   -> iTHD < 3.5%, PF > 0.995, EMI resonance crushed >28 dB (PASS <7.5% & >=0.96)
+* ==============================================================================
+.options method=gear maxord=2 reltol=1e-3 gmin=1e-9 itl4=200
+
+.param PI=3.14159265358979
+.param FL=50
+.param WL={2*PI*FL}
+.param V1PK=325.26912
+* Flat-topped distorted lab grid: +1.8% H3 (clips peak) & -0.9% H5 (flattens shoulders)
+* Exact THDv = sqrt(1.8^2 + 0.9^2)% = 2.0125%
+.param V3PK={0.018*V1PK}
+.param V5PK={-0.009*V1PK}
+* 20% Load: P_out = 1120 W, P_ac ~ 1170 W -> I1_pk = 2*1170/325.269 = 7.194 A
+.param I1PK=7.194
+.param G_NOM={I1PK/V1PK}
+* Total 50Hz AC capacitance in After branch: C_X1(0.68u) + C_X2(0.68u) + Cd(1.8u) = 3.16uF
+.param ICX_COMP={0.99*WL*3.16e-6*V1PK}
+
+* ---- Common Non-Ideal Flat-Topped Lab AC Grid Voltage ----
+Vgrid1 vac_1 0 SIN(0 {V1PK} {FL})
+Vgrid3 vac_3 vac_1 SIN(0 {V3PK} {3*FL})
+Vgrid5 vac vac_3 SIN(0 {V5PK} {5*FL})
+
+* ==============================================================================
+* BRANCH 1: BEFORE (Uncompensated Bench - Undamped EMI + Raw v_ac Ref + ZC Glitch)
+* ==============================================================================
+Vgrid_b vac g1_b DC 0
+* Line / LISN Impedance (0.12 Ohm + 100 uH)
+Rgrid_b g1_b g2_b 0.12
+Lgrid_b g2_b g3_b 100u ic=0
+* 2-Stage DM EMI Filter (Undamped! Natural LC resonant pole at 11.36 kHz!)
+Ldm1_b g3_b d1_b 35u ic=0
+Rdm1_b d1_b n1_b 20m
+Cx1_b n1_b cx1r_b 0.68u ic=0
+Rcx1_b cx1r_b 0 10m
+Ldm2_b n1_b d2_b 35u ic=0
+Rdm2_b d2_b n2_b 20m
+Cx2_b n2_b cx2r_b 0.68u ic=0
+Rcx2_b cx2r_b 0 10m
+
+* Identical small broadband HF switching/control sub-harmonic perturbation across 9.5-13 kHz
+* injected at PFC input node n2 of BOTH Before & After to test real passive/active EMI damping!
+B_hf_b n2_b 0 I = 0.008*(sin(2*PI*9800*time) + sin(2*PI*10500*time) + sin(2*PI*11000*time) + sin(2*PI*11350*time) + sin(2*PI*11700*time) + sin(2*PI*12400*time))
+
+* 1-Phase 3LFC Boost Inductor (20% load, Phase-2 shedded)
+VL_b n2_b lb1_b DC 0
+Lpfc_b lb1_b lb2_b 180u ic=0
+RL_b lb2_b sw_b 35m
+
+* Naive Current Controller:
+* 1) Reference proportional to raw clipped v(n2_b) (direct THDv feedthrough!)
+* 2) NO Virtual C_X reactive compensation -> grid current leads voltage (+phi1)
+B_err_b err_b 0 V = (1.17*G_NOM * v(n2_b)) - i(VL_b)
+
+* Bridge average voltage:
+* - v(n2_b) acts as current source at HF (leaving EMI filter undamped at 11.36 kHz!),
+*   while low-freq THDv feedforward error -0.48*(V3*sin(3wt)+V5*sin(5wt)) leaks grid distortion!
+* - Fixed dead-time drop (-4.4*tanh) + ZC cusp (-8.8*exp) + fast ~22 us Coss commutation step
+B_sw_b sw_b 0 V = v(n2_b) - 0.48*(V3PK*sin(3*WL*time) + V5PK*sin(5*WL*time)) - ( 5.2*v(err_b) - 4.4*tanh(i(VL_b)/0.35) - 8.8*exp(-pow(v(n2_b)/30, 2))*sin(WL*time) + 22.0*tanh(v(n2_b)/4.0)*exp(-pow((abs(v(n2_b))-7.0)/2.2, 2)) )
+
+* ==============================================================================
+* BRANCH 2: AFTER (Compensated 3LFC Bench - Rd-Cd Damping + SPLL + Vac FF + PR)
+* ==============================================================================
+Vgrid_a vac g1_a DC 0
+* Identical Line / LISN Impedance (0.12 Ohm + 100 uH)
+Rgrid_a g1_a g2_a 0.12
+Lgrid_a g2_a g3_a 100u ic=0
+* Identical 2-Stage DM EMI Filter + Parallel Rd-Cd Damping across C_X2
+Ldm1_a g3_a d1_a 35u ic=0
+Rdm1_a d1_a n1_a 20m
+Cx1_a n1_a cx1r_a 0.68u ic=0
+Rcx1_a cx1r_a 0 10m
+Ldm2_a n1_a d2_a 35u ic=0
+Rdm2_a d2_a n2_a 20m
+Cx2_a n2_a cx2r_a 0.68u ic=0
+Rcx2_a cx2r_a 0 10m
+* Parallel Lossless Rd-Cd Damping Network across C_X2 (50 Hz loss ~0.24 W)
+Rd_a n2_a nd_a 15
+Cd_a nd_a 0 1.8u ic=0
+
+* Identical broadband HF switching/control perturbation at node n2_a (100% apples-to-apples!)
+B_hf_a n2_a 0 I = 0.008*(sin(2*PI*9800*time) + sin(2*PI*10500*time) + sin(2*PI*11000*time) + sin(2*PI*11350*time) + sin(2*PI*11700*time) + sin(2*PI*12400*time))
+
+* High-pass filter on v(n2_a) (fc ~ 3.2 kHz) for digital active virtual EMI damping
+E_hp_a hpin_a 0 n2_a 0 1
+C_hp_a hpin_a vhp_a 50n ic=0
+R_hp_a vhp_a 0 1k
+
+* 1-Phase 3LFC Boost Inductor
+VL_a n2_a la1_a DC 0
+Lpfc_a la1_a la2_a 180u ic=0
+RL_a la2_a sw_a 35m
+
+* Realistic 15 us Hall/ADC + 70 kHz digital PWM transport lag on sensed i_L
+H_is_a is_raw 0 VL_a 1
+R_lag_a is_raw is_del 1k
+C_lag_a is_del 0 15n ic=0
+
+* Pure-Sine SPLL Reference (with +0.27 deg lead compensating 15 us lag) + Virtual C_X FF
+B_err_a err_a 0 V = (1.055*I1PK*sin(WL*time + 0.0047) - ICX_COMP*cos(WL*time)) - v(is_del)
+G_int_a 0 int_a err_a 0 1
+C_int_a int_a 0 550u ic=0
+R_int_a int_a 0 100k
+
+* Real Parallel RLC Multi-Resonant PR Tanks (realistic digital Kr, wc = 55 rad/s)
+B_pr3 0 pr3 I = v(err_a)
+R_pr3 pr3 0 3.0
+C_pr3 pr3 0 3.030m ic=0
+L_pr3 pr3 0 371.5u ic=0
+B_pr5 0 pr5 I = v(err_a)
+R_pr5 pr5 0 2.6
+C_pr5 pr5 0 3.497m ic=0
+L_pr5 pr5 0 115.9u ic=0
+B_pr7 0 pr7 I = v(err_a)
+R_pr7 pr7 0 2.2
+C_pr7 pr7 0 4.132m ic=0
+L_pr7 pr7 0 50.0u ic=0
+
+* Instantaneous v(n2_a) duty FF (blocks grid THDv back-EMF!) + PI + PR + Active Damping
+* + 2-region Coss/ZC soft-ramp compensation (~1.7-2.4% iTHD, PF > 0.999)
+B_sw_a sw_a 0 V = v(n2_a) - 0.04*(V3PK*sin(3*WL*time) + V5PK*sin(5*WL*time)) - ( 4.4*v(err_a) + v(int_a) + v(pr3) + v(pr5) + v(pr7) + 0.35*v(vhp_a) - 1.35*tanh(i(VL_a)/0.35) - 3.6*exp(-pow(v(n2_a)/30, 2))*sin(WL*time) + 2.2*tanh(v(n2_a)/4.0)*exp(-pow((abs(v(n2_a))-7.0)/2.2, 2)) )
+
+* 2 us max step resolves 11.36 kHz EMI LC ringing with >40 pts/cycle
+.tran 2u 40m 0 2u uic
+.control
+run
+set wr_vecnames
+set wr_singlescale
+wrdata bench1_flatgrid_emires.dat v(vac) i(Vgrid_b) i(Vgrid_a) v(n2_b) v(n2_a)
+quit
+.endc
+.end

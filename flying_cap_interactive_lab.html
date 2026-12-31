@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flying Cap（飛跨電容）2L / 3L / N-Level 暨 iTHD 互動教學實驗室</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Helvetica Neue", sans-serif; line-height: 1.5; }
+    button { font: inherit; color: inherit; cursor: pointer; background: transparent; border: 0; }
+    h1, h2, h3, p, ul { margin: 0; }
+    a { color: inherit; }
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --accent: #d97706;
+      --success: #16a34a;
+      --warning: #ca8a04;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #16a34a;
+      --chart-3: #d97706;
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+    .anim-flow { stroke-dasharray: 8 6; animation: flowDash 0.85s linear infinite; }
+    input[type="range"] { accent-color: var(--primary); }
+    /* Self-contained offline utility styles (zero external CDN) */
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-baseline { align-items: baseline; }
+    .justify-between { justify-content: space-between; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[480px\] { min-width: 480px; }
+    .w-full { width: 100%; }
+    .h-auto { height: auto; }
+    .h-full { height: 100%; }
+    .h-2 { height: 0.5rem; }
+    .h-\[200px\] { height: 200px; }
+    .h-\[240px\] { height: 240px; }
+    .h-\[270px\] { height: 270px; }
+    .max-w-7xl { max-width: 80rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .ml-auto { margin-left: auto; }
+    .mr-1 { margin-right: 0.25rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pl-4 { padding-left: 1rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--success\)\] { border-color: var(--success); }
+    .border-\[var\(--warning\)\] { border-color: var(--warning); }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--border\)\] { background-color: var(--border); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--content\)\] { background-color: var(--content); }
+    .bg-\[var\(--error\)\] { background-color: var(--error); }
+    .bg-\[var\(--muted-foreground\)\] { background-color: var(--muted-foreground); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--success\)\] { background-color: var(--success); }
+    .text-\[var\(--accent\)\] { color: var(--accent); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary\)\] { color: var(--primary); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--success\)\] { color: var(--success); }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .leading-relaxed { line-height: 1.625; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .list-disc { list-style-type: disc; }
+    .transition-colors { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+    @media (min-width: 640px) {
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:justify-between { justify-content: space-between; }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-7xl mx-auto space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="./index.html" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" style="text-decoration:none;">← 返回專案總頁</a>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">伺服器 / 高壓電源實驗室</span>
+          <span class="text-xs text-[var(--muted-foreground)]">48V Hybrid · 400V M-CRPS PFC · 800V 3L/N-L FCML</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Flying Cap（飛跨電容）互動原理與 iTHD 改善實驗室</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">逐步觀察 3-Level 電流路徑與自然均壓、量化比較 2L/3L/N-L 伏秒積縮放、即時模擬伺服器 PFC 諧波惡化與改善效果。</p>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)] shrink-0 bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2">
+        依據：TI PMP41166 / TIDA-010957 / SDAA195 · IEEE TPEL (2008, 2019) · OCP M-CRPS
+      </div>
+    </header>
+
+    <!-- Tab Bar -->
+    <nav class="flex overflow-x-auto whitespace-nowrap gap-2 pb-1 border-b border-[var(--border)]" role="tablist">
+      <button data-tab="tab1" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]">1. 3-Level 動作原理動畫</button>
+      <button data-tab="tab2" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]">2. 2L / 3L / N-Level 量化對比</button>
+      <button data-tab="tab3" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]">3. 伺服器 PFC iTHD 模擬器</button>
+      <button data-tab="tab4" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]">4. MLCC 選型與 iTHD 除錯</button>
+    </nav>
+
+    <!-- ==================== TAB 1: 3-Level Principle Animator ==================== -->
+    <section id="tab1" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- SVG Schematic Panel -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">三電平飛跨電容（3-Level FCML）動態換流圖</h2>
+            <div class="flex items-center gap-2">
+              <button id="t1-mode-low" class="px-2.5 py-1 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">D &lt; 0.5 (例如 0.35)</button>
+              <button id="t1-mode-high" class="px-2.5 py-1 rounded text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]">D &gt; 0.5 (例如 0.65)</button>
+            </div>
+          </div>
+
+          <div class="w-full overflow-x-auto bg-[var(--content)] border border-[var(--border)] rounded-lg p-2">
+            <svg id="t1-svg" viewBox="0 0 680 390" class="w-full h-auto min-w-[480px]">
+              <!-- Bus Rails -->
+              <line x1="60" y1="36" x2="310" y2="36" stroke="var(--error)" stroke-width="3" />
+              <text x="20" y="40" fill="var(--error)" font-size="12" font-weight="700">V_bus</text>
+              <line x1="60" y1="354" x2="620" y2="354" stroke="var(--muted-foreground)" stroke-width="3" />
+              <text x="20" y="358" fill="var(--muted-foreground)" font-size="12" font-weight="700">GND</text>
+
+              <!-- DC Link Caps -->
+              <line x1="80" y1="36" x2="80" y2="175" stroke="var(--border)" stroke-width="2" />
+              <line x1="64" y1="175" x2="96" y2="175" stroke="var(--foreground)" stroke-width="3" />
+              <line x1="64" y1="185" x2="96" y2="185" stroke="var(--foreground)" stroke-width="3" />
+              <line x1="80" y1="185" x2="80" y2="354" stroke="var(--border)" stroke-width="2" />
+              <text x="48" y="210" fill="var(--muted-foreground)" font-size="12">C_bus</text>
+
+              <!-- Main Vertical Spine (Switches S1..S4) -->
+              <line x1="190" y1="36" x2="190" y2="62" stroke="var(--border)" stroke-width="2.5" />
+              <line x1="190" y1="106" x2="190" y2="132" stroke="var(--border)" stroke-width="2.5" />
+              <line x1="190" y1="176" x2="190" y2="214" stroke="var(--border)" stroke-width="2.5" />
+              <line x1="190" y1="258" x2="190" y2="284" stroke="var(--border)" stroke-width="2.5" />
+              <line x1="190" y1="328" x2="190" y2="354" stroke="var(--border)" stroke-width="2.5" />
+
+              <!-- Node A (S1-S2 midpoint) & Node B (S3-S4 midpoint) to C_fly -->
+              <circle cx="190" cy="119" r="4" fill="var(--primary)" />
+              <line x1="190" y1="119" x2="320" y2="119" stroke="var(--border)" stroke-width="2.5" />
+              <line x1="320" y1="119" x2="320" y2="175" stroke="var(--border)" stroke-width="2.5" />
+
+              <circle cx="190" cy="271" r="4" fill="var(--primary)" />
+              <line x1="190" y1="271" x2="320" y2="271" stroke="var(--border)" stroke-width="2.5" />
+              <line x1="320" y1="271" x2="320" y2="215" stroke="var(--border)" stroke-width="2.5" />
+
+              <!-- C_fly Component & Water Tank Gauge -->
+              <rect x="282" y="160" width="128" height="72" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+              <line x1="302" y1="188" x2="338" y2="188" stroke="var(--primary)" stroke-width="3.5" />
+              <line x1="302" y1="200" x2="338" y2="200" stroke="var(--primary)" stroke-width="3.5" />
+              <text x="292" y="177" fill="var(--primary)" font-size="12" font-weight="700">+ C_fly</text>
+              <text x="292" y="220" fill="var(--muted-foreground)" font-size="12">-</text>
+              <!-- Gauge Bar -->
+              <rect x="352" y="172" width="16" height="48" rx="3" fill="var(--content)" stroke="var(--border)" />
+              <rect id="t1-cfly-fill" x="354" y="194" width="12" height="24" rx="2" fill="var(--success)" />
+              <text id="t1-cfly-label" x="374" y="192" fill="var(--foreground)" font-size="12" font-weight="700">V_bus/2</text>
+              <text id="t1-cfly-state" x="374" y="210" fill="var(--muted-foreground)" font-size="12">待命中</text>
+
+              <!-- V_SW Node & Output Inductor -->
+              <circle cx="190" cy="195" r="5" fill="var(--accent)" />
+              <line x1="190" y1="195" x2="245" y2="195" stroke="var(--border)" stroke-width="2.5" />
+              <line x1="245" y1="195" x2="245" y2="296" stroke="var(--border)" stroke-width="2.5" />
+              <line x1="245" y1="296" x2="430" y2="296" stroke="var(--border)" stroke-width="2.5" />
+              <rect x="430" y="280" width="84" height="32" rx="6" fill="var(--card)" stroke="var(--foreground)" stroke-width="2" />
+              <text x="444" y="300" fill="var(--foreground)" font-size="12" font-weight="700">電感 L</text>
+              <line x1="514" y1="296" x2="575" y2="296" stroke="var(--border)" stroke-width="2.5" />
+              <!-- Output Load / Cap -->
+              <rect x="548" y="274" width="96" height="44" rx="6" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="562" y="294" fill="var(--foreground)" font-size="12" font-weight="700">V_out / 負載</text>
+              <text x="564" y="310" fill="var(--muted-foreground)" font-size="12">I_L &gt; 0 →</text>
+              <line x1="596" y1="318" x2="596" y2="354" stroke="var(--border)" stroke-width="2" />
+
+              <!-- V_SW Readout Badge -->
+              <rect x="198" y="170" width="76" height="22" rx="5" fill="var(--card)" stroke="var(--border)" />
+              <text id="t1-vsw-badge" x="205" y="185" fill="var(--foreground)" font-size="12" font-weight="700">V_SW = 0</text>
+
+              <!-- Dynamic Animated Current Path (updated via JS) -->
+              <path id="t1-flow-path" d="" fill="none" stroke="var(--primary)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" class="anim-flow" />
+
+              <!-- Switch Boxes S1..S4 (drawn on top of lines) -->
+              <g id="sw-box-1">
+                <rect x="150" y="62" width="80" height="44" rx="7" fill="var(--card)" stroke="var(--border)" stroke-width="2" />
+                <text x="160" y="81" fill="var(--foreground)" font-size="12" font-weight="700">S1</text>
+                <text id="sw-txt-1" x="184" y="81" fill="var(--muted-foreground)" font-size="12">OFF</text>
+                <text id="sw-v-1" x="160" y="98" fill="var(--muted-foreground)" font-size="12">V_bus/2</text>
+              </g>
+              <g id="sw-box-2">
+                <rect x="150" y="132" width="80" height="44" rx="7" fill="var(--card)" stroke="var(--border)" stroke-width="2" />
+                <text x="160" y="151" fill="var(--foreground)" font-size="12" font-weight="700">S2</text>
+                <text id="sw-txt-2" x="184" y="151" fill="var(--muted-foreground)" font-size="12">OFF</text>
+                <text id="sw-v-2" x="160" y="168" fill="var(--muted-foreground)" font-size="12">V_bus/2</text>
+              </g>
+              <g id="sw-box-3">
+                <rect x="150" y="214" width="80" height="44" rx="7" fill="var(--card)" stroke="var(--border)" stroke-width="2" />
+                <text x="160" y="233" fill="var(--foreground)" font-size="12" font-weight="700">S3</text>
+                <text id="sw-txt-3" x="184" y="233" fill="var(--muted-foreground)" font-size="12">ON</text>
+                <text id="sw-v-3" x="160" y="250" fill="var(--muted-foreground)" font-size="12">0 V</text>
+              </g>
+              <g id="sw-box-4">
+                <rect x="150" y="284" width="80" height="44" rx="7" fill="var(--card)" stroke="var(--border)" stroke-width="2" />
+                <text x="160" y="303" fill="var(--foreground)" font-size="12" font-weight="700">S4</text>
+                <text id="sw-txt-4" x="184" y="303" fill="var(--muted-foreground)" font-size="12">ON</text>
+                <text id="sw-v-4" x="160" y="320" fill="var(--muted-foreground)" font-size="12">0 V</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- State Selector & Play Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-state="0" class="t1-st-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)]">State 1: V_bus (S1,S2)</button>
+            <button data-state="1" class="t1-st-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)]">State 2: V_bus/2 充電 (S1,S3)</button>
+            <button data-state="2" class="t1-st-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)]">State 3: V_bus/2 放電 (S2,S4)</button>
+            <button data-state="3" class="t1-st-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)]">State 4: 0 V 續流 (S3,S4)</button>
+            <button id="t1-play-btn" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--success)] text-[var(--primary-foreground)]">▶ 自動播放 PS-PWM</button>
+          </div>
+        </div>
+
+        <!-- Explanation Column -->
+        <div class="lg:col-span-5 space-y-4 min-w-0">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="t1-title" class="text-sm font-bold text-[var(--primary)]">State 4：S3, S4 導通（續流 0 V）</h3>
+              <span id="t1-seq-pill" class="px-2 py-0.5 rounded text-xs bg-[var(--content)] border border-[var(--border)]">序列：4 → 2 → 4 → 3</span>
+            </div>
+            <p id="t1-desc" class="text-xs leading-relaxed text-[var(--foreground)]"></p>
+            <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="text-[var(--muted-foreground)]">V_SW 輸出電位</div>
+                <div id="t1-kpi-vsw" class="font-mono font-bold text-sm mt-0.5">0 V</div>
+              </div>
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="text-[var(--muted-foreground)]">關斷管承受耐壓</div>
+                <div class="font-mono font-bold text-sm mt-0.5 text-[var(--success)]">各承 V_bus / 2</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <h3 class="text-sm font-bold">為什麼 C_fly 會自動均壓在 V_bus / 2？</h3>
+            <p class="text-xs leading-relaxed text-[var(--muted-foreground)]">
+              在 180° 相移 PWM 下，每個週期內<strong>充電（State 2）</strong>與<strong>放電（State 3）</strong>的導通時間完全相等：
+            </p>
+            <ul class="text-xs space-y-1.5 text-[var(--foreground)] list-disc pl-4">
+              <li>若 V<sub>Cfly</sub> 不小心掉到低於 V<sub>bus</sub>/2：State 2 時 V<sub>SW</sub> = V<sub>bus</sub> - V<sub>Cfly</sub> 會變高，電感電流在充電期斜率變陡，充進的電荷自動比放電期多，把電壓推回 V<sub>bus</sub>/2。</li>
+              <li>同理，V<sub>Cfly</sub> 偏高時放電變多，自動拉回平衡——這就是<strong>自然均壓（Natural Balancing）</strong>。</li>
+              <li><strong>關鍵結論</strong>：每顆開關只需承受 V<sub>bus</sub>/2（例如 800 V 母線改用 650 V GaN），且電感看到的切換頻率變成 2·f<sub>sw</sub>！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 2L / 3L / N-Level Comparison ==================== -->
+    <section id="tab2" class="tab-panel hidden space-y-4">
+      <!-- Controls Card -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">選擇多電平級數 N（與傳統 2-Level 即時對比）</div>
+            <div class="flex flex-wrap gap-1.5" id="t2-level-btns">
+              <button data-n="2" class="n-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">2-Level</button>
+              <button data-n="3" class="n-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">3-Level (甜蜜點)</button>
+              <button data-n="4" class="n-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">4-Level</button>
+              <button data-n="5" class="n-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">5-Level</button>
+              <button data-n="6" class="n-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">6-Level</button>
+              <button data-n="7" class="n-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">7-Level</button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">伺服器 / 工業高壓預設</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-vbus="48" data-d="0.25" class="vbus-preset px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)]">48V 匯流排 (12V出)</button>
+              <button data-vbus="400" data-d="0.45" class="vbus-preset px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)]">400V M-CRPS PFC</button>
+              <button data-vbus="800" data-d="0.35" class="vbus-preset px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)]">800V 工業三相</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[var(--border)] text-xs">
+          <label class="flex flex-col gap-1.5">
+            <div class="flex justify-between"><span>母線電壓 V_bus</span><span id="t2-vbus-val" class="font-mono font-bold">400 V</span></div>
+            <input id="t2-vbus" type="range" min="48" max="900" step="2" value="400" class="w-full" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <div class="flex justify-between"><span>佔空比 Duty Cycle (D)</span><span id="t2-d-val" class="font-mono font-bold">0.35</span></div>
+            <input id="t2-d" type="range" min="0.05" max="0.95" step="0.01" value="0.35" class="w-full" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <div class="flex justify-between"><span>單管切換頻率 f_sw</span><span id="t2-fsw-val" class="font-mono font-bold">65 kHz</span></div>
+            <input id="t2-fsw" type="range" min="20" max="200" step="5" value="65" class="w-full" />
+          </label>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-[var(--muted-foreground)]">每橋臂開關數 2(N-1)</div>
+          <div id="t2-kpi-sw" class="text-base font-bold font-mono mt-1">4 顆</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">2-Level 為 2 顆</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-[var(--muted-foreground)]">飛跨電容數 (N-2)</div>
+          <div id="t2-kpi-cap" class="text-base font-bold font-mono mt-1">1 顆</div>
+          <div id="t2-kpi-capv" class="text-[var(--muted-foreground)] mt-0.5 truncate">200 V</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-[var(--muted-foreground)]">單開關耐壓 V_bus/(N-1)</div>
+          <div id="t2-kpi-vds" class="text-base font-bold font-mono mt-1 text-[var(--success)]">200 V</div>
+          <div id="t2-kpi-vds-pct" class="text-[var(--muted-foreground)] mt-0.5">較 2L 降為 50%</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-[var(--muted-foreground)]">等效電感頻率</div>
+          <div id="t2-kpi-feff" class="text-base font-bold font-mono mt-1 text-[var(--primary)]">130 kHz</div>
+          <div id="t2-kpi-fmul" class="text-[var(--muted-foreground)] mt-0.5">2× 倍頻</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-[var(--muted-foreground)]">最大伏秒積縮放 1/(N-1)²</div>
+          <div id="t2-kpi-lmax" class="text-base font-bold font-mono mt-1 text-[var(--success)]">25.0%</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">相對於 2L (100%)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-[var(--muted-foreground)]">當前 D 瞬時漣波比</div>
+          <div id="t2-kpi-ratio" class="text-base font-bold font-mono mt-1 text-[var(--accent)]">23.1%</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Λ_pp,NL / Λ_pp,2L</div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">開關節點 V_SW 與電感電流漣波 Δi_L（2 個切換週期）</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">灰虛線=2L ｜ 實線=N-Level</span>
+          </div>
+          <canvas id="t2-wave-canvas" class="w-full h-[270px] block"></canvas>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">正規化電感伏秒積 vs. 佔空比 D（零漣波點 = k/(N-1)）</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">Formula: (1/M²)·d_sub·(1-d_sub)</span>
+          </div>
+          <canvas id="t2-env-canvas" class="w-full h-[270px] block"></canvas>
+        </div>
+      </div>
+
+      <!-- Diminishing Returns Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">邊際效益遞減視圖：為什麼 3-Level 往往是伺服器／高壓工程甜蜜點？</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">從 2L→3L 一口氣砍掉 75% 伏秒積；4L 以後每級遞減幅度縮小，但浮動驅動與均壓難度劇增</span>
+        </div>
+        <div id="t2-dim-bars" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 pt-1 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: Server PFC iTHD Simulator ==================== -->
+    <section id="tab3" class="tab-panel hidden space-y-4">
+      <!-- Top Preset & Score Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">負載點 (M-CRPS):</span>
+            <button data-load="10" class="t3-load-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">10% 輕載 (&lt;10%)</button>
+            <button data-load="20" class="t3-load-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">20% 載 (&lt;8%)</button>
+            <button data-load="50" class="t3-load-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">50% 載 (&lt;5%)</button>
+            <button data-load="100" class="t3-load-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">100% 滿載 (&lt;4%)</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="t3-topo-2l" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)]">2-Level 圖騰柱</button>
+            <button id="t3-topo-3l" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">3-Level Flying Cap PFC (低 C_X)</button>
+          </div>
+        </div>
+
+        <!-- Metrics Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-[var(--border)] text-xs">
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">實測計算 iTHD (DFT H2–H25)</div>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="t3-ithd" class="text-lg font-bold font-mono">4.2%</span>
+              <span id="t3-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-[var(--success)] text-[var(--primary-foreground)]">PASS</span>
+            </div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">True PF = cos(φ₁)/√(1+THD²)</div>
+            <div id="t3-pf" class="text-lg font-bold font-mono mt-0.5">0.996</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">位移因數 cos(φ₁)</div>
+            <div id="t3-disp" class="text-lg font-bold font-mono mt-0.5">0.997</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">M-CRPS iTHD / PF 目標</div>
+            <div id="t3-target" class="text-sm font-bold font-mono mt-1">&lt; 10.0% / ≥ 0.92</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts + Controls Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 space-y-4 min-w-0">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">一個工頻週期 AC 電壓與輸入電流波形（含過零放大觀察）</h3>
+              <span class="text-xs text-[var(--muted-foreground)]">虛線=理想正弦 ｜ 實線=實際電流</span>
+            </div>
+            <canvas id="t3-wave-canvas" class="w-full h-[240px] block"></canvas>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">輸入電流諧波頻譜 H2 – H13（佔基波 H1 百分比）</h3>
+              <span class="text-xs text-[var(--muted-foreground)]">奇次(H3/5/7)=死區/過零 ｜ 偶次(H2/4)=C_fly 失衡</span>
+            </div>
+            <canvas id="t3-fft-canvas" class="w-full h-[200px] block"></canvas>
+          </div>
+        </div>
+
+        <!-- Distortion & Mitigation Controls -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">失真來源 vs. 改善對策（可單項切換）</h3>
+            <div class="flex gap-1.5">
+              <button id="t3-all-off" class="px-2.5 py-1 rounded text-xs font-medium bg-[var(--error)] text-[var(--primary-foreground)]">全部關閉改善</button>
+              <button id="t3-all-on" class="px-2.5 py-1 rounded text-xs font-medium bg-[var(--success)] text-[var(--primary-foreground)]">一鍵全開改善</button>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <!-- 1. Zero crossing -->
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold">1. 過零點交越失真 (Spike / Deadband)</span>
+                <button data-mit="zc" class="mit-btn px-2.5 py-1 rounded font-semibold bg-[var(--success)] text-[var(--primary-foreground)]">改善：ON</button>
+              </div>
+              <input id="t3-sev-zc" type="range" min="0" max="100" value="65" class="w-full" />
+              <div class="text-[var(--muted-foreground)]">對策：GaN 低 Q_rr + C2000 CMPSS/SPLL + 過零軟換向斜坡</div>
+            </div>
+
+            <!-- 2. X-Cap -->
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold">2. EMI C_X 超前無功電流 (輕載 Killer)</span>
+                <button data-mit="cx" class="mit-btn px-2.5 py-1 rounded font-semibold bg-[var(--success)] text-[var(--primary-foreground)]">改善：ON</button>
+              </div>
+              <input id="t3-sev-cx" type="range" min="0" max="100" value="60" class="w-full" />
+              <div class="text-[var(--muted-foreground)]">對策：虛擬 C_X 前饋抵銷（I_ref - ωC_X·V_pk·cosωt）+ 3L 減容</div>
+            </div>
+
+            <!-- 3. Dead time -->
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold">3. 死區時間伏秒誤差 (推高 H3/H5/H7)</span>
+                <button data-mit="dt" class="mit-btn px-2.5 py-1 rounded font-semibold bg-[var(--success)] text-[var(--primary-foreground)]">改善：ON</button>
+              </div>
+              <input id="t3-sev-dt" type="range" min="0" max="100" value="60" class="w-full" />
+              <div class="text-[var(--muted-foreground)]">對策：自適應死區 + 死區極性伏秒前饋補償</div>
+            </div>
+
+            <!-- 4. C_fly imbalance -->
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold">4. Flying Cap 均壓偏移 (產生 H2/H4 偶次)</span>
+                <button data-mit="bal" class="mit-btn px-2.5 py-1 rounded font-semibold bg-[var(--success)] text-[var(--primary-foreground)]">改善：ON</button>
+              </div>
+              <input id="t3-sev-bal" type="range" min="0" max="100" value="55" class="w-full" />
+              <div id="t3-bal-note" class="text-[var(--muted-foreground)]">對策：Driver Skew 匹配 + 閉迴路主動均壓 Δd = K_b·sign(i_L)·ΔV</div>
+            </div>
+
+            <!-- 5. PR Harmonic Suppressor -->
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold">5. 多諧振 PR 控制器（主動壓制 3/5/7 次）</div>
+                <div class="text-[var(--muted-foreground)]">在電流環並聯 3f/5f/7f 諧振峰值補償</div>
+              </div>
+              <button data-mit="pr" class="mit-btn shrink-0 px-2.5 py-1 rounded font-semibold bg-[var(--success)] text-[var(--primary-foreground)]">改善：ON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MLCC Calculator & Debug Guide ==================== -->
+    <section id="tab4" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- MLCC Calculator -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4 min-w-0">
+          <div>
+            <h2 class="text-sm font-bold">MLCC 飛跨電容（C_fly）DC Bias 與熱損耗試算器</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">避免只看 0 V 標稱容值而誤判！檢查工作偏壓後的實效容值與單顆發熱。</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">單顆標稱容值 (µF)</span>
+              <input id="c4-nom" type="number" value="10" min="0.1" step="0.5" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">並聯顆數 n</span>
+              <input id="c4-par" type="number" value="4" min="1" max="24" step="1" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">DC Bias 剩餘容值比 (%)</span>
+              <input id="c4-bias" type="number" value="45" min="10" max="100" step="5" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">總紋波電流 I_RMS (A)</span>
+              <input id="c4-irms" type="number" value="12" min="0.5" step="0.5" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">單顆 ESR (mΩ)</span>
+              <input id="c4-esr" type="number" value="4" min="0.5" step="0.5" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">切換頻率 f_sw (kHz)</span>
+              <input id="c4-fsw" type="number" value="65" min="10" max="1000" step="5" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs pt-2 border-t border-[var(--border)]">
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-[var(--muted-foreground)]">實效總電容 C_eff</div>
+              <div id="c4-out-ceff" class="text-base font-bold font-mono mt-0.5">18.0 µF</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-[var(--muted-foreground)]">估算電容壓降漣波 ΔV_Cfly</div>
+              <div id="c4-out-dv" class="text-base font-bold font-mono mt-0.5">5.13 V</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-[var(--muted-foreground)]">總電容銅損 P_total</div>
+              <div id="c4-out-ptot" class="text-base font-bold font-mono mt-0.5">0.144 W</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-[var(--muted-foreground)]">單顆分攤功耗 P_each</div>
+              <div id="c4-out-peach" class="text-base font-bold font-mono mt-0.5">0.036 W</div>
+            </div>
+          </div>
+
+          <div id="c4-alert" class="rounded-lg p-3 text-xs border border-[var(--border)] bg-[var(--content)]"></div>
+        </div>
+
+        <!-- Debug Cards -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">iTHD 波形異常快速除錯診斷卡</h2>
+            <div class="flex flex-wrap gap-1.5 text-xs" id="d4-filters">
+              <button data-sym="all" class="d4-btn px-2.5 py-1 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">全部顯示</button>
+              <button data-sym="spike" class="d4-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]">過零點尖峰</button>
+              <button data-sym="flat" class="d4-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]">過零點平頂</button>
+              <button data-sym="lead" class="d4-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]">相位超前 / PF低</button>
+              <button data-sym="odd" class="d4-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]">3/5/7 次諧波高</button>
+              <button data-sym="even" class="d4-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]">偶次諧波 / 不對稱</button>
+            </div>
+          </div>
+          <div id="d4-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ---------- Theme Helper ----------
+    function cssVar(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+    function themeColors() {
+      return {
+        fg: cssVar('--foreground', '#e2e8f0'),
+        muted: cssVar('--muted-foreground', '#94a3b8'),
+        border: cssVar('--border', '#334155'),
+        card: cssVar('--card', '#1e293b'),
+        primary: cssVar('--primary', '#3b82f6'),
+        accent: cssVar('--accent', '#f59e0b'),
+        success: cssVar('--success', '#22c55e'),
+        warning: cssVar('--warning', '#eab308'),
+        error: cssVar('--error', '#ef4444'),
+        c1: cssVar('--chart-1', '#3b82f6'),
+        c2: cssVar('--chart-2', '#10b981'),
+        c3: cssVar('--chart-3', '#f59e0b')
+      };
+    }
+
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(180, Math.floor(rect.height));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // ---------- Tab Switching ----------
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    let activeTab = 'tab1';
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        tabBtns.forEach(b => {
+          const isAct = b.dataset.tab === activeTab;
+          b.className = isAct
+            ? 'tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]';
+        });
+        tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== activeTab));
+        renderAll();
+      });
+    });
+
+    // ==================== TAB 1 LOGIC ====================
+    const STATES_3L = [
+      {
+        id: 0,
+        title: 'State 1：S1, S2 導通（直接連通母線 V_bus）',
+        vsw: 'V_bus',
+        cflyState: '旁路不動',
+        cflyFillY: 194,
+        cflyFillH: 24,
+        swOn: [true, true, false, false],
+        path: 'M 60 36 L 190 36 L 190 195 L 245 195 L 245 296 L 575 296',
+        desc: '上方 S1 與 S2 同時導通，將開關節點 V_SW 直接接到正母線 V_bus；C_fly 兩端被斷開旁路，不充也不放。此時關斷的 S3、S4 串聯起來，各自只承受 V_bus / 2。'
+      },
+      {
+        id: 1,
+        title: 'State 2：S1, S3 導通（C_fly 充電，輸出 V_bus / 2）',
+        vsw: 'V_bus / 2',
+        cflyState: '▲ 充電中',
+        cflyFillY: 184,
+        cflyFillH: 34,
+        swOn: [true, false, true, false],
+        path: 'M 60 36 L 190 36 L 190 119 L 320 119 L 320 271 L 190 271 L 190 195 L 245 195 L 245 296 L 575 296',
+        desc: '電流從 V_bus 經 S1 流進 C_fly 正端、從負端流出再經 S3 到達 V_SW。因為母線與輸出之間串了一顆電壓為 V_bus/2 的水桶，V_SW 剛好等於 V_bus - V_Cfly = V_bus / 2！'
+      },
+      {
+        id: 2,
+        title: 'State 3：S2, S4 導通（C_fly 放電，輸出 V_bus / 2）',
+        vsw: 'V_bus / 2',
+        cflyState: '▼ 放電中',
+        cflyFillY: 202,
+        cflyFillH: 16,
+        swOn: [false, true, false, true],
+        path: 'M 190 354 L 190 271 L 320 271 L 320 119 L 190 119 L 190 195 L 245 195 L 245 296 L 575 296',
+        desc: '電流從地端經 S4、逆向經過 C_fly（把剛才儲存的電荷放出來！）再經 S2 推往電感 L。V_SW 電位同樣是 V_Cfly = V_bus / 2。充放電時間完全對稱，維持自然均壓。'
+      },
+      {
+        id: 3,
+        title: 'State 4：S3, S4 導通（電感續流 0 V）',
+        vsw: '0 V',
+        cflyState: '旁路不動',
+        cflyFillY: 194,
+        cflyFillH: 24,
+        swOn: [false, false, true, true],
+        path: 'M 190 354 L 190 195 L 245 195 L 245 296 L 575 296',
+        desc: '下方 S3 與 S4 導通，提供電感低阻續流路徑，V_SW 接地為 0 V。上方關斷的 S1、S2 串聯分攤耐壓，各自只擋住 V_bus / 2。'
+      }
+    ];
+
+    let t1ModeLow = true;
+    let t1CurrState = 3;
+    let t1SeqIdx = 0;
+    let t1Timer = null;
+
+    function updateT1UI() {
+      const st = STATES_3L[t1CurrState];
+      document.getElementById('t1-title').textContent = st.title;
+      document.getElementById('t1-desc').textContent = st.desc;
+      document.getElementById('t1-kpi-vsw').textContent = st.vsw;
+      document.getElementById('t1-vsw-badge').textContent = 'V_SW = ' + st.vsw;
+      document.getElementById('t1-cfly-state').textContent = st.cflyState;
+      document.getElementById('t1-seq-pill').textContent = t1ModeLow ? '序列：4 → 2 → 4 → 3' : '序列：1 → 2 → 1 → 3';
+      document.getElementById('t1-flow-path').setAttribute('d', st.path);
+
+      const fill = document.getElementById('t1-cfly-fill');
+      fill.setAttribute('y', st.cflyFillY);
+      fill.setAttribute('height', st.cflyFillH);
+      fill.setAttribute('fill', st.id === 1 ? 'var(--primary)' : st.id === 2 ? 'var(--accent)' : 'var(--success)');
+
+      for (let i = 0; i < 4; i++) {
+        const on = st.swOn[i];
+        const rect = document.querySelector(`#sw-box-${i + 1} rect`);
+        const txt = document.getElementById(`sw-txt-${i + 1}`);
+        const vtxt = document.getElementById(`sw-v-${i + 1}`);
+        rect.setAttribute('stroke', on ? 'var(--success)' : 'var(--border)');
+        rect.setAttribute('stroke-width', on ? '3' : '1.5');
+        txt.textContent = on ? 'ON' : 'OFF';
+        txt.setAttribute('fill', on ? 'var(--success)' : 'var(--muted-foreground)');
+        vtxt.textContent = on ? '0 V' : 'V_bus/2';
+      }
+
+      document.querySelectorAll('.t1-st-btn').forEach(b => {
+        const isAct = Number(b.dataset.state) === t1CurrState;
+        b.className = isAct
+          ? 't1-st-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 't1-st-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)]';
+      });
+    }
+
+    document.querySelectorAll('.t1-st-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        stopT1Play();
+        t1CurrState = Number(b.dataset.state);
+        updateT1UI();
+      });
+    });
+
+    document.getElementById('t1-mode-low').addEventListener('click', () => {
+      t1ModeLow = true;
+      document.getElementById('t1-mode-low').className = 'px-2.5 py-1 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]';
+      document.getElementById('t1-mode-high').className = 'px-2.5 py-1 rounded text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]';
+      t1SeqIdx = 0;
+      t1CurrState = 3;
+      updateT1UI();
+    });
+
+    document.getElementById('t1-mode-high').addEventListener('click', () => {
+      t1ModeLow = false;
+      document.getElementById('t1-mode-high').className = 'px-2.5 py-1 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]';
+      document.getElementById('t1-mode-low').className = 'px-2.5 py-1 rounded text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]';
+      t1SeqIdx = 0;
+      t1CurrState = 0;
+      updateT1UI();
+    });
+
+    function stopT1Play() {
+      if (t1Timer) {
+        clearInterval(t1Timer);
+        t1Timer = null;
+        document.getElementById('t1-play-btn').textContent = '▶ 自動播放 PS-PWM';
+      }
+    }
+
+    document.getElementById('t1-play-btn').addEventListener('click', () => {
+      if (t1Timer) {
+        stopT1Play();
+        return;
+      }
+      document.getElementById('t1-play-btn').textContent = '⏸ 暫停播放';
+      t1Timer = setInterval(() => {
+        const seq = t1ModeLow ? [3, 1, 3, 2] : [0, 1, 0, 2];
+        t1SeqIdx = (t1SeqIdx + 1) % seq.length;
+        t1CurrState = seq[t1SeqIdx];
+        updateT1UI();
+      }, 1200);
+    });
+
+    // ==================== TAB 2 LOGIC ====================
+    let t2N = 3;
+    let t2Vbus = 400;
+    let t2D = 0.35;
+    let t2Fsw = 65;
+
+    function lambdaNorm(N, D) {
+      const M = N - 1;
+      let dSub = M * D - Math.floor(M * D);
+      if (D >= 1) dSub = 0;
+      return (1 / (M * M)) * dSub * (1 - dSub);
+    }
+
+    function psPwmLevel(N, D, tFrac) {
+      const M = N - 1;
+      let count = 0;
+      for (let k = 0; k < M; k++) {
+        const ph = (tFrac + k / M) % 1;
+        const tri = ph < 0.5 ? ph * 2 : 2 * (1 - ph);
+        if (D > tri) count++;
+      }
+      return count / M;
+    }
+
+    function updateT2KPI() {
+      const M = t2N - 1;
+      document.getElementById('t2-vbus-val').textContent = t2Vbus + ' V';
+      document.getElementById('t2-d-val').textContent = t2D.toFixed(2);
+      document.getElementById('t2-fsw-val').textContent = t2Fsw + ' kHz';
+
+      document.getElementById('t2-kpi-sw').textContent = (2 * M) + ' 顆';
+      document.getElementById('t2-kpi-cap').textContent = (t2N - 2) + ' 顆';
+      if (t2N === 2) {
+        document.getElementById('t2-kpi-capv').textContent = '無飛跨電容';
+      } else {
+        const steps = [];
+        for (let k = 1; k <= t2N - 2; k++) steps.push(Math.round((k * t2Vbus) / M) + 'V');
+        document.getElementById('t2-kpi-capv').textContent = steps.join(', ');
+      }
+      document.getElementById('t2-kpi-vds').textContent = (t2Vbus / M).toFixed(1).replace(/\.0$/, '') + ' V';
+      document.getElementById('t2-kpi-vds-pct').textContent = '較 2L 降為 ' + (100 / M).toFixed(1).replace(/\.0$/, '') + '%';
+      document.getElementById('t2-kpi-feff').textContent = (M * t2Fsw) + ' kHz';
+      document.getElementById('t2-kpi-fmul').textContent = M + '× 倍頻';
+      document.getElementById('t2-kpi-lmax').textContent = (100 / (M * M)).toFixed(1) + '%';
+
+      const l2 = lambdaNorm(2, t2D);
+      const ln = lambdaNorm(t2N, t2D);
+      const ratio = l2 > 1e-6 ? (ln / l2) * 100 : 0;
+      document.getElementById('t2-kpi-ratio').textContent = ratio.toFixed(1) + '%';
+
+      const bars = document.getElementById('t2-dim-bars');
+      bars.innerHTML = '';
+      for (let lvl = 2; lvl <= 7; lvl++) {
+        const m = lvl - 1;
+        const pct = (100 / (m * m));
+        const active = lvl === t2N;
+        const card = document.createElement('div');
+        card.className = `p-2.5 rounded-lg border ${active ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--border)] bg-[var(--content)]'}`;
+        card.innerHTML = `
+          <div class="flex justify-between font-semibold"><span>${lvl}-Level</span><span class="font-mono">${pct.toFixed(1)}%</span></div>
+          <div class="w-full h-2 rounded bg-[var(--border)] mt-1.5 overflow-hidden">
+            <div class="h-full rounded ${active ? 'bg-[var(--primary)]' : 'bg-[var(--muted-foreground)]'}" style="width:${pct}%"></div>
+          </div>
+          <div class="text-[var(--muted-foreground)] mt-1">${2*m}管 / ${lvl-2}電容</div>
+        `;
+        bars.appendChild(card);
+      }
+    }
+
+    function drawT2Charts() {
+      const c = themeColors();
+      const waveEl = document.getElementById('t2-wave-canvas');
+      if (waveEl.clientWidth > 0) {
+        const { ctx, w, h } = setupCanvas(waveEl);
+        ctx.clearRect(0, 0, w, h);
+        const padL = 44, padR = 14, padT = 16, padB = 26;
+        const pw = w - padL - padR;
+        const topH = (h - padT - padB) * 0.48;
+        const botTop = padT + topH + 20;
+        const botH = h - botTop - padB;
+
+        const steps = 400;
+        const i2 = [], iN = [];
+        let acc2 = 0, accN = 0;
+        const dt = 2 / steps;
+        for (let s = 0; s <= steps; s++) {
+          const t = (s / steps) * 2;
+          const v2 = psPwmLevel(2, t2D, t % 1);
+          const vN = psPwmLevel(t2N, t2D, t % 1);
+          i2.push({ t, v: v2, i: acc2 });
+          iN.push({ t, v: vN, i: accN });
+          acc2 += (v2 - t2D) * dt;
+          accN += (vN - t2D) * dt;
+        }
+        const mean2 = i2.reduce((a, b) => a + b.i, 0) / i2.length;
+        const meanN = iN.reduce((a, b) => a + b.i, 0) / iN.length;
+        i2.forEach(p => p.i -= mean2);
+        iN.forEach(p => p.i -= meanN);
+        const maxI = Math.max(0.05, ...i2.map(p => Math.abs(p.i)), ...iN.map(p => Math.abs(p.i)));
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, pw, topH);
+        ctx.strokeRect(padL, botTop, pw, botH);
+        ctx.fillStyle = c.muted;
+        ctx.font = '12px sans-serif';
+        ctx.fillText('V_SW', 4, padT + 14);
+        ctx.fillText('V_bus', 4, padT + topH - 2);
+        ctx.fillText('Δi_L', 4, botTop + botH / 2 + 4);
+        ctx.fillText('0', padL, h - 6);
+        ctx.fillText('1 T_sw', padL + pw * 0.48, h - 6);
+        ctx.fillText('2 T_sw', padL + pw - 36, h - 6);
+
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        i2.forEach((p, idx) => {
+          const x = padL + (p.t / 2) * pw;
+          const y = padT + (1 - p.v) * (topH - 8) + 4;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        iN.forEach((p, idx) => {
+          const x = padL + (p.t / 2) * pw;
+          const y = padT + (1 - p.v) * (topH - 8) + 4;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        i2.forEach((p, idx) => {
+          const x = padL + (p.t / 2) * pw;
+          const y = botTop + botH / 2 - (p.i / maxI) * (botH * 0.42);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        iN.forEach((p, idx) => {
+          const x = padL + (p.t / 2) * pw;
+          const y = botTop + botH / 2 - (p.i / maxI) * (botH * 0.42);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      const envEl = document.getElementById('t2-env-canvas');
+      if (envEl.clientWidth > 0) {
+        const { ctx, w, h } = setupCanvas(envEl);
+        ctx.clearRect(0, 0, w, h);
+        const padL = 44, padR = 16, padT = 18, padB = 30;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, pw, ph);
+
+        const yMax = 0.26;
+        ctx.fillStyle = c.muted;
+        ctx.font = '12px sans-serif';
+        ctx.fillText('0.25', 8, padT + 12);
+        ctx.fillText('0', 22, padT + ph);
+        ctx.fillText('D = 0', padL, h - 8);
+        ctx.fillText('0.5', padL + pw * 0.48, h - 8);
+        ctx.fillText('1.0', padL + pw - 22, h - 8);
+
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const d = i / 200;
+          const val = lambdaNorm(2, d);
+          const x = padL + d * pw;
+          const y = padT + ph - (val / yMax) * ph;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const d = i / 200;
+          const val = lambdaNorm(t2N, d);
+          const x = padL + d * pw;
+          const y = padT + ph - (val / yMax) * ph;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        const mx = padL + t2D * pw;
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(mx, padT);
+        ctx.lineTo(mx, padT + ph);
+        ctx.stroke();
+
+        const curVal = lambdaNorm(t2N, t2D);
+        const my = padT + ph - (curVal / yMax) * ph;
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.arc(mx, my, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    document.querySelectorAll('.n-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        t2N = Number(b.dataset.n);
+        document.querySelectorAll('.n-btn').forEach(btn => {
+          const act = Number(btn.dataset.n) === t2N;
+          btn.className = act
+            ? 'n-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'n-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)]';
+        });
+        updateT2KPI();
+        drawT2Charts();
+      });
+    });
+
+    document.querySelectorAll('.vbus-preset').forEach(b => {
+      b.addEventListener('click', () => {
+        t2Vbus = Number(b.dataset.vbus);
+        t2D = Number(b.dataset.d);
+        document.getElementById('t2-vbus').value = t2Vbus;
+        document.getElementById('t2-d').value = t2D;
+        updateT2KPI();
+        drawT2Charts();
+      });
+    });
+
+    document.getElementById('t2-vbus').addEventListener('input', e => { t2Vbus = Number(e.target.value); updateT2KPI(); drawT2Charts(); });
+    document.getElementById('t2-d').addEventListener('input', e => { t2D = Number(e.target.value); updateT2KPI(); drawT2Charts(); });
+    document.getElementById('t2-fsw').addEventListener('input', e => { t2Fsw = Number(e.target.value); updateT2KPI(); drawT2Charts(); });
+
+    // ==================== TAB 3 LOGIC (PFC iTHD Simulator) ====================
+    const M_CRPS_LIMITS = {
+      10:  { thd: 10.0, pf: 0.92 },
+      20:  { thd: 7.5,  pf: 0.96 },
+      50:  { thd: 5.0,  pf: 0.98 },
+      100: { thd: 4.0,  pf: 0.99 }
+    };
+
+    let t3Load = 10;
+    let t3Is3L = true;
+    let t3Mit = { zc: true, cx: true, dt: true, bal: true, pr: true };
+
+    function simulatePFC() {
+      const K = 512;
+      const loadScale = 100 / t3Load;
+      const topoCxFactor = t3Is3L ? 0.55 : 1.0;
+
+      const sevZC = Number(document.getElementById('t3-sev-zc').value) / 100;
+      const sevCX = Number(document.getElementById('t3-sev-cx').value) / 100;
+      const sevDT = Number(document.getElementById('t3-sev-dt').value) / 100;
+      const sevBAL = Number(document.getElementById('t3-sev-bal').value) / 100;
+
+      const zcGain = sevZC * (t3Mit.zc ? 0.09 : 1.0) * Math.min(3.0, 0.4 + 0.25 * loadScale);
+      const cxAmp = sevCX * topoCxFactor * (t3Mit.cx ? 0.07 : 1.0) * (0.045 * loadScale);
+      const dtAmp = sevDT * (t3Mit.dt ? 0.11 : 1.0) * (0.035 * Math.sqrt(loadScale));
+      const balAmp = (t3Is3L ? sevBAL : 0) * (t3Mit.bal ? 0.08 : 1.0) * 0.065;
+      const prFactor = t3Mit.pr ? 0.38 : 1.0;
+
+      const vArr = new Float64Array(K);
+      const iRefArr = new Float64Array(K);
+      const iActArr = new Float64Array(K);
+
+      for (let n = 0; n < K; n++) {
+        const th = (2 * Math.PI * n) / K;
+        const s = Math.sin(th);
+        const c = Math.cos(th);
+        vArr[n] = s;
+        iRefArr[n] = s;
+
+        let cur = s;
+        const distZC = Math.abs(s);
+        if (distZC < 0.22 * zcGain) {
+          cur *= 0.25 + 0.75 * (distZC / (0.22 * zcGain + 1e-6));
+        }
+        const phMod = th % Math.PI;
+        if (phMod > 0.03 && phMod < 0.18) {
+          const signHalf = th < Math.PI ? 1 : -1;
+          cur += signHalf * zcGain * 0.18 * Math.exp(-Math.pow((phMod - 0.08) / 0.035, 2));
+        }
+
+        cur += cxAmp * c;
+
+        const oddDist = dtAmp * prFactor * (0.65 * Math.sin(3 * th) + 0.32 * Math.sin(5 * th) + 0.16 * Math.sin(7 * th));
+        cur -= oddDist;
+
+        if (t3Is3L) {
+          cur += balAmp * (0.75 * Math.sin(2 * th) + 0.30 * Math.cos(4 * th) + 0.22 * Math.abs(s) * s * 0.2);
+        }
+
+        iActArr[n] = cur;
+      }
+
+      const maxH = 25;
+      const a = new Float64Array(maxH + 1);
+      const b = new Float64Array(maxH + 1);
+      const mag = new Float64Array(maxH + 1);
+      for (let h = 1; h <= maxH; h++) {
+        let sumCos = 0, sumSin = 0;
+        for (let n = 0; n < K; n++) {
+          const ang = (2 * Math.PI * h * n) / K;
+          sumCos += iActArr[n] * Math.cos(ang);
+          sumSin += iActArr[n] * Math.sin(ang);
+        }
+        a[h] = (2 / K) * sumCos;
+        b[h] = (2 / K) * sumSin;
+        mag[h] = Math.hypot(a[h], b[h]);
+      }
+
+      const h1 = Math.max(1e-6, mag[1]);
+      let sumSq = 0;
+      for (let h = 2; h <= maxH; h++) sumSq += mag[h] * mag[h];
+      const thdRatio = Math.sqrt(sumSq) / h1;
+      const thdPct = thdRatio * 100;
+      const cosPhi1 = Math.max(-1, Math.min(1, b[1] / h1));
+      const truePF = cosPhi1 / Math.sqrt(1 + thdRatio * thdRatio);
+
+      const lim = M_CRPS_LIMITS[t3Load];
+      const pass = thdPct <= lim.thd && truePF >= lim.pf;
+
+      document.getElementById('t3-ithd').textContent = thdPct.toFixed(2) + '%';
+      document.getElementById('t3-pf').textContent = truePF.toFixed(4);
+      document.getElementById('t3-disp').textContent = cosPhi1.toFixed(4);
+      document.getElementById('t3-target').textContent = `< ${lim.thd.toFixed(1)}% / ≥ ${lim.pf.toFixed(2)}`;
+      const badge = document.getElementById('t3-badge');
+      badge.textContent = pass ? 'PASS M-CRPS' : 'FAIL M-CRPS';
+      badge.className = pass
+        ? 'px-2 py-0.5 rounded text-xs font-bold bg-[var(--success)] text-[var(--primary-foreground)]'
+        : 'px-2 py-0.5 rounded text-xs font-bold bg-[var(--error)] text-[var(--primary-foreground)]';
+
+      return { vArr, iRefArr, iActArr, mag, h1 };
+    }
+
+    function drawT3Charts() {
+      const sim = simulatePFC();
+      const c = themeColors();
+
+      const wEl = document.getElementById('t3-wave-canvas');
+      if (wEl.clientWidth > 0) {
+        const { ctx, w, h } = setupCanvas(wEl);
+        ctx.clearRect(0, 0, w, h);
+        const padL = 36, padR = 12, padT = 14, padB = 22;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+        const midY = padT + ph / 2;
+
+        ctx.fillStyle = c.warning + '22';
+        ctx.fillRect(padL, padT, pw * 0.06, ph);
+        ctx.fillRect(padL + pw * 0.47, padT, pw * 0.06, ph);
+        ctx.fillRect(padL + pw * 0.94, padT, pw * 0.06, ph);
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, pw, ph);
+        ctx.beginPath();
+        ctx.moveTo(padL, midY);
+        ctx.lineTo(padL + pw, midY);
+        ctx.stroke();
+
+        const K = sim.vArr.length;
+        const maxVal = Math.max(1.2, ...Array.from(sim.iActArr).map(Math.abs));
+
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < K; i++) {
+          const x = padL + (i / (K - 1)) * pw;
+          const y = midY - (sim.iRefArr[i] / maxVal) * (ph * 0.45);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i < K; i++) {
+          const x = padL + (i / (K - 1)) * pw;
+          const y = midY - (sim.iActArr[i] / maxVal) * (ph * 0.45);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '12px sans-serif';
+        ctx.fillText('0°', padL, h - 5);
+        ctx.fillText('180° (過零)', padL + pw * 0.45, h - 5);
+        ctx.fillText('360°', padL + pw - 28, h - 5);
+      }
+
+      const fEl = document.getElementById('t3-fft-canvas');
+      if (fEl.clientWidth > 0) {
+        const { ctx, w, h } = setupCanvas(fEl);
+        ctx.clearRect(0, 0, w, h);
+        const padL = 36, padR = 12, padT = 16, padB = 26;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+        ctx.strokeStyle = c.border;
+        ctx.strokeRect(padL, padT, pw, ph);
+
+        const barsCount = 12;
+        const vals = [];
+        for (let hh = 2; hh <= 13; hh++) vals.push({ hh, pct: (sim.mag[hh] / sim.h1) * 100 });
+        const maxPct = Math.max(5, Math.ceil(Math.max(...vals.map(v => v.pct)) / 2) * 2);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '12px sans-serif';
+        ctx.fillText(maxPct + '%', 4, padT + 12);
+        ctx.fillText('0%', 12, padT + ph);
+
+        const slotW = pw / barsCount;
+        const barW = Math.max(10, slotW * 0.56);
+        vals.forEach((v, idx) => {
+          const x = padL + idx * slotW + (slotW - barW) / 2;
+          const bh = Math.min(ph, (v.pct / maxPct) * ph);
+          const y = padT + ph - bh;
+          ctx.fillStyle = v.hh % 2 === 1 ? c.primary : c.accent;
+          ctx.fillRect(x, y, barW, bh);
+          ctx.fillStyle = c.muted;
+          ctx.fillText('H' + v.hh, x - 1, h - 7);
+        });
+      }
+    }
+
+    function syncT3MitButtons() {
+      document.querySelectorAll('.mit-btn').forEach(btn => {
+        const key = btn.dataset.mit;
+        const on = t3Mit[key];
+        btn.textContent = on ? '改善：ON' : '改善：OFF';
+        btn.className = on
+          ? 'mit-btn shrink-0 px-2.5 py-1 rounded font-semibold bg-[var(--success)] text-[var(--primary-foreground)]'
+          : 'mit-btn shrink-0 px-2.5 py-1 rounded font-semibold bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)]';
+      });
+    }
+
+    document.querySelectorAll('.t3-load-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        t3Load = Number(b.dataset.load);
+        document.querySelectorAll('.t3-load-btn').forEach(btn => {
+          const act = Number(btn.dataset.load) === t3Load;
+          btn.className = act
+            ? 't3-load-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 't3-load-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)]';
+        });
+        drawT3Charts();
+      });
+    });
+
+    document.getElementById('t3-topo-2l').addEventListener('click', () => {
+      t3Is3L = false;
+      document.getElementById('t3-topo-2l').className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]';
+      document.getElementById('t3-topo-3l').className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)]';
+      document.getElementById('t3-bal-note').textContent = '2-Level 無飛跨電容（此失真項自動歸零），但實體 C_X 需較大';
+      drawT3Charts();
+    });
+    document.getElementById('t3-topo-3l').addEventListener('click', () => {
+      t3Is3L = true;
+      document.getElementById('t3-topo-3l').className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]';
+      document.getElementById('t3-topo-2l').className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)]';
+      document.getElementById('t3-bal-note').textContent = '對策：Driver Skew 匹配 + 閉迴路主動均壓 Δd = K_b·sign(i_L)·ΔV';
+      drawT3Charts();
+    });
+
+    document.querySelectorAll('.mit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.mit;
+        t3Mit[key] = !t3Mit[key];
+        syncT3MitButtons();
+        drawT3Charts();
+      });
+    });
+
+    document.getElementById('t3-all-off').addEventListener('click', () => {
+      Object.keys(t3Mit).forEach(k => t3Mit[k] = false);
+      syncT3MitButtons();
+      drawT3Charts();
+    });
+    document.getElementById('t3-all-on').addEventListener('click', () => {
+      Object.keys(t3Mit).forEach(k => t3Mit[k] = true);
+      syncT3MitButtons();
+      drawT3Charts();
+    });
+
+    ['t3-sev-zc', 't3-sev-cx', 't3-sev-dt', 't3-sev-bal'].forEach(id => {
+      document.getElementById(id).addEventListener('input', drawT3Charts);
+    });
+
+    // ==================== TAB 4 LOGIC (MLCC + Debug Cards) ====================
+    function calcMLCC() {
+      const cNom = Math.max(0.1, Number(document.getElementById('c4-nom').value) || 10);
+      const nPar = Math.max(1, Number(document.getElementById('c4-par').value) || 1);
+      const biasPct = Math.max(5, Math.min(100, Number(document.getElementById('c4-bias').value) || 45));
+      const irms = Math.max(0.1, Number(document.getElementById('c4-irms').value) || 1);
+      const esrM = Math.max(0.1, Number(document.getElementById('c4-esr').value) || 1);
+      const fswK = Math.max(1, Number(document.getElementById('c4-fsw').value) || 65);
+
+      const cEff_uF = cNom * (biasPct / 100) * nPar;
+      const dv = (irms * 0.5) / (cEff_uF * 1e-6 * fswK * 1e3);
+      const iEach = irms / nPar;
+      const pEach = iEach * iEach * (esrM * 1e-3);
+      const pTot = pEach * nPar;
+
+      document.getElementById('c4-out-ceff').textContent = cEff_uF.toFixed(1) + ' µF';
+      document.getElementById('c4-out-dv').textContent = dv.toFixed(2) + ' V';
+      document.getElementById('c4-out-ptot').textContent = pTot.toFixed(3) + ' W';
+      document.getElementById('c4-out-peach').textContent = pEach.toFixed(3) + ' W';
+
+      const alertEl = document.getElementById('c4-alert');
+      if (pEach > 0.25 || biasPct < 35) {
+        alertEl.className = 'rounded-lg p-3 text-xs border border-[var(--warning)] bg-[var(--content)] text-[var(--foreground)]';
+        alertEl.innerHTML = '<strong>⚠ 選型風險提醒：</strong>' +
+          (biasPct < 35 ? 'DC Bias 衰減過大（低於 35%），請提高電容額定耐壓或改用更低偏壓衰減封裝。 ' : '') +
+          (pEach > 0.25 ? '單顆 MLCC 功耗偏高（&gt; 0.25 W），建議增加並聯顆數分散溫升熱點（參考 Murata / ADI DN571）。' : '');
+      } else {
+        alertEl.className = 'rounded-lg p-3 text-xs border border-[var(--success)] bg-[var(--content)] text-[var(--foreground)]';
+        alertEl.innerHTML = '<strong>✓ 設計區間健康：</strong>實效總容值與單顆 I_RMS 熱損耗皆在合理工程範圍內，仍建議上板前以 Murata SimSurfing 核對最高溫升曲線。';
+      }
+    }
+
+    ['c4-nom', 'c4-par', 'c4-bias', 'c4-irms', 'c4-esr', 'c4-fsw'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcMLCC);
+    });
+
+    const DEBUG_ITEMS = [
+      {
+        sym: 'spike',
+        tag: '過零點尖峰',
+        harm: '高頻寬帶 + 奇次偏高',
+        cause: '慢速管 Q_rr 反向恢復、C_oss 充放電衝擊、SPLL 與極性翻轉比較器延遲不匹配',
+        fix: '高頻腳改用 GaN / SiC；以 C2000 CMPSS 校準過零偵測，並於極性翻轉後執行多週期佔空比軟斜坡 (TI TIDM-02008)'
+      },
+      {
+        sym: 'flat',
+        tag: '過零點平頂',
+        harm: '3、5、7 次奇次諧波暴衝',
+        cause: '死區時間未補償造成伏秒流失，或輕載進入 DCM 後仍沿用 CCM 中點平均電流採樣算式',
+        fix: '加入死區伏秒前饋補償；輕載啟用 DCM 佔空比幾何重建或切換 TCM/CrM 延長死區達 ZVS (Infineon / onsemi)'
+      },
+      {
+        sym: 'lead',
+        tag: '相位超前 / PF低',
+        harm: '基波位移角超前 (cos φ₁ 下降)',
+        cause: 'EMI 濾波器 X 電容 (C_X) 在 10%～20% 輕載抽出顯著超前無功電流，且感測器位於 C_X 後方',
+        fix: '在 I_ref 中扣除 ω·C_X·V_pk·cos(ωt) 虛擬 X 電容前饋；利用 3-Level 低漣波優勢縮小實體 C_X'
+      },
+      {
+        sym: 'odd',
+        tag: '3/5/7 次諧波高',
+        harm: 'H3 / H5 / H7 單項凸起',
+        cause: '電流環在 150–420 Hz 增益不足、電感峰值軟飽和、或母線 2f_line 漣波耦合進電壓外環',
+        fix: '加上佔空比前饋 d_ff = 1 - |v_ac|/V_bus、並聯 Multi-Resonant PR 諧振補償器，電壓環加上 100/120 Hz Notch Filter'
+      },
+      {
+        sym: 'even',
+        tag: '偶次諧波 / 不對稱',
+        harm: 'H2 / H4 偶次諧波顯著',
+        cause: '電流感測器 Zero-Offset 偏壓漂移，或 3-Level Flying Cap 因 Driver Skew 導致 V_Cfly 偏離 V_bus/2',
+        fix: '校準隔離感測器 (如 AMC1306/TMCS1133) 零點；對齊驅動器傳播延遲並啟用閉迴路主動均壓控制'
+      }
+    ];
+
+    function renderDebugCards(filter = 'all') {
+      const box = document.getElementById('d4-cards');
+      box.innerHTML = '';
+      DEBUG_ITEMS.filter(it => filter === 'all' || it.sym === filter).forEach(it => {
+        const div = document.createElement('div');
+        div.className = 'bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-1.5';
+        div.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[var(--primary)]">${it.tag}</span>
+            <span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${it.harm}</span>
+          </div>
+          <div><strong class="text-[var(--foreground)]">根因：</strong><span class="text-[var(--muted-foreground)]">${it.cause}</span></div>
+          <div><strong class="text-[var(--success)]">改善：</strong><span class="text-[var(--foreground)]">${it.fix}</span></div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    document.querySelectorAll('.d4-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const sym = b.dataset.sym;
+        document.querySelectorAll('.d4-btn').forEach(btn => {
+          const act = btn.dataset.sym === sym;
+          btn.className = act
+            ? 'd4-btn px-2.5 py-1 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'd4-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)]';
+        });
+        renderDebugCards(sym);
+      });
+    });
+
+    // ---------- Global Init & Redraw ----------
+    function renderAll() {
+      updateT1UI();
+      updateT2KPI();
+      drawT2Charts();
+      syncT3MitButtons();
+      drawT3Charts();
+      calcMLCC();
+    }
+
+    renderDebugCards('all');
+    renderAll();
+    window.addEventListener('resize', renderAll);
+    window.addEventListener('themechange', renderAll);
+  </script>
+</body>
+</html>

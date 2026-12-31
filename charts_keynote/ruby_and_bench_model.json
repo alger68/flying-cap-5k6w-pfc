@@ -1,0 +1,78 @@
+{
+  "source": "loss_budget_5k6w.json (wc & typ, 230VAC/50Hz) + bench_spice_results.json (ngspice-47)",
+  "loads_pct": [
+    5,
+    10,
+    20,
+    50,
+    100
+  ],
+  "P_out_W": [
+    280.0,
+    560.0,
+    1120.0,
+    2800.0,
+    5600.0
+  ],
+  "ruby_min_eff": [
+    90.0,
+    91.0,
+    95.0,
+    96.5,
+    92.0
+  ],
+  "achieved_eff": [
+    95.044,
+    96.522,
+    96.056,
+    97.038,
+    96.091
+  ],
+  "typical_eff": [
+    95.724,
+    97.042,
+    96.703,
+    97.555,
+    96.795
+  ],
+  "loss_50pct_W": {
+    "EMI_Inrush": 4.69,
+    "PFC_3LFC": 20.55,
+    "Active_Buffer": 0.63,
+    "LLC_Matrix_SR": 46.14,
+    "ORing_Busbar": 4.81,
+    "Aux_MCU_Fan": 8.66,
+    "Total_Loss_W": 85.48,
+    "Total_Loss_pct_of_Pin": 2.96,
+    "P_in_W": 2885.48
+  },
+  "loss_5pct_total_W": 14.6,
+  "mcrps_ithd_limit": [
+    8.5,
+    8.5,
+    7.5,
+    5.0,
+    3.5
+  ],
+  "ithd_bench_naive": [
+    94.41,
+    13.53,
+    9.11,
+    6.51,
+    6.41
+  ],
+  "ithd_bench_fixed": [
+    5.01,
+    2.87,
+    1.63,
+    0.95,
+    0.59
+  ],
+  "titanium_eff": [
+    null,
+    90.0,
+    94.0,
+    96.0,
+    91.0
+  ]
+}

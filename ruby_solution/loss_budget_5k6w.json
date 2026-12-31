@@ -1,0 +1,2860 @@
+{
+  "meta": {
+    "title": "5.6 kW OCP M-CRPS 80 PLUS Ruby physics-based loss budget",
+    "generator": "ruby_solution/loss_budget_5k6w.py",
+    "method": "component-level physics, fixed-point power flow; eta = P_out/(P_out+sum losses)",
+    "P_rated_W": 5600.0,
+    "V_out_V": 54.0,
+    "I_out_rated_A": 103.70370370370371,
+    "V_bus_V": 400.0,
+    "load_points_W": [
+      280.0,
+      560.0,
+      1120.0,
+      2800.0,
+      5600.0
+    ],
+    "12VSB_note": "80 PLUS points evaluated on the 54 V main output; 12 V aux (36 W rated) housekeeping consumption is a loss (Stage 6); external 12VSB not credited (conservative).",
+    "thresholds": {
+      "ruby_eff_pct": {
+        "5": 90.0,
+        "10": 91.0,
+        "20": 95.0,
+        "50": 96.5,
+        "100": 92.0
+      },
+      "ruby_pf": {
+        "5": 0.9,
+        "10": 0.9,
+        "20": 0.96,
+        "50": 0.96,
+        "100": 0.96
+      },
+      "mcrps_ithd_spec_pct": {
+        "5": 8.5,
+        "10": 8.5,
+        "20": 7.5,
+        "50": 5.0,
+        "100": 3.5
+      },
+      "mcrps_ithd_pct": {
+        "5": 8.5,
+        "10": 7.5,
+        "20": 5.0,
+        "50": 3.5,
+        "100": 3.5
+      },
+      "mcrps_ithd_note": "mcrps_ithd_spec_pct is the OCP M-CRPS specification ceiling; mcrps_ithd_pct is the stricter internal design margin band (both passed by all 5 bench points).",
+      "mcrps_pf": {
+        "10": 0.92,
+        "20": 0.96,
+        "50": 0.98,
+        "100": 0.99
+      },
+      "eta50_production_window_pct": [
+        96.85,
+        97.05
+      ]
+    },
+    "load_management": {
+      "pfc_phase_shed_enter_exit": [
+        0.22,
+        0.27
+      ],
+      "sr_shed_and_llc_burst_enter_exit": [
+        0.12,
+        0.15
+      ]
+    }
+  },
+  "corner_basis": "wc (production worst-case: R_DS(on) x1.24, core x1.30, E_sw x1.15, Q_g x1.25, ESR x2.0 EOL, Cu x1.08, fan x1.10, housekeeping x1.15, +10 C inlet)",
+  "corners": {
+    "typ": {
+      "r_semi": 1.0,
+      "r_cu": 1.0,
+      "core": 1.0,
+      "esw": 1.0,
+      "qg": 1.0,
+      "esr": 1.0,
+      "fan": 1.0,
+      "house": 1.0,
+      "dT": 0.0
+    },
+    "wc": {
+      "r_semi": 1.24,
+      "r_cu": 1.08,
+      "core": 1.3,
+      "esw": 1.15,
+      "qg": 1.25,
+      "esr": 2.0,
+      "fan": 1.1,
+      "house": 1.15,
+      "dT": 10.0
+    }
+  },
+  "typical_corner_summary": {
+    "230VAC_50Hz": {
+      "5": {
+        "eff_pct": 95.72443266339579,
+        "loss_W": 12.506303990945069,
+        "stages_W": {
+          "S1_input_EMI_relays": 0.8708063768126669,
+          "S2_3LFC_TP_PFC": 3.834588778259032,
+          "S3_active_holdup_buffer": 0.5483357142857143,
+          "S4_LLC_matrix_SR": 4.197740904301397,
+          "S5_output_ORing": 0.05813031585243569,
+          "S6_aux_mcu_fan": 2.996701901433823
+        }
+      },
+      "10": {
+        "eff_pct": 97.04165405586225,
+        "loss_W": 17.071779586150356,
+        "stages_W": {
+          "S1_input_EMI_relays": 0.9899738436603983,
+          "S2_3LFC_TP_PFC": 4.31770429872303,
+          "S3_active_holdup_buffer": 0.5483357142857143,
+          "S4_LLC_matrix_SR": 7.791385103098328,
+          "S5_output_ORing": 0.17389465767764986,
+          "S6_aux_mcu_fan": 3.2504859687052368
+        }
+      },
+      "20": {
+        "eff_pct": 96.70310739049495,
+        "loss_W": 38.18408551997158,
+        "stages_W": {
+          "S1_input_EMI_relays": 1.4566553948779546,
+          "S2_3LFC_TP_PFC": 5.95783063567857,
+          "S3_active_holdup_buffer": 0.5483357142857143,
+          "S4_LLC_matrix_SR": 25.317399986365523,
+          "S5_output_ORing": 0.6466172122932303,
+          "S6_aux_mcu_fan": 4.257246576470588
+        }
+      },
+      "50": {
+        "eff_pct": 97.55496458306624,
+        "loss_W": 70.17684027331276,
+        "stages_W": {
+          "S1_input_EMI_relays": 4.196595356466534,
+          "S2_3LFC_TP_PFC": 15.589544499915235,
+          "S3_active_holdup_buffer": 0.5483357142857143,
+          "S4_LLC_matrix_SR": 37.93351898614505,
+          "S5_output_ORing": 4.145907577529639,
+          "S6_aux_mcu_fan": 7.762938138970588
+        }
+      },
+      "100": {
+        "eff_pct": 96.79499637466678,
+        "loss_W": 185.42301745013964,
+        "stages_W": {
+          "S1_input_EMI_relays": 15.907662408977245,
+          "S2_3LFC_TP_PFC": 40.89020099653494,
+          "S3_active_holdup_buffer": 0.5483357142857143,
+          "S4_LLC_matrix_SR": 87.89161139010204,
+          "S5_output_ORing": 17.9551203637691,
+          "S6_aux_mcu_fan": 22.230086576470587
+        }
+      }
+    },
+    "277VAC_60Hz": {
+      "5": {
+        "eff_pct": 95.86265795318208,
+        "loss_W": 12.084536333999704,
+        "stages_W": {
+          "S1_input_EMI_relays": 0.9013265709568858,
+          "S2_3LFC_TP_PFC": 3.382281847169448,
+          "S3_active_holdup_buffer": 0.5483357142857143,
+          "S4_LLC_matrix_SR": 4.197740904301397,
+          "S5_output_ORing": 0.05813031585243569,
+          "S6_aux_mcu_fan": 2.996720981433823
+        }
+      },
+      "10": {
+        "eff_pct": 97.14209527259592,
+        "loss_W": 16.47510940396365,
+        "stages_W": {
+          "S1_input_EMI_relays": 0.9795433783394648,
+          "S2_3LFC_TP_PFC": 3.7314455018572565,
+          "S3_active_holdup_buffer": 0.5483357142857143,
+          "S4_LLC_matrix_SR": 7.791385103098328,
+          "S5_output_ORing": 0.17389465767764986,
+          "S6_aux_mcu_fan": 3.2505050487052367
+        }
+      },
+      "20": {
+        "eff_pct": 96.80757216181705,
+        "loss_W": 36.93429242072417,
+        "stages_W": {
+          "S1_input_EMI_relays": 1.290331146309439,
+          "S2_3LFC_TP_PFC": 4.901936788107253,
+          "S3_active_holdup_buffer": 0.5483357142857143,
+          "S4_LLC_matrix_SR": 25.289805903257943,
+          "S5_output_ORing": 0.6466172122932303,
+          "S6_aux_mcu_fan": 4.257265656470588
+        }
+      },
+      "50": {
+        "eff_pct": 97.69831646826869,
+        "loss_W": 65.96545490055453,
+        "stages_W": {
+          "S1_input_EMI_relays": 3.180798290095857,
+          "S2_3LFC_TP_PFC": 12.464886246122314,
+          "S3_active_holdup_buffer": 0.5483357142857143,
+          "S4_LLC_matrix_SR": 37.862569853550426,
+          "S5_output_ORing": 4.145907577529639,
+          "S6_aux_mcu_fan": 7.762957218970588
+        }
+      },
+      "100": {
+        "eff_pct": 97.04900693976563,
+        "loss_W": 170.2805794557914,
+        "stages_W": {
+          "S1_input_EMI_relays": 11.2054810763873,
+          "S2_3LFC_TP_PFC": 30.61373756552713,
+          "S3_active_holdup_buffer": 0.5483357142857143,
+          "S4_LLC_matrix_SR": 87.72779907935157,
+          "S5_output_ORing": 17.9551203637691,
+          "S6_aux_mcu_fan": 22.230105656470588
+        }
+      }
+    }
+  },
+  "parameters": {
+    "S1": {
+      "fuse": {
+        "pn": "Littelfuse 505-series class 6.3x32 mm ceramic, 40 A / 500 VAC (UL 248-14)",
+        "R_cold_mohm": 1.8,
+        "tc_per_C": 0.004
+      },
+      "relay": {
+        "pn": "Panasonic LF-G ALFG2PF12 class (33 A, 12 V coil) x2 parallel (NTC bypass)",
+        "n_parallel": 2,
+        "R_contact_mohm": 3.0,
+        "P_coil_hold_W": 0.17
+      },
+      "connector_pcb": {
+        "R_inlet_roundtrip_mohm": 1.2,
+        "R_pcb_LN_mohm": 1.6
+      },
+      "cm_choke": {
+        "pn": "VAC VITROPERM 500F nanocrystalline toroid (T60006-L20xx-W4xx) / Proterial FINEMET FT-3KM",
+        "n_stages": 2,
+        "DCR_per_winding_mohm_20C": 2.4,
+        "P_core_W": 0.05
+      },
+      "dm_choke": {
+        "pn": "Magnetics High Flux 60u toroid DM choke, split L/N",
+        "n_stages": 2,
+        "L_stage_uH_3LFC": 35.0,
+        "L_stage_uH_2L_ref": 70.0,
+        "DCR_per_piece_mohm_20C_2L_ref": 1.8,
+        "P_core_W_per_piece": 0.02
+      },
+      "xcap": {
+        "pn": "TDK/EPCOS B32923C3684 class (0.68 uF X2 305 VAC MKP) x2; C_d2 = 1.8 uF X2 MKP + R_d2 = 5.6 Ohm 3 W (2x 11 Ohm 2512 parallel)",
+        "C_X1_uF": 0.68,
+        "C_X2_uF": 0.68,
+        "C_d1_uF": 0.0,
+        "C_d2_uF": 1.8,
+        "R_d1_ohm": 0.0,
+        "R_d2_ohm": 5.6,
+        "ESR_mohm": 15.0
+      },
+      "xcap_discharge": {
+        "pn": "Power Integrations CAPZero-2 CAP200DG",
+        "P_W": 0.003
+      },
+      "input_metering": {
+        "pn": "TI TMCS1133 Hall (0.67 mOhm) in AC line for PMBus P_in metering (+-1 %)",
+        "R_mohm": 0.67
+      },
+      "residual_reactive_after_virtual_Cx_fraction": 0.15
+    },
+    "S2": {
+      "f_sw_Hz": 70000.0,
+      "fast_switch": {
+        "pn": "Infineon CoolSiC 400 V G2 IMT40R011M2H (TOLL, 11 mOhm typ)",
+        "alt": "TI LMG3522R030 (650 V GaN, integrated driver)",
+        "R25_mohm": 11.0,
+        "tc_lin_per_C": 0.0028,
+        "Eoss_200V_uJ": 4.6,
+        "Qoss_200V_nC": 55.0,
+        "Eon_lin_uJ_per_A": 0.35,
+        "Eon_quad_uJ_per_A2": 0.006,
+        "Eoff_lin_uJ_per_A": 0.07,
+        "Qg_nC": 60.0,
+        "Vgs_swing_V": 18.0,
+        "t_dead_ns": 50.0
+      },
+      "slow_leg": {
+        "pn": "Infineon CoolMOS S7 IPQC60R010S7 (600 V, 10 mOhm max, QDPAK TSC)",
+        "n_parallel": 2,
+        "R25_mohm": 8.5,
+        "temp_exp": 2.4,
+        "Qg_nC": 318.0,
+        "Vgs_V": 12.0
+      },
+      "driver": {
+        "pn": "Infineon EiceDRIVER 1EDB8275F (isolated, 1-ch) / TI UCC21330",
+        "P_quiescent_W_per_ch": 0.05,
+        "eta_iso_bias": 0.8
+      },
+      "inductor": {
+        "pn": "Magnetics Kool Mu 60u toroid 0077083A7 (OD 46.7 mm, A_L 81 nH/T^2 +-8 %, binned), 38 T Litz",
+        "AL_nH": 83.1,
+        "N": 38,
+        "Ae_m2": 0.000199,
+        "le_m": 0.1074,
+        "Ve_cm3": 21.3,
+        "H50_Oe": 102.4,
+        "roll_exp": 1.24,
+        "steinmetz_k": 120.5,
+        "steinmetz_alpha": 1.46,
+        "steinmetz_beta": 2.0,
+        "core_tolerance": 1.1,
+        "k_dc_bias_loss": 1.0,
+        "Rdc20_mohm": 21.0,
+        "Rac_over_Rdc_140k": 1.3
+      },
+      "cfly": {
+        "pn": "TDK CeraLink LP B58031U5105M062 (1 uF/500 V) x10 per phase (C_eff ~10 uF @200 V); alt Murata KC3/U2J 630 V MLCC array or TDK B32674 film",
+        "C_uF": 10.0,
+        "ESR_array_mohm": 1.2,
+        "precharge": "2x 1 MOhm balancing/pre-charge network per phase + PWM-blocking interlock abs(Vcfly - Vbus/2) < 10 V",
+        "R_balance_total_Mohm": 2.0
+      },
+      "bus_cap": {
+        "pn": "450 V 560 uF snap-in x3 (Nippon Chemi-Con KMR / Rubycon USR class) + 6x 20 uF/450 V film (TDK B32776 class)",
+        "C_uF": 1800.0,
+        "tan_delta_2f": 0.08,
+        "ESR_hf_mohm": 6.0
+      },
+      "pcb": {
+        "R_phase_loop_mohm": 1.0,
+        "R_bus_plane_mohm": 0.5
+      },
+      "sense": {
+        "pn": "TI TMCS1133 Hall (0.67 mOhm primary) per phase; AMC1306M25 bus/Cfly sigma-delta",
+        "R_hall_mohm": 0.67,
+        "R_div_total_Mohm": 4.0
+      },
+      "interleave_hf_cancel": 0.35
+    },
+    "S3": {
+      "pn_caps": "Nichicon/Rubycon 450 V 560 uF snap-in x2 (C_buf = 1.12 mF)",
+      "pn_switch": "Infineon CoolMOS 600 V CFD7 + CoolSiC 650 V diode aux boost (normally off)",
+      "C_buf_uF": 1120.0,
+      "V_max": 380.0,
+      "V_min": 100.0,
+      "eta_buf": 0.97,
+      "t_hold_s": 0.012,
+      "cap_tolerance": -0.1,
+      "V_bus_holdup_min": 370.0,
+      "I_leak_mA_per_cap": 0.12,
+      "n_caps": 2,
+      "eta_trickle_charger": 0.7,
+      "P_charger_quiescent_W": 0.25,
+      "R_sense_divider_Mohm": 8.0,
+      "P_boost_ctrl_standby_W": 0.15
+    },
+    "S4": {
+      "f_r_Hz": 350000.0,
+      "Ln": 10.0,
+      "Q_full_per_phase": 0.25,
+      "n_phases": 2,
+      "Np_per_element": 11,
+      "Ns_per_element": 3,
+      "elements_per_phase": 2,
+      "primary": {
+        "pn": "Infineon CoolGaN 650 V G5 IGLT65R025D2 (TOLT, 30 mOhm max) - full bridge x2 phases",
+        "alt": "TI LMG3522R030 / LMG3526R030",
+        "R25_mohm": 27.5,
+        "temp_exp": 2.2,
+        "Qoss_400V_nC": 82.0,
+        "Eoss_400V_uJ": 17.0,
+        "Qg_nC": 11.0,
+        "Vg_swing_V": 9.0,
+        "k_off_uJ_per_A2": 0.035,
+        "t_dead_ns": 40.0,
+        "Eoss_hys_uJ": 1.5
+      },
+      "gan_driver": {
+        "pn": "Infineon EiceDRIVER 1EDF5673K (CoolGaN isolated driver)",
+        "P_quiescent_W_per_ch": 0.06,
+        "eta_iso_bias": 0.8
+      },
+      "transformer": {
+        "pn": "Custom matrix planar, 2 elements/phase on shared 4-leg core, Ferroxcube 3F46 / TDK PC200",
+        "Ae_m2": 0.00022,
+        "Ve_cm3_per_element": 9.5,
+        "Pv_ref_kW_m3": 90.0,
+        "B_ref_T": 0.05,
+        "f_ref_Hz": 350000.0,
+        "alpha": 1.8,
+        "beta": 2.5,
+        "R_pri_ac_mohm_per_element": 52.0,
+        "R_sec_ac_mohm_per_element": 1.4,
+        "R_sec_pcb_mohm_per_element": 0.2,
+        "R_pri_pcb_mohm_per_phase": 10.0
+      },
+      "Lr": {
+        "pn": "Discrete planar E32/6/20 3F46, gapped",
+        "Ve_cm3": 5.38,
+        "B_full_T": 0.06,
+        "R_ac_mohm": 16.0
+      },
+      "Cr": {
+        "pn": "Murata KCM/GRM C0G 630 V MLCC array",
+        "ESR_mohm": 4.0
+      },
+      "sr": {
+        "pn": "Infineon OptiMOS 6 ISC022N10NM6 (100 V, 1.8 mOhm typ / 2.24 max, SuperSO8)",
+        "alt": "TI CSD19536KTT (100 V)",
+        "n_per_element": 4,
+        "R25_mohm": 1.8,
+        "temp_exp": 2.1,
+        "Qg_nC": 73.0,
+        "V_drv": 10.0,
+        "Vf_body_V": 0.8,
+        "t_bd_ns": 8.0,
+        "Qrr_ds_nC": 60.0,
+        "Qrr_IF_A": 50.0,
+        "Qrr_didt_A_per_us": 1000.0
+      },
+      "sr_driver": {
+        "pn": "Infineon 2EDN7524F dual low-side driver",
+        "P_quiescent_W_per_element": 0.012,
+        "eta_bias": 0.85
+      },
+      "out_cap": {
+        "ESR_eq_mohm": 0.5,
+        "interleave_cancel": 0.3
+      },
+      "burst": {
+        "P_on_W_phaseA": 1400.0,
+        "f_burst_Hz": 3000.0,
+        "tank_loss_fraction": 0.05
+      },
+      "legacy": {
+        "Ln": 3.5,
+        "Q": 0.35
+      }
+    },
+    "S5": {
+      "oring": {
+        "pn": "Infineon OptiMOS 5 IPT015N10N5 (100 V, 1.5 mOhm max, TOLL) x4 parallel + TI LM5050-1",
+        "n_parallel": 4,
+        "R25_mohm": 1.2,
+        "temp_exp": 2.1,
+        "P_ctrl_W": 0.02
+      },
+      "R_busbar_mohm": 0.3,
+      "R_connector_roundtrip_mohm": 0.4,
+      "R_shunt_mohm": 0.1,
+      "R_output_filter_mohm": 0.15
+    },
+    "S6": {
+      "flyback": {
+        "pn": "Power Integrations InnoSwitch3-EP PowiGaN INN3679C (QR, 750 V GaN) from 400 V bus",
+        "P_fixed_W": 0.25,
+        "k_prop": 0.1
+      },
+      "mcu": {
+        "pn": "Infineon PSoC Control C3 (PSC3M5) primary + secondary; alt TI TMS320F28P550 / F28P650",
+        "P_W": 0.5
+      },
+      "isolators": {
+        "pn": "TI ISO7741 x3 + AMC1306M25 x3 (alt Infineon ISOFACE / 2DIB)",
+        "P_W": 0.27
+      },
+      "misc": {
+        "pn": "PMBus/EEPROM/temp sensors/LED/fault logic",
+        "P_W": 0.25
+      },
+      "bias_rails": {
+        "pn": "secondary 5 V / 3.3 V buck + LDO rails for MCU/isolators",
+        "P_W": 0.3
+      },
+      "fan": {
+        "pn": "Delta GFC0412DS-class 40x40x56 dual-rotor 12 V",
+        "P_floor_W": 0.6,
+        "P_span_W": 17.4,
+        "s_min": 0.25,
+        "s_exp": 1.0
+      },
+      "sb12_rated_W": 36.0
+    }
+  },
+  "emi_filter": {
+    "C_X1_uF": 0.68,
+    "C_X2_uF": 0.68,
+    "C_d1_uF": 0.0,
+    "C_d2_uF": 1.8,
+    "C_X1_plus_C_X2_uF": 1.36,
+    "C_total_incl_Cd_uF": 3.16,
+    "L_DM_stage_uH": 35.0,
+    "section1": {
+      "R0_ohm": 7.174300539794392,
+      "f_res_undamped_Hz": 32623.58268957516,
+      "damping": "none (grid-side section; damped through coupling with section 2)"
+    },
+    "section2": {
+      "R0_ohm": 7.174300539794392,
+      "f_res_undamped_Hz": 32623.58268957516,
+      "f_res_with_Cd_Hz": 17082.84770188541,
+      "n_Cd_over_C": 2.6470588235294112,
+      "Rd_opt_ohm": 5.537310256136938,
+      "Rd_used_ohm": 5.6,
+      "Q_opt_theory": 1.151702979542217,
+      "Q_numeric": 1.15183270791915,
+      "f_peak_Hz": 21538.83472099901
+    },
+    "coupled_Zout_peak_ohm": 13.553567330287427,
+    "coupled_Zout_peak_Hz": 12725.771297979081,
+    "coupled_Zout_peak_over_R0_sec2": 1.8891830994685175,
+    "coupled_Hv_peak": 2.6801305490211695,
+    "coupled_Hv_peak_Hz": 12055.360354981523,
+    "DM_current_attenuation_280kHz_dB": 74.50034050958484
+  },
+  "llc_design": {
+    "n_eff": 7.333333333333333,
+    "Rac_ohm": 45.39652209730525,
+    "Zr_ohm": 11.349130524326313,
+    "Lr_uH": 5.1607720649761335,
+    "Cr_nF": 40.067246372688935,
+    "Lm_uH": 51.60772064976134,
+    "Im_pk_A": 5.536270195951912,
+    "Im_rms_A": 3.1963670879393384,
+    "t_ZVS_ns": 29.62283165296301,
+    "t_dead_ns": 40.0,
+    "ZVS_margin": 1.35030980389071,
+    "B_pk_T": 0.0590318772136954,
+    "V_sec_ideal_V": 54.54545454545455,
+    "legacy_Lm_uH": 25.287783118383054,
+    "legacy_Im_pk_A": 11.298510603983495,
+    "legacy_Im_rms_A": 6.523198138651712
+  },
+  "holdup_buffer": {
+    "E_buffer_J": 75.264,
+    "E_buffer_at_minus10pct_C_J": 67.7376,
+    "E_required_contract_J": 69.27835051546393,
+    "E_bus_cap_370_400V_J": 20.79,
+    "C_buf_min_uF_contract": 1030.9278350515467,
+    "margin_pct": 8.639999999999981,
+    "standby_trickle_W": 0.6278785714285714
+  },
+  "results": {
+    "230VAC_50Hz": [
+      {
+        "load_pct": 5,
+        "P_out_W": 280.0,
+        "P_in_W": 294.5998896360368,
+        "I_ac_rms_A": 1.2829339103975157,
+        "efficiency_pct": 95.04416323642408,
+        "ruby_eff_limit_pct": 90.0,
+        "eff_margin_pct": 5.044163236424083,
+        "P_loss_total_W": 14.599889636036758,
+        "ruby_max_loss_W": 31.111111111111125,
+        "PF": 0.9983905445115228,
+        "cos_phi1": 0.9996426944145306,
+        "iTHD_alloc_pct": 5.0099,
+        "stage_loss_W": {
+          "S1_input_EMI_relays": 0.9295960321462153,
+          "S2_3LFC_TP_PFC": 4.638660479801855,
+          "S3_active_holdup_buffer": 0.6278785714285714,
+          "S4_LLC_matrix_SR": 4.991126187551934,
+          "S5_output_ORing": 0.06427507590114437,
+          "S6_aux_mcu_fan": 3.3483532892070382
+        },
+        "stage_components_W": {
+          "S1_input_EMI_relays": {
+            "fuse": 0.0036060251028443937,
+            "relay_contacts": 0.002666389457885532,
+            "relay_coils_hold": 0.34,
+            "connector_pcb": 0.0056961135864533495,
+            "cm_chokes_copper": 0.01952953229641148,
+            "cm_chokes_core": 0.13,
+            "dm_chokes_copper": 0.007323574611154309,
+            "dm_chokes_core": 0.10400000000000001,
+            "RdCd_damping_LF": 0.09472925013292643,
+            "RdCd_damping_HF": 0.2176526769500147,
+            "xcap_esr": 0.00028970399816504496,
+            "xcap_discharge_ic": 0.003,
+            "input_power_metering_hall": 0.0011027660103600657
+          },
+          "S2_3LFC_TP_PFC": {
+            "fast_leg_conduction": 0.06584975499228209,
+            "fast_leg_switching_Eon_Eoff_Eoss": 1.7455167345168348,
+            "slow_leg_conduction": 0.011506068925186701,
+            "inductor_core_steinmetz": 1.8659558368618085,
+            "inductor_copper_LF": 0.045031451678972746,
+            "inductor_copper_HF": 0.018135007118311747,
+            "cfly_esr": 0.0028641339598997236,
+            "cfly_balance_precharge_network": 0.02,
+            "dc_link_cap_esr": 0.04578969347541476,
+            "pcb_traces": 0.0032165322627837646,
+            "current_voltage_sense": 0.041102766010360066,
+            "gate_drive_fast": 0.6725000000000001,
+            "gate_drive_slow": 0.1011925
+          },
+          "S3_active_holdup_buffer": {
+            "cap_leakage_makeup": 0.14982857142857145,
+            "trickle_charger_quiescent": 0.2875,
+            "buffer_voltage_sense": 0.01805,
+            "aux_boost_controller_standby": 0.1725
+          },
+          "S4_LLC_matrix_SR": {
+            "gan_primary_conduction": 0.4997326630553976,
+            "gan_zvs_turnoff": 0.34550803667781704,
+            "gan_coss_hysteresis": 0.4831108745059295,
+            "gan_gate_drive": 0.2833224425508034,
+            "transformer_core": 0.6735356924073846,
+            "transformer_primary_cu": 0.7175165246549651,
+            "transformer_secondary_cu_pcb": 0.1785291128230844,
+            "primary_pcb_bus_switchnode": 0.06899197352451586,
+            "Lr_core": 0.0547326021288485,
+            "Lr_copper": 0.1103871576392254,
+            "Cr_esr": 0.04102772951226529,
+            "sr_conduction": 0.5205040830236627,
+            "sr_gate_drive": 0.6253144729570818,
+            "sr_body_diode_deadtime_qrr": 0.03866619894222716,
+            "output_cap_esr": 0.009410522688832784,
+            "burst_transitions": 0.3408361004598935,
+            "bus_ripple_tracking": 0.0,
+            "phaseB_idle_quiescent": 0.0
+          },
+          "S5_output_ORing": {
+            "oring_mosfets": 0.012806804990307603,
+            "oring_controller": 0.02,
+            "busbar": 0.010157525777777779,
+            "output_connector": 0.013543367703703704,
+            "current_shunt": 0.0026886145404663923,
+            "output_filter": 0.005078762888888889
+          },
+          "S6_aux_mcu_fan": {
+            "dual_mcu": 0.575,
+            "isolators_sigma_delta": 0.3105,
+            "pmbus_sensors_misc": 0.2875,
+            "secondary_bias_rails": 0.345,
+            "fan": 1.1148366796875,
+            "aux_flyback_conversion": 0.7155166095195385
+          }
+        },
+        "iterations": 6,
+        "convergence_W": 1.1368683772161603e-13,
+        "info": {
+          "S1": {
+            "dm_copper_saving_vs_2L_W": 0.007323574611154309,
+            "T_hotspot_C": 56.75
+          },
+          "S2": {
+            "phases_active": 1,
+            "I_phase_pk_A": 1.814342535712515,
+            "L_min_uH": 115.07023204641145,
+            "L0_uH": 119.9964,
+            "dI_pp_max_A": 3.0917160900604737,
+            "dVcfly_pp_max_V": 0.7968476554501024,
+            "ZVS_fraction_of_line_cycle": 0.0,
+            "I_crit_ZVS_A": 2.1999999999999997,
+            "Tj_SiC_C": 67.75,
+            "Tj_S7_C": 62.25,
+            "gate_drive_total_W": 0.7736925000000001,
+            "i_hf_rms_into_filter_A": 0.7140580174655351
+          },
+          "S3": {
+            "E_buffer_J": 75.264,
+            "E_buffer_at_minus10pct_C_J": 67.7376,
+            "E_required_contract_J": 69.27835051546393,
+            "E_bus_cap_370_400V_J": 20.79,
+            "C_buf_min_uF_contract": 1030.9278350515467,
+            "margin_pct": 8.639999999999981,
+            "standby_trickle_W": 0.6278785714285714
+          },
+          "S4": {
+            "mode": "SR gate-drive shedding (phase B off) + phase-A hybrid burst",
+            "burst_duty": 0.2000459107685008,
+            "gate_drive_total_W": 0.9086369155078852,
+            "phase_info": {
+              "I_pri_rms_A": 5.063244611953707,
+              "I_sr_rms_A": 10.181087303300254,
+              "I_edge_A": 0.3582300856691693,
+              "Qrr_eff_nC": 1.235893795558634,
+              "R_gan_hot_mohm": 48.72145439157212,
+              "R_sr_hot_mohm": 3.1377342068956597,
+              "gate_W": 3.486444852941176,
+              "R_pri_path_ohm": 0.22744290878314424
+            },
+            "ripple": {
+              "bus_ripple_pk_V": 0.6301107800850314
+            }
+          },
+          "S5": {
+            "I_out_A": 5.185185185185185,
+            "V_drop_V": 0.00739580974548525
+          },
+          "S6": {
+            "fan_speed_frac": 0.2875,
+            "aux_load_W": 4.655166095195385,
+            "eta_flyback": 0.8667736209976831
+          }
+        },
+        "legacy_wide_gain_LLC_extra_loss_W": 2.5641475062453454
+      },
+      {
+        "load_pct": 10,
+        "P_out_W": 560.0,
+        "P_in_W": 580.1797854153546,
+        "I_ac_rms_A": 2.523793815654078,
+        "efficiency_pct": 96.52180480557287,
+        "ruby_eff_limit_pct": 91.0,
+        "eff_margin_pct": 5.52180480557287,
+        "P_loss_total_W": 20.17978541535457,
+        "ruby_max_loss_W": 55.38461538461544,
+        "PF": 0.9994955968698922,
+        "cos_phi1": 0.9999078378602085,
+        "iTHD_alloc_pct": 2.8724,
+        "stage_loss_W": {
+          "S1_input_EMI_relays": 1.0614622691729931,
+          "S2_3LFC_TP_PFC": 5.277974924212782,
+          "S3_active_holdup_buffer": 0.6278785714285714,
+          "S4_LLC_matrix_SR": 9.378514905144874,
+          "S5_output_ORing": 0.19869762237552147,
+          "S6_aux_mcu_fan": 3.6352571230198265
+        },
+        "stage_components_W": {
+          "S1_input_EMI_relays": {
+            "fuse": 0.014041614923021155,
+            "relay_contacts": 0.010318647062772749,
+            "relay_coils_hold": 0.34,
+            "connector_pcb": 0.02217583191899708,
+            "cm_chokes_copper": 0.0760314237222757,
+            "cm_chokes_core": 0.13,
+            "dm_chokes_copper": 0.028511783895853397,
+            "dm_chokes_core": 0.10400000000000001,
+            "RdCd_damping_LF": 0.09472925013292643,
+            "RdCd_damping_HF": 0.23409642491894586,
+            "xcap_esr": 0.00028970399816504496,
+            "xcap_discharge_ic": 0.003,
+            "input_power_metering_hall": 0.004267588600035644
+          },
+          "S2_3LFC_TP_PFC": {
+            "fast_leg_conduction": 0.21276437557276962,
+            "fast_leg_switching_Eon_Eoff_Eoss": 1.859839522144012,
+            "slow_leg_conduction": 0.04524754449111812,
+            "inductor_core_steinmetz": 1.927194784703804,
+            "inductor_copper_LF": 0.1756863167554751,
+            "inductor_copper_HF": 0.01966397505132304,
+            "cfly_esr": 0.009325217052362507,
+            "cfly_balance_precharge_network": 0.02,
+            "dc_link_cap_esr": 0.17774407721649066,
+            "pcb_traces": 0.01254902262539108,
+            "current_voltage_sense": 0.04426758860003564,
+            "gate_drive_fast": 0.6725000000000001,
+            "gate_drive_slow": 0.1011925
+          },
+          "S3_active_holdup_buffer": {
+            "cap_leakage_makeup": 0.14982857142857145,
+            "trickle_charger_quiescent": 0.2875,
+            "buffer_voltage_sense": 0.01805,
+            "aux_boost_controller_standby": 0.1725
+          },
+          "S4_LLC_matrix_SR": {
+            "gan_primary_conduction": 0.9995904937433563,
+            "gan_zvs_turnoff": 0.6911026124718035,
+            "gan_coss_hysteresis": 0.9663427533985979,
+            "gan_gate_drive": 0.3266557360384612,
+            "transformer_core": 1.347240084750348,
+            "transformer_primary_cu": 1.4352127650886934,
+            "transformer_secondary_cu_pcb": 0.3571029416874591,
+            "primary_pcb_bus_switchnode": 0.13800122741237436,
+            "Lr_core": 0.10947891308791531,
+            "Lr_copper": 0.220801963859799,
+            "Cr_esr": 0.08206573520648157,
+            "sr_conduction": 1.041138536280506,
+            "sr_gate_drive": 1.226779556659806,
+            "sr_body_diode_deadtime_qrr": 0.07734208257576936,
+            "output_cap_esr": 0.018823402423608734,
+            "burst_transitions": 0.3408361004598935,
+            "bus_ripple_tracking": 0.0,
+            "phaseB_idle_quiescent": 0.0
+          },
+          "S5_output_ORing": {
+            "oring_mosfets": 0.05195155473217443,
+            "oring_controller": 0.02,
+            "busbar": 0.0409382151111111,
+            "output_connector": 0.05458428681481482,
+            "current_shunt": 0.01075445816186557,
+            "output_filter": 0.02046910755555555
+          },
+          "S6_aux_mcu_fan": {
+            "dual_mcu": 0.575,
+            "isolators_sigma_delta": 0.3105,
+            "pmbus_sensors_misc": 0.2875,
+            "secondary_bias_rails": 0.345,
+            "fan": 1.3170403125,
+            "aux_flyback_conversion": 0.8002168105198267
+          }
+        },
+        "iterations": 6,
+        "convergence_W": 7.958078640513122e-13,
+        "info": {
+          "S1": {
+            "dm_copper_saving_vs_2L_W": 0.028511783895853397,
+            "T_hotspot_C": 58.5
+          },
+          "S2": {
+            "phases_active": 1,
+            "I_phase_pk_A": 3.5691834427313474,
+            "L_min_uH": 109.18045174351886,
+            "L0_uH": 119.9964,
+            "dI_pp_max_A": 3.243929570390131,
+            "dVcfly_pp_max_V": 1.5675625755502045,
+            "ZVS_fraction_of_line_cycle": 0.0,
+            "I_crit_ZVS_A": 2.1999999999999997,
+            "Tj_SiC_C": 70.5,
+            "Tj_S7_C": 64.5,
+            "gate_drive_total_W": 0.7736925000000001,
+            "i_hf_rms_into_filter_A": 0.7405406175744984
+          },
+          "S3": {
+            "E_buffer_J": 75.264,
+            "E_buffer_at_minus10pct_C_J": 67.7376,
+            "E_required_contract_J": 69.27835051546393,
+            "E_bus_cap_370_400V_J": 20.79,
+            "C_buf_min_uF_contract": 1030.9278350515467,
+            "margin_pct": 8.639999999999981,
+            "standby_trickle_W": 0.6278785714285714
+          },
+          "S4": {
+            "mode": "SR gate-drive shedding (phase B off) + phase-A hybrid burst",
+            "burst_duty": 0.4001419268731254,
+            "gate_drive_total_W": 1.5534352926982673,
+            "phase_info": {
+              "I_pri_rms_A": 5.063244611953707,
+              "I_sr_rms_A": 10.181087303300254,
+              "I_edge_A": 0.3582300856691693,
+              "Qrr_eff_nC": 1.235893795558634,
+              "R_gan_hot_mohm": 48.72145439157212,
+              "R_sr_hot_mohm": 3.1377342068956597,
+              "gate_W": 3.486444852941176,
+              "R_pri_path_ohm": 0.22744290878314424
+            },
+            "ripple": {
+              "bus_ripple_pk_V": 1.2590420673091376
+            }
+          },
+          "S5": {
+            "I_out_A": 10.37037037037037,
+            "V_drop_V": 0.014861466058168672
+          },
+          "S6": {
+            "fan_speed_frac": 0.325,
+            "aux_load_W": 5.502168105198267,
+            "eta_flyback": 0.873029524343381
+          }
+        },
+        "legacy_wide_gain_LLC_extra_loss_W": 5.128295012490691
+      },
+      {
+        "load_pct": 20,
+        "P_out_W": 1120.0,
+        "P_in_W": 1165.9807705489286,
+        "I_ac_rms_A": 5.070267760583397,
+        "efficiency_pct": 96.05647265286532,
+        "ruby_eff_limit_pct": 95.0,
+        "eff_margin_pct": 1.0564726528653239,
+        "P_loss_total_W": 45.980770548928575,
+        "ruby_max_loss_W": 58.947368421052566,
+        "PF": 0.9998449491154668,
+        "cos_phi1": 0.9999771787129267,
+        "iTHD_alloc_pct": 1.6264,
+        "stage_loss_W": {
+          "S1_input_EMI_relays": 1.5827291889002233,
+          "S2_3LFC_TP_PFC": 7.501923515916696,
+          "S3_active_holdup_buffer": 0.6278785714285714,
+          "S4_LLC_matrix_SR": 30.718692050823986,
+          "S5_output_ORing": 0.7476330012708601,
+          "S6_aux_mcu_fan": 4.801914220588236
+        },
+        "stage_components_W": {
+          "S1_input_EMI_relays": {
+            "fuse": 0.057371993252906144,
+            "relay_contacts": 0.041646336565698425,
+            "relay_coils_hold": 0.34,
+            "connector_pcb": 0.09057156430790086,
+            "cm_chokes_copper": 0.31053107762708865,
+            "cm_chokes_core": 0.13,
+            "dm_chokes_copper": 0.11644915411015827,
+            "dm_chokes_core": 0.10400000000000001,
+            "RdCd_damping_LF": 0.09472925013292643,
+            "RdCd_damping_HF": 0.2769160067454917,
+            "xcap_esr": 0.00028970399816504496,
+            "xcap_discharge_ic": 0.003,
+            "input_power_metering_hall": 0.017224102159887622
+          },
+          "S2_3LFC_TP_PFC": {
+            "fast_leg_conduction": 0.8216738502293124,
+            "fast_leg_switching_Eon_Eoff_Eoss": 2.035514623132122,
+            "slow_leg_conduction": 0.18851614872317388,
+            "inductor_core_steinmetz": 2.056063867295442,
+            "inductor_copper_LF": 0.7205315981904624,
+            "inductor_copper_HF": 0.02363663453379796,
+            "cfly_esr": 0.035705393551026955,
+            "cfly_balance_precharge_network": 0.02,
+            "dc_link_cap_esr": 0.71789825537358,
+            "pcb_traces": 0.05146654272789011,
+            "current_voltage_sense": 0.05722410215988762,
+            "gate_drive_fast": 0.6725000000000001,
+            "gate_drive_slow": 0.1011925
+          },
+          "S3_active_holdup_buffer": {
+            "cap_leakage_makeup": 0.14982857142857145,
+            "trickle_charger_quiescent": 0.2875,
+            "buffer_voltage_sense": 0.01805,
+            "aux_boost_controller_standby": 0.1725
+          },
+          "S4_LLC_matrix_SR": {
+            "gan_primary_conduction": 2.4339400558591886,
+            "gan_zvs_turnoff": 3.4542874218273765,
+            "gan_coss_hysteresis": 4.83,
+            "gan_gate_drive": 0.913125,
+            "transformer_core": 6.733811151849243,
+            "transformer_primary_cu": 3.5220969008054377,
+            "transformer_secondary_cu_pcb": 0.28370685997562156,
+            "primary_pcb_bus_switchnode": 0.3386631635389844,
+            "Lr_core": 0.22713374629609626,
+            "Lr_copper": 0.541861061662375,
+            "Cr_esr": 0.20299530880520303,
+            "sr_conduction": 0.821293572889392,
+            "sr_gate_drive": 6.059764705882352,
+            "sr_body_diode_deadtime_qrr": 0.1547325196329056,
+            "output_cap_esr": 0.015073484598858048,
+            "bus_ripple_tracking": 0.18620709720095255,
+            "burst_transitions": 0.0,
+            "phaseB_idle_quiescent": 0.0
+          },
+          "S5_output_ORing": {
+            "oring_mosfets": 0.21366485869747193,
+            "oring_controller": 0.02,
+            "busbar": 0.16621775644444442,
+            "output_connector": 0.22162367525925925,
+            "current_shunt": 0.04301783264746228,
+            "output_filter": 0.08310887822222221
+          },
+          "S6_aux_mcu_fan": {
+            "dual_mcu": 0.575,
+            "isolators_sigma_delta": 0.3105,
+            "pmbus_sensors_misc": 0.2875,
+            "secondary_bias_rails": 0.345,
+            "fan": 1.8849600000000002,
+            "aux_flyback_conversion": 1.3989542205882353
+          }
+        },
+        "iterations": 7,
+        "convergence_W": 0.0,
+        "info": {
+          "S1": {
+            "dm_copper_saving_vs_2L_W": 0.11644915411015827,
+            "T_hotspot_C": 62.0
+          },
+          "S2": {
+            "phases_active": 1,
+            "I_phase_pk_A": 7.170441431880101,
+            "L_min_uH": 97.13993634540951,
+            "L0_uH": 119.9964,
+            "dI_pp_max_A": 3.6145089490152476,
+            "dVcfly_pp_max_V": 3.149212087061649,
+            "ZVS_fraction_of_line_cycle": 0.0,
+            "I_crit_ZVS_A": 2.1999999999999997,
+            "Tj_SiC_C": 76.0,
+            "Tj_S7_C": 69.0,
+            "gate_drive_total_W": 0.7736925000000001,
+            "i_hf_rms_into_filter_A": 0.8054257745632938
+          },
+          "S3": {
+            "E_buffer_J": 75.264,
+            "E_buffer_at_minus10pct_C_J": 67.7376,
+            "E_required_contract_J": 69.27835051546393,
+            "E_bus_cap_370_400V_J": 20.79,
+            "C_buf_min_uF_contract": 1030.9278350515467,
+            "margin_pct": 8.639999999999981,
+            "standby_trickle_W": 0.6278785714285714
+          },
+          "S4": {
+            "mode": "2-phase continuous, f_sw = f_r",
+            "burst_duty": 1.0,
+            "gate_drive_total_W": 6.972889705882352,
+            "phase_info": {
+              "I_pri_rms_A": 3.56191055479011,
+              "I_sr_rms_A": 4.075153391626091,
+              "I_edge_A": 0.14338768592270143,
+              "Qrr_eff_nC": 0.49468751643332004,
+              "R_gan_hot_mohm": 47.960518303303836,
+              "R_sr_hot_mohm": 3.0909396135462845,
+              "gate_W": 3.486444852941176,
+              "R_pri_path_ohm": 0.22592103660660767
+            },
+            "ripple": {
+              "bus_ripple_pk_V": 2.545299408831945,
+              "bus_ripple_pct": 0.6363248522079863,
+              "fn_min": 0.9697963757478976,
+              "gain_capability_at_0p75fr_full_load": 1.071029011807616
+            }
+          },
+          "S5": {
+            "I_out_A": 20.74074074074074,
+            "V_drop_V": 0.0300054022480461
+          },
+          "S6": {
+            "fan_speed_frac": 0.4,
+            "aux_load_W": 11.489542205882353,
+            "eta_flyback": 0.891457143308428
+          }
+        },
+        "legacy_wide_gain_LLC_extra_loss_W": 25.543054519239533
+      },
+      {
+        "load_pct": 50,
+        "P_out_W": 2800.0,
+        "P_in_W": 2885.480305412325,
+        "I_ac_rms_A": 12.546174765910235,
+        "efficiency_pct": 97.03757099807652,
+        "ruby_eff_limit_pct": 96.5,
+        "eff_margin_pct": 0.537570998076518,
+        "P_loss_total_W": 85.48030541232475,
+        "ruby_max_loss_W": 101.55440414507746,
+        "PF": 0.9999515214277972,
+        "cos_phi1": 0.9999962735172027,
+        "iTHD_alloc_pct": 0.9461,
+        "stage_loss_W": {
+          "S1_input_EMI_relays": 4.688141179549611,
+          "S2_3LFC_TP_PFC": 20.54864334420914,
+          "S3_active_holdup_buffer": 0.6278785714285714,
+          "S4_LLC_matrix_SR": 46.142089636703716,
+          "S5_output_ORing": 4.811707741095479,
+          "S6_aux_mcu_fan": 8.661844939338236
+        },
+        "stage_components_W": {
+          "S1_input_EMI_relays": {
+            "fuse": 0.36413790374734467,
+            "relay_contacts": 0.2549985320359557,
+            "relay_coils_hold": 0.34,
+            "connector_pcb": 0.5742073944287786,
+            "cm_chokes_copper": 1.9687110666129548,
+            "cm_chokes_core": 0.13,
+            "dm_chokes_copper": 0.7382666499798584,
+            "dm_chokes_core": 0.10400000000000001,
+            "RdCd_damping_LF": 0.09472925013292643,
+            "RdCd_damping_HF": 0.010338322771595904,
+            "xcap_esr": 0.00028970399816504496,
+            "xcap_discharge_ic": 0.003,
+            "input_power_metering_hall": 0.10546235584203105
+          },
+          "S2_3LFC_TP_PFC": {
+            "fast_leg_conduction": 2.598546690635556,
+            "fast_leg_switching_Eon_Eoff_Eoss": 4.231682532971736,
+            "slow_leg_conduction": 1.266614569925135,
+            "inductor_core_steinmetz": 4.228731621013522,
+            "inductor_copper_LF": 2.311115445474876,
+            "inductor_copper_HF": 0.05382556633740103,
+            "cfly_esr": 0.10860004106162609,
+            "cfly_balance_precharge_network": 0.04,
+            "dc_link_cap_esr": 3.9504969659659013,
+            "pcb_traces": 0.22010623290236905,
+            "current_voltage_sense": 0.09273117792101553,
+            "gate_drive_fast": 1.3450000000000002,
+            "gate_drive_slow": 0.1011925
+          },
+          "S3_active_holdup_buffer": {
+            "cap_leakage_makeup": 0.14982857142857145,
+            "trickle_charger_quiescent": 0.2875,
+            "buffer_voltage_sense": 0.01805,
+            "aux_boost_controller_standby": 0.1725
+          },
+          "S4_LLC_matrix_SR": {
+            "gan_primary_conduction": 5.407574795807132,
+            "gan_zvs_turnoff": 3.4542874218273765,
+            "gan_coss_hysteresis": 4.83,
+            "gan_gate_drive": 0.913125,
+            "transformer_core": 6.733811151849243,
+            "transformer_primary_cu": 7.471855397087551,
+            "transformer_secondary_cu_pcb": 1.8616555456920865,
+            "primary_pcb_bus_switchnode": 0.7184476343353414,
+            "Lr_core": 0.5486159766213817,
+            "Lr_copper": 1.149516214936546,
+            "Cr_esr": 0.41103180756207264,
+            "sr_conduction": 5.620325257096315,
+            "sr_gate_drive": 6.059764705882352,
+            "sr_body_diode_deadtime_qrr": 0.3872375634400829,
+            "output_cap_esr": 0.0944072667057245,
+            "bus_ripple_tracking": 0.4804338978605107,
+            "burst_transitions": 0.0,
+            "phaseB_idle_quiescent": 0.0
+          },
+          "S5_output_ORing": {
+            "oring_mosfets": 1.4484592500118023,
+            "oring_controller": 0.02,
+            "busbar": 1.0850777777777778,
+            "output_connector": 1.4467703703703707,
+            "current_shunt": 0.26886145404663925,
+            "output_filter": 0.5425388888888889
+          },
+          "S6_aux_mcu_fan": {
+            "dual_mcu": 0.575,
+            "isolators_sigma_delta": 0.3105,
+            "pmbus_sensors_misc": 0.2875,
+            "secondary_bias_rails": 0.345,
+            "fan": 5.3328515625,
+            "aux_flyback_conversion": 1.8109933768382351
+          }
+        },
+        "iterations": 8,
+        "convergence_W": 0.0,
+        "info": {
+          "S1": {
+            "dm_copper_saving_vs_2L_W": 0.7382666499798584,
+            "T_hotspot_C": 72.5
+          },
+          "S2": {
+            "phases_active": 2,
+            "I_phase_pk_A": 8.871485254926673,
+            "L_min_uH": 91.85465906722938,
+            "L0_uH": 119.9964,
+            "dI_pp_max_A": 3.808765672414849,
+            "dVcfly_pp_max_V": 3.896299671424669,
+            "ZVS_fraction_of_line_cycle": 0.0,
+            "I_crit_ZVS_A": 2.1999999999999997,
+            "Tj_SiC_C": 92.5,
+            "Tj_S7_C": 82.5,
+            "gate_drive_total_W": 1.4461925000000002,
+            "i_hf_rms_into_filter_A": 0.2938740169987085
+          },
+          "S3": {
+            "E_buffer_J": 75.264,
+            "E_buffer_at_minus10pct_C_J": 67.7376,
+            "E_required_contract_J": 69.27835051546393,
+            "E_bus_cap_370_400V_J": 20.79,
+            "C_buf_min_uF_contract": 1030.9278350515467,
+            "margin_pct": 8.639999999999981,
+            "standby_trickle_W": 0.6278785714285714
+          },
+          "S4": {
+            "mode": "2-phase continuous, f_sw = f_r",
+            "burst_duty": 1.0,
+            "gate_drive_total_W": 6.972889705882352,
+            "phase_info": {
+              "I_pri_rms_A": 5.068479848300626,
+              "I_sr_rms_A": 10.198583166368135,
+              "I_edge_A": 0.35884569226785057,
+              "Qrr_eff_nC": 1.2380176383240846,
+              "R_gan_hot_mohm": 52.62439252943216,
+              "R_sr_hot_mohm": 3.3772389032725445,
+              "gate_W": 3.486444852941176,
+              "R_pri_path_ohm": 0.23524878505886432
+            },
+            "ripple": {
+              "bus_ripple_pk_V": 6.301991519156758,
+              "bus_ripple_pct": 1.5754978797891894,
+              "fn_min": 0.9297818039383017,
+              "gain_capability_at_0p75fr_full_load": 1.071029011807616
+            }
+          },
+          "S5": {
+            "I_out_A": 51.851851851851855,
+            "V_drop_V": 0.07719383050948687
+          },
+          "S6": {
+            "fan_speed_frac": 0.625,
+            "aux_load_W": 15.609933768382351,
+            "eta_flyback": 0.8960449485987845
+          }
+        },
+        "legacy_wide_gain_LLC_extra_loss_W": 26.146286567099917
+      },
+      {
+        "load_pct": 100,
+        "P_out_W": 5600.0,
+        "P_in_W": 5827.7815856276375,
+        "I_ac_rms_A": 25.3386475073445,
+        "efficiency_pct": 96.0914529434427,
+        "ruby_eff_limit_pct": 92.0,
+        "eff_margin_pct": 4.091452943442704,
+        "P_loss_total_W": 227.7815856276373,
+        "ruby_max_loss_W": 486.9565217391301,
+        "PF": 0.9999815814846598,
+        "cos_phi1": 0.9999990864535206,
+        "iTHD_alloc_pct": 0.5917,
+        "stage_loss_W": {
+          "S1_input_EMI_relays": 17.877771126476617,
+          "S2_3LFC_TP_PFC": 56.51752454996433,
+          "S3_active_holdup_buffer": 0.6278785714285714,
+          "S4_LLC_matrix_SR": 107.3263068203473,
+          "S5_output_ORing": 20.856396338832234,
+          "S6_aux_mcu_fan": 24.575708220588236
+        },
+        "stage_components_W": {
+          "S1_input_EMI_relays": {
+            "fuse": 1.572655744526361,
+            "relay_contacts": 1.040116233152355,
+            "relay_coils_hold": 0.34,
+            "connector_pcb": 2.4756707899327934,
+            "cm_chokes_copper": 8.488014136912435,
+            "cm_chokes_core": 0.13,
+            "dm_chokes_copper": 3.1830053013421633,
+            "dm_chokes_core": 0.10400000000000001,
+            "RdCd_damping_LF": 0.09472925013292643,
+            "RdCd_damping_HF": 0.01611843795344306,
+            "xcap_esr": 0.00028970399816504496,
+            "xcap_discharge_ic": 0.003,
+            "input_power_metering_hall": 0.430171528525974
+          },
+          "S2_3LFC_TP_PFC": {
+            "fast_leg_conduction": 11.162944607167834,
+            "fast_leg_switching_Eon_Eoff_Eoss": 5.167628665345428,
+            "slow_leg_conduction": 5.98587679497535,
+            "inductor_core_steinmetz": 4.75662516715614,
+            "inductor_copper_LF": 10.142173389468608,
+            "inductor_copper_HF": 0.09028730075439793,
+            "cfly_esr": 0.4385813605460999,
+            "cfly_balance_precharge_network": 0.04,
+            "dc_link_cap_esr": 16.066207725099993,
+            "pcb_traces": 0.9659212751874872,
+            "current_voltage_sense": 0.255085764262987,
+            "gate_drive_fast": 1.3450000000000002,
+            "gate_drive_slow": 0.1011925
+          },
+          "S3_active_holdup_buffer": {
+            "cap_leakage_makeup": 0.14982857142857145,
+            "trickle_charger_quiescent": 0.2875,
+            "buffer_voltage_sense": 0.01805,
+            "aux_boost_controller_standby": 0.1725
+          },
+          "S4_LLC_matrix_SR": {
+            "gan_primary_conduction": 17.63315816974184,
+            "gan_zvs_turnoff": 3.4542874218273765,
+            "gan_coss_hysteresis": 4.83,
+            "gan_gate_drive": 0.913125,
+            "transformer_core": 6.733811151849243,
+            "transformer_primary_cu": 22.64182506930701,
+            "transformer_secondary_cu_pcb": 8.043815150963106,
+            "primary_pcb_bus_switchnode": 2.1770985643564433,
+            "Lr_core": 2.001776886281321,
+            "Lr_copper": 3.4833577029703098,
+            "Cr_esr": 1.157692464628137,
+            "sr_conduction": 25.95837156112709,
+            "sr_gate_drive": 6.059764705882352,
+            "sr_body_diode_deadtime_qrr": 0.7760259732792627,
+            "output_cap_esr": 0.37914294640333773,
+            "bus_ripple_tracking": 1.0830540517304617,
+            "burst_transitions": 0.0,
+            "phaseB_idle_quiescent": 0.0
+          },
+          "S5_output_ORing": {
+            "oring_mosfets": 6.590418374497528,
+            "oring_controller": 0.02,
+            "busbar": 4.648423111111111,
+            "output_connector": 6.197897481481483,
+            "current_shunt": 1.075445816186557,
+            "output_filter": 2.3242115555555554
+          },
+          "S6_aux_mcu_fan": {
+            "dual_mcu": 0.575,
+            "isolators_sigma_delta": 0.3105,
+            "pmbus_sensors_misc": 0.2875,
+            "secondary_bias_rails": 0.345,
+            "fan": 19.8,
+            "aux_flyback_conversion": 3.2577082205882357
+          }
+        },
+        "iterations": 8,
+        "convergence_W": 8.185452315956354e-12,
+        "info": {
+          "S1": {
+            "dm_copper_saving_vs_2L_W": 3.1830053013421633,
+            "T_hotspot_C": 90.0
+          },
+          "S2": {
+            "phases_active": 2,
+            "I_phase_pk_A": 17.91712947853888,
+            "L_min_uH": 69.26337076062602,
+            "L0_uH": 119.9964,
+            "dI_pp_max_A": 4.9816315462884075,
+            "dVcfly_pp_max_V": 7.869088849731884,
+            "ZVS_fraction_of_line_cycle": 0.0,
+            "I_crit_ZVS_A": 2.1999999999999997,
+            "Tj_SiC_C": 120.0,
+            "Tj_S7_C": 105.0,
+            "gate_drive_total_W": 1.4461925000000002,
+            "i_hf_rms_into_filter_A": 0.3669421673311061
+          },
+          "S3": {
+            "E_buffer_J": 75.264,
+            "E_buffer_at_minus10pct_C_J": 67.7376,
+            "E_required_contract_J": 69.27835051546393,
+            "E_bus_cap_370_400V_J": 20.79,
+            "C_buf_min_uF_contract": 1030.9278350515467,
+            "margin_pct": 8.639999999999981,
+            "standby_trickle_W": 0.6278785714285714
+          },
+          "S4": {
+            "mode": "2-phase continuous, f_sw = f_r",
+            "burst_duty": 1.0,
+            "gate_drive_total_W": 6.972889705882352,
+            "phase_info": {
+              "I_pri_rms_A": 8.506220020623648,
+              "I_sr_rms_A": 20.438010603728326,
+              "I_edge_A": 0.7191285244266279,
+              "Qrr_eff_nC": 2.4809934092718664,
+              "R_gan_hot_mohm": 60.9251894039262,
+              "R_sr_hot_mohm": 3.8840089463514,
+              "gate_W": 3.486444852941176,
+              "R_pri_path_ohm": 0.2518503788078524
+            },
+            "ripple": {
+              "bus_ripple_pk_V": 12.662063779739977,
+              "bus_ripple_pct": 3.1655159449349943,
+              "fn_min": 0.865904846348819,
+              "gain_capability_at_0p75fr_full_load": 1.071029011807616
+            }
+          },
+          "S5": {
+            "I_out_A": 103.70370370370371,
+            "V_drop_V": 0.16206898141545897
+          },
+          "S6": {
+            "fan_speed_frac": 1.0,
+            "aux_load_W": 30.077082205882355,
+            "eta_flyback": 0.9022730253014777
+          }
+        },
+        "legacy_wide_gain_LLC_extra_loss_W": 27.21992330228926
+      }
+    ],
+    "277VAC_60Hz": [
+      {
+        "load_pct": 5,
+        "P_out_W": 280.0,
+        "P_in_W": 294.04243658008374,
+        "I_ac_rms_A": 1.0640112259252612,
+        "efficiency_pct": 95.22435035452469,
+        "ruby_eff_limit_pct": 90.0,
+        "eff_margin_pct": 5.224350354524688,
+        "P_loss_total_W": 14.04243658008376,
+        "ruby_max_loss_W": 31.111111111111125,
+        "PF": 0.9976633854424396,
+        "cos_phi1": 0.9989146233654985,
+        "iTHD_alloc_pct": 5.0099,
+        "stage_loss_W": {
+          "S1_input_EMI_relays": 0.9587737536696901,
+          "S2_3LFC_TP_PFC": 4.05200585232538,
+          "S3_active_holdup_buffer": 0.6278785714285714,
+          "S4_LLC_matrix_SR": 4.991126187551934,
+          "S5_output_ORing": 0.06427507590114437,
+          "S6_aux_mcu_fan": 3.3483771392070385
+        },
+        "stage_components_W": {
+          "S1_input_EMI_relays": {
+            "fuse": 0.002480347879141339,
+            "relay_contacts": 0.0018340342200098634,
+            "relay_coils_hold": 0.34,
+            "connector_pcb": 0.00391798250166463,
+            "cm_chokes_copper": 0.013433082862850158,
+            "cm_chokes_core": 0.13,
+            "dm_chokes_copper": 0.005037406073568812,
+            "dm_chokes_core": 0.10400000000000001,
+            "RdCd_damping_LF": 0.197855688659781,
+            "RdCd_damping_HF": 0.15585159993296907,
+            "xcap_esr": 0.0006050912141454869,
+            "xcap_discharge_ic": 0.003,
+            "input_power_metering_hall": 0.0007585203255596347
+          },
+          "S2_3LFC_TP_PFC": {
+            "fast_leg_conduction": 0.04573326645725494,
+            "fast_leg_switching_Eon_Eoff_Eoss": 1.728578700891835,
+            "slow_leg_conduction": 0.00791426926932084,
+            "inductor_core_steinmetz": 1.3507225731998076,
+            "inductor_copper_LF": 0.03097417862634759,
+            "inductor_copper_HF": 0.01298568854649907,
+            "cfly_esr": 0.0012475662303139303,
+            "cfly_balance_precharge_network": 0.02,
+            "dc_link_cap_esr": 0.03694764744798811,
+            "pcb_traces": 0.0022124413304533985,
+            "current_voltage_sense": 0.040758520325559634,
+            "gate_drive_fast": 0.6725000000000001,
+            "gate_drive_slow": 0.10143100000000001
+          },
+          "S3_active_holdup_buffer": {
+            "cap_leakage_makeup": 0.14982857142857145,
+            "trickle_charger_quiescent": 0.2875,
+            "buffer_voltage_sense": 0.01805,
+            "aux_boost_controller_standby": 0.1725
+          },
+          "S4_LLC_matrix_SR": {
+            "gan_primary_conduction": 0.4997326630553976,
+            "gan_zvs_turnoff": 0.34550803667781704,
+            "gan_coss_hysteresis": 0.4831108745059295,
+            "gan_gate_drive": 0.2833224425508034,
+            "transformer_core": 0.6735356924073846,
+            "transformer_primary_cu": 0.7175165246549651,
+            "transformer_secondary_cu_pcb": 0.1785291128230844,
+            "primary_pcb_bus_switchnode": 0.06899197352451586,
+            "Lr_core": 0.0547326021288485,
+            "Lr_copper": 0.1103871576392254,
+            "Cr_esr": 0.04102772951226529,
+            "sr_conduction": 0.5205040830236627,
+            "sr_gate_drive": 0.6253144729570818,
+            "sr_body_diode_deadtime_qrr": 0.03866619894222716,
+            "output_cap_esr": 0.009410522688832784,
+            "burst_transitions": 0.3408361004598935,
+            "bus_ripple_tracking": 0.0,
+            "phaseB_idle_quiescent": 0.0
+          },
+          "S5_output_ORing": {
+            "oring_mosfets": 0.012806804990307603,
+            "oring_controller": 0.02,
+            "busbar": 0.010157525777777779,
+            "output_connector": 0.013543367703703704,
+            "current_shunt": 0.0026886145404663923,
+            "output_filter": 0.005078762888888889
+          },
+          "S6_aux_mcu_fan": {
+            "dual_mcu": 0.575,
+            "isolators_sigma_delta": 0.3105,
+            "pmbus_sensors_misc": 0.2875,
+            "secondary_bias_rails": 0.345,
+            "fan": 1.1148366796875,
+            "aux_flyback_conversion": 0.7155404595195385
+          }
+        },
+        "iterations": 6,
+        "convergence_W": 5.684341886080802e-14,
+        "info": {
+          "S1": {
+            "dm_copper_saving_vs_2L_W": 0.005037406073568812,
+            "T_hotspot_C": 56.75
+          },
+          "S2": {
+            "phases_active": 1,
+            "I_phase_pk_A": 1.5047391062207278,
+            "L_min_uH": 116.05675897191229,
+            "L0_uH": 119.9964,
+            "dI_pp_max_A": 3.0489218028445726,
+            "dVcfly_pp_max_V": 0.5487362826915065,
+            "ZVS_fraction_of_line_cycle": 0.0,
+            "I_crit_ZVS_A": 2.1999999999999997,
+            "Tj_SiC_C": 67.75,
+            "Tj_S7_C": 62.25,
+            "gate_drive_total_W": 0.7739310000000001,
+            "i_hf_rms_into_filter_A": 0.6042367361252496
+          },
+          "S3": {
+            "E_buffer_J": 75.264,
+            "E_buffer_at_minus10pct_C_J": 67.7376,
+            "E_required_contract_J": 69.27835051546393,
+            "E_bus_cap_370_400V_J": 20.79,
+            "C_buf_min_uF_contract": 1030.9278350515467,
+            "margin_pct": 8.639999999999981,
+            "standby_trickle_W": 0.6278785714285714
+          },
+          "S4": {
+            "mode": "SR gate-drive shedding (phase B off) + phase-A hybrid burst",
+            "burst_duty": 0.2000459107685008,
+            "gate_drive_total_W": 0.9086369155078852,
+            "phase_info": {
+              "I_pri_rms_A": 5.063244611953707,
+              "I_sr_rms_A": 10.181087303300254,
+              "I_edge_A": 0.3582300856691693,
+              "Qrr_eff_nC": 1.235893795558634,
+              "R_gan_hot_mohm": 48.72145439157212,
+              "R_sr_hot_mohm": 3.1377342068956597,
+              "gate_W": 3.486444852941176,
+              "R_pri_path_ohm": 0.22744290878314424
+            },
+            "ripple": {
+              "bus_ripple_pk_V": 0.5250923167375262
+            }
+          },
+          "S5": {
+            "I_out_A": 5.185185185185185,
+            "V_drop_V": 0.00739580974548525
+          },
+          "S6": {
+            "fan_speed_frac": 0.2875,
+            "aux_load_W": 4.655404595195385,
+            "eta_flyback": 0.8667756880343812
+          }
+        },
+        "legacy_wide_gain_LLC_extra_loss_W": 2.5641475062453454
+      },
+      {
+        "load_pct": 10,
+        "P_out_W": 560.0,
+        "P_in_W": 579.401368442929,
+        "I_ac_rms_A": 2.093150235271063,
+        "efficiency_pct": 96.65148038999843,
+        "ruby_eff_limit_pct": 91.0,
+        "eff_margin_pct": 5.651480389998426,
+        "P_loss_total_W": 19.40136844292894,
+        "ruby_max_loss_W": 55.38461538461544,
+        "PF": 0.9993079597838002,
+        "cos_phi1": 0.9997201233833822,
+        "iTHD_alloc_pct": 2.8724,
+        "stage_loss_W": {
+          "S1_input_EMI_relays": 1.0456654752058632,
+          "S2_3LFC_TP_PFC": 4.515330895754286,
+          "S3_active_holdup_buffer": 0.6278785714285714,
+          "S4_LLC_matrix_SR": 9.378514905144874,
+          "S5_output_ORing": 0.19869762237552147,
+          "S6_aux_mcu_fan": 3.6352809730198268
+        },
+        "stage_components_W": {
+          "S1_input_EMI_relays": {
+            "fuse": 0.009658509621785423,
+            "relay_contacts": 0.007097670210012804,
+            "relay_coils_hold": 0.34,
+            "connector_pcb": 0.015253621975459075,
+            "cm_chokes_copper": 0.05229813248728826,
+            "cm_chokes_core": 0.13,
+            "dm_chokes_copper": 0.019611799682733102,
+            "dm_chokes_core": 0.10400000000000001,
+            "RdCd_damping_LF": 0.197855688659781,
+            "RdCd_damping_HF": 0.16334950515668975,
+            "xcap_esr": 0.0006050912141454869,
+            "xcap_discharge_ic": 0.003,
+            "input_power_metering_hall": 0.0029354561979682585
+          },
+          "S2_3LFC_TP_PFC": {
+            "fast_leg_conduction": 0.14651736873874305,
+            "fast_leg_switching_Eon_Eoff_Eoss": 1.8300789191281277,
+            "slow_leg_conduction": 0.03112347448818939,
+            "inductor_core_steinmetz": 1.380239887616129,
+            "inductor_copper_LF": 0.12084564276269927,
+            "inductor_copper_HF": 0.013721271459652903,
+            "cfly_esr": 0.0036642055820377446,
+            "cfly_balance_precharge_network": 0.02,
+            "dc_link_cap_esr": 0.14364183815483192,
+            "pcb_traces": 0.008631831625907072,
+            "current_voltage_sense": 0.04293545619796826,
+            "gate_drive_fast": 0.6725000000000001,
+            "gate_drive_slow": 0.10143100000000001
+          },
+          "S3_active_holdup_buffer": {
+            "cap_leakage_makeup": 0.14982857142857145,
+            "trickle_charger_quiescent": 0.2875,
+            "buffer_voltage_sense": 0.01805,
+            "aux_boost_controller_standby": 0.1725
+          },
+          "S4_LLC_matrix_SR": {
+            "gan_primary_conduction": 0.9995904937433563,
+            "gan_zvs_turnoff": 0.6911026124718035,
+            "gan_coss_hysteresis": 0.9663427533985979,
+            "gan_gate_drive": 0.3266557360384612,
+            "transformer_core": 1.347240084750348,
+            "transformer_primary_cu": 1.4352127650886934,
+            "transformer_secondary_cu_pcb": 0.3571029416874591,
+            "primary_pcb_bus_switchnode": 0.13800122741237436,
+            "Lr_core": 0.10947891308791531,
+            "Lr_copper": 0.220801963859799,
+            "Cr_esr": 0.08206573520648157,
+            "sr_conduction": 1.041138536280506,
+            "sr_gate_drive": 1.226779556659806,
+            "sr_body_diode_deadtime_qrr": 0.07734208257576936,
+            "output_cap_esr": 0.018823402423608734,
+            "burst_transitions": 0.3408361004598935,
+            "bus_ripple_tracking": 0.0,
+            "phaseB_idle_quiescent": 0.0
+          },
+          "S5_output_ORing": {
+            "oring_mosfets": 0.05195155473217443,
+            "oring_controller": 0.02,
+            "busbar": 0.0409382151111111,
+            "output_connector": 0.05458428681481482,
+            "current_shunt": 0.01075445816186557,
+            "output_filter": 0.02046910755555555
+          },
+          "S6_aux_mcu_fan": {
+            "dual_mcu": 0.575,
+            "isolators_sigma_delta": 0.3105,
+            "pmbus_sensors_misc": 0.2875,
+            "secondary_bias_rails": 0.345,
+            "fan": 1.3170403125,
+            "aux_flyback_conversion": 0.8002406605198268
+          }
+        },
+        "iterations": 6,
+        "convergence_W": 2.2737367544323206e-13,
+        "info": {
+          "S1": {
+            "dm_copper_saving_vs_2L_W": 0.019611799682733102,
+            "T_hotspot_C": 58.5
+          },
+          "S2": {
+            "phases_active": 1,
+            "I_phase_pk_A": 2.9601614508047738,
+            "L_min_uH": 111.25679219198116,
+            "L0_uH": 119.9964,
+            "dI_pp_max_A": 3.144592152644871,
+            "dVcfly_pp_max_V": 1.0794881212072622,
+            "ZVS_fraction_of_line_cycle": 0.0,
+            "I_crit_ZVS_A": 2.1999999999999997,
+            "Tj_SiC_C": 70.5,
+            "Tj_S7_C": 64.5,
+            "gate_drive_total_W": 0.7739310000000001,
+            "i_hf_rms_into_filter_A": 0.6186006968304395
+          },
+          "S3": {
+            "E_buffer_J": 75.264,
+            "E_buffer_at_minus10pct_C_J": 67.7376,
+            "E_required_contract_J": 69.27835051546393,
+            "E_bus_cap_370_400V_J": 20.79,
+            "C_buf_min_uF_contract": 1030.9278350515467,
+            "margin_pct": 8.639999999999981,
+            "standby_trickle_W": 0.6278785714285714
+          },
+          "S4": {
+            "mode": "SR gate-drive shedding (phase B off) + phase-A hybrid burst",
+            "burst_duty": 0.4001419268731254,
+            "gate_drive_total_W": 1.5534352926982673,
+            "phase_info": {
+              "I_pri_rms_A": 5.063244611953707,
+              "I_sr_rms_A": 10.181087303300254,
+              "I_edge_A": 0.3582300856691693,
+              "Qrr_eff_nC": 1.235893795558634,
+              "R_gan_hot_mohm": 48.72145439157212,
+              "R_sr_hot_mohm": 3.1377342068956597,
+              "gate_W": 3.486444852941176,
+              "R_pri_path_ohm": 0.22744290878314424
+            },
+            "ripple": {
+              "bus_ripple_pk_V": 1.0492017227576147
+            }
+          },
+          "S5": {
+            "I_out_A": 10.37037037037037,
+            "V_drop_V": 0.014861466058168672
+          },
+          "S6": {
+            "fan_speed_frac": 0.325,
+            "aux_load_W": 5.502406605198267,
+            "eta_flyback": 0.8730310254117242
+          }
+        },
+        "legacy_wide_gain_LLC_extra_loss_W": 5.128295012490691
+      },
+      {
+        "load_pct": 20,
+        "P_out_W": 1120.0,
+        "P_in_W": 1164.373797454129,
+        "I_ac_rms_A": 4.204362889114714,
+        "efficiency_pct": 96.18904190809248,
+        "ruby_eff_limit_pct": 95.0,
+        "eff_margin_pct": 1.1890419080924772,
+        "P_loss_total_W": 44.37379745412915,
+        "ruby_max_loss_W": 58.947368421052566,
+        "PF": 0.9997984534488986,
+        "cos_phi1": 0.9999306768973018,
+        "iTHD_alloc_pct": 1.6264,
+        "stage_loss_W": {
+          "S1_input_EMI_relays": 1.3936879897468097,
+          "S2_3LFC_TP_PFC": 6.114892542388117,
+          "S3_active_holdup_buffer": 0.6278785714285714,
+          "S4_LLC_matrix_SR": 30.68776727870656,
+          "S5_output_ORing": 0.7476330012708601,
+          "S6_aux_mcu_fan": 4.8019380705882355
+        },
+        "stage_components_W": {
+          "S1_input_EMI_relays": {
+            "fuse": 0.0394492305409274,
+            "relay_contacts": 0.028636201031451366,
+            "relay_coils_hold": 0.34,
+            "connector_pcb": 0.06227739909757842,
+            "cm_chokes_copper": 0.21352251119169743,
+            "cm_chokes_core": 0.13,
+            "dm_chokes_copper": 0.08007094169688656,
+            "dm_chokes_core": 0.10400000000000001,
+            "RdCd_damping_LF": 0.197855688659781,
+            "RdCd_damping_HF": 0.18242755922108742,
+            "xcap_esr": 0.0006050912141454869,
+            "xcap_discharge_ic": 0.003,
+            "input_power_metering_hall": 0.011843367093254578
+          },
+          "S2_3LFC_TP_PFC": {
+            "fast_leg_conduction": 0.5644036105423238,
+            "fast_leg_switching_Eon_Eoff_Eoss": 1.9897540299453247,
+            "slow_leg_conduction": 0.12962451868955302,
+            "inductor_core_steinmetz": 1.4450880691453312,
+            "inductor_copper_LF": 0.4954406412853456,
+            "inductor_copper_HF": 0.015571413140319767,
+            "cfly_esr": 0.013524033229207501,
+            "cfly_balance_precharge_network": 0.02,
+            "dc_link_cap_esr": 0.580323242082789,
+            "pcb_traces": 0.0353886172346676,
+            "current_voltage_sense": 0.05184336709325458,
+            "gate_drive_fast": 0.6725000000000001,
+            "gate_drive_slow": 0.10143100000000001
+          },
+          "S3_active_holdup_buffer": {
+            "cap_leakage_makeup": 0.14982857142857145,
+            "trickle_charger_quiescent": 0.2875,
+            "buffer_voltage_sense": 0.01805,
+            "aux_boost_controller_standby": 0.1725
+          },
+          "S4_LLC_matrix_SR": {
+            "gan_primary_conduction": 2.4339400558591886,
+            "gan_zvs_turnoff": 3.4542874218273765,
+            "gan_coss_hysteresis": 4.83,
+            "gan_gate_drive": 0.913125,
+            "transformer_core": 6.733811151849243,
+            "transformer_primary_cu": 3.5220969008054377,
+            "transformer_secondary_cu_pcb": 0.28370685997562156,
+            "primary_pcb_bus_switchnode": 0.3386631635389844,
+            "Lr_core": 0.22713374629609626,
+            "Lr_copper": 0.541861061662375,
+            "Cr_esr": 0.20299530880520303,
+            "sr_conduction": 0.821293572889392,
+            "sr_gate_drive": 6.059764705882352,
+            "sr_body_diode_deadtime_qrr": 0.1547325196329056,
+            "output_cap_esr": 0.015073484598858048,
+            "bus_ripple_tracking": 0.15528232508352527,
+            "burst_transitions": 0.0,
+            "phaseB_idle_quiescent": 0.0
+          },
+          "S5_output_ORing": {
+            "oring_mosfets": 0.21366485869747193,
+            "oring_controller": 0.02,
+            "busbar": 0.16621775644444442,
+            "output_connector": 0.22162367525925925,
+            "current_shunt": 0.04301783264746228,
+            "output_filter": 0.08310887822222221
+          },
+          "S6_aux_mcu_fan": {
+            "dual_mcu": 0.575,
+            "isolators_sigma_delta": 0.3105,
+            "pmbus_sensors_misc": 0.2875,
+            "secondary_bias_rails": 0.345,
+            "fan": 1.8849600000000002,
+            "aux_flyback_conversion": 1.3989780705882353
+          }
+        },
+        "iterations": 6,
+        "convergence_W": 2.2737367544323206e-13,
+        "info": {
+          "S1": {
+            "dm_copper_saving_vs_2L_W": 0.08007094169688656,
+            "T_hotspot_C": 62.0
+          },
+          "S2": {
+            "phases_active": 1,
+            "I_phase_pk_A": 5.945867018924161,
+            "L_min_uH": 101.13175278507256,
+            "L0_uH": 119.9964,
+            "dI_pp_max_A": 3.37708746808218,
+            "dVcfly_pp_max_V": 2.168291467839257,
+            "ZVS_fraction_of_line_cycle": 0.0,
+            "I_crit_ZVS_A": 2.1999999999999997,
+            "Tj_SiC_C": 76.0,
+            "Tj_S7_C": 69.0,
+            "gate_drive_total_W": 0.7739310000000001,
+            "i_hf_rms_into_filter_A": 0.65372744353608
+          },
+          "S3": {
+            "E_buffer_J": 75.264,
+            "E_buffer_at_minus10pct_C_J": 67.7376,
+            "E_required_contract_J": 69.27835051546393,
+            "E_bus_cap_370_400V_J": 20.79,
+            "C_buf_min_uF_contract": 1030.9278350515467,
+            "margin_pct": 8.639999999999981,
+            "standby_trickle_W": 0.6278785714285714
+          },
+          "S4": {
+            "mode": "2-phase continuous, f_sw = f_r",
+            "burst_duty": 1.0,
+            "gate_drive_total_W": 6.972889705882352,
+            "phase_info": {
+              "I_pri_rms_A": 3.56191055479011,
+              "I_sr_rms_A": 4.075153391626091,
+              "I_edge_A": 0.14338768592270143,
+              "Qrr_eff_nC": 0.49468751643332004,
+              "R_gan_hot_mohm": 47.960518303303836,
+              "R_sr_hot_mohm": 3.0909396135462845,
+              "gate_W": 3.486444852941176,
+              "R_pri_path_ohm": 0.22592103660660767
+            },
+            "ripple": {
+              "bus_ripple_pk_V": 2.1210258750642774,
+              "bus_ripple_pct": 0.5302564687660694,
+              "fn_min": 0.9746184168905074,
+              "gain_capability_at_0p75fr_full_load": 1.071029011807616
+            }
+          },
+          "S5": {
+            "I_out_A": 20.74074074074074,
+            "V_drop_V": 0.0300054022480461
+          },
+          "S6": {
+            "fan_speed_frac": 0.4,
+            "aux_load_W": 11.489780705882353,
+            "eta_flyback": 0.8914575022427934
+          }
+        },
+        "legacy_wide_gain_LLC_extra_loss_W": 25.543054519239533
+      },
+      {
+        "load_pct": 50,
+        "P_out_W": 2800.0,
+        "P_in_W": 2880.046086669567,
+        "I_ac_rms_A": 10.397861440969477,
+        "efficiency_pct": 97.22066646641301,
+        "ruby_eff_limit_pct": 96.5,
+        "eff_margin_pct": 0.7206664664130074,
+        "P_loss_total_W": 80.046086669567,
+        "ruby_max_loss_W": 101.55440414507746,
+        "PF": 0.9999439163767557,
+        "cos_phi1": 0.9999886681258028,
+        "iTHD_alloc_pct": 0.9461,
+        "stage_loss_W": {
+          "S1_input_EMI_relays": 3.533481342247058,
+          "S2_3LFC_TP_PFC": 16.348855271644645,
+          "S3_active_holdup_buffer": 0.6278785714285714,
+          "S4_LLC_matrix_SR": 46.062294953813016,
+          "S5_output_ORing": 4.811707741095479,
+          "S6_aux_mcu_fan": 8.661868789338236
+        },
+        "stage_components_W": {
+          "S1_input_EMI_relays": {
+            "fuse": 0.2501101252360899,
+            "relay_contacts": 0.17514714652387248,
+            "relay_coils_hold": 0.34,
+            "connector_pcb": 0.3943975121900996,
+            "cm_chokes_copper": 1.3522200417946268,
+            "cm_chokes_core": 0.13,
+            "dm_chokes_copper": 0.5070825156729852,
+            "dm_chokes_core": 0.10400000000000001,
+            "RdCd_damping_LF": 0.197855688659781,
+            "RdCd_damping_HF": 0.006625820849905154,
+            "xcap_esr": 0.0006050912141454869,
+            "xcap_discharge_ic": 0.003,
+            "input_power_metering_hall": 0.0724374001055522
+          },
+          "S2_3LFC_TP_PFC": {
+            "fast_leg_conduction": 1.7827243194406097,
+            "fast_leg_switching_Eon_Eoff_Eoss": 4.116290664866014,
+            "slow_leg_conduction": 0.8699811951727965,
+            "inductor_core_steinmetz": 2.951245286544456,
+            "inductor_copper_LF": 1.5874023757324869,
+            "inductor_copper_HF": 0.03449675228521149,
+            "cfly_esr": 0.04090433994679191,
+            "cfly_balance_precharge_network": 0.04,
+            "dc_link_cap_esr": 3.2519794589623143,
+            "pcb_traces": 0.15118117864118927,
+            "current_voltage_sense": 0.0762187000527761,
+            "gate_drive_fast": 1.3450000000000002,
+            "gate_drive_slow": 0.10143100000000001
+          },
+          "S3_active_holdup_buffer": {
+            "cap_leakage_makeup": 0.14982857142857145,
+            "trickle_charger_quiescent": 0.2875,
+            "buffer_voltage_sense": 0.01805,
+            "aux_boost_controller_standby": 0.1725
+          },
+          "S4_LLC_matrix_SR": {
+            "gan_primary_conduction": 5.407574795807132,
+            "gan_zvs_turnoff": 3.4542874218273765,
+            "gan_coss_hysteresis": 4.83,
+            "gan_gate_drive": 0.913125,
+            "transformer_core": 6.733811151849243,
+            "transformer_primary_cu": 7.471855397087551,
+            "transformer_secondary_cu_pcb": 1.8616555456920865,
+            "primary_pcb_bus_switchnode": 0.7184476343353414,
+            "Lr_core": 0.5486159766213817,
+            "Lr_copper": 1.149516214936546,
+            "Cr_esr": 0.41103180756207264,
+            "sr_conduction": 5.620325257096315,
+            "sr_gate_drive": 6.059764705882352,
+            "sr_body_diode_deadtime_qrr": 0.3872375634400829,
+            "output_cap_esr": 0.0944072667057245,
+            "bus_ripple_tracking": 0.400639214969809,
+            "burst_transitions": 0.0,
+            "phaseB_idle_quiescent": 0.0
+          },
+          "S5_output_ORing": {
+            "oring_mosfets": 1.4484592500118023,
+            "oring_controller": 0.02,
+            "busbar": 1.0850777777777778,
+            "output_connector": 1.4467703703703707,
+            "current_shunt": 0.26886145404663925,
+            "output_filter": 0.5425388888888889
+          },
+          "S6_aux_mcu_fan": {
+            "dual_mcu": 0.575,
+            "isolators_sigma_delta": 0.3105,
+            "pmbus_sensors_misc": 0.2875,
+            "secondary_bias_rails": 0.345,
+            "fan": 5.3328515625,
+            "aux_flyback_conversion": 1.8110172268382354
+          }
+        },
+        "iterations": 7,
+        "convergence_W": 6.821210263296962e-12,
+        "info": {
+          "S1": {
+            "dm_copper_saving_vs_2L_W": 0.5070825156729852,
+            "T_hotspot_C": 72.5
+          },
+          "S2": {
+            "phases_active": 2,
+            "I_phase_pk_A": 7.352398334747659,
+            "L_min_uH": 96.55944998839271,
+            "L0_uH": 119.9964,
+            "dI_pp_max_A": 3.4984881798841325,
+            "dVcfly_pp_max_V": 2.6812141150565902,
+            "ZVS_fraction_of_line_cycle": 0.0,
+            "I_crit_ZVS_A": 2.1999999999999997,
+            "Tj_SiC_C": 92.5,
+            "Tj_S7_C": 82.5,
+            "gate_drive_total_W": 1.4464310000000002,
+            "i_hf_rms_into_filter_A": 0.23526427831718089
+          },
+          "S3": {
+            "E_buffer_J": 75.264,
+            "E_buffer_at_minus10pct_C_J": 67.7376,
+            "E_required_contract_J": 69.27835051546393,
+            "E_bus_cap_370_400V_J": 20.79,
+            "C_buf_min_uF_contract": 1030.9278350515467,
+            "margin_pct": 8.639999999999981,
+            "standby_trickle_W": 0.6278785714285714
+          },
+          "S4": {
+            "mode": "2-phase continuous, f_sw = f_r",
+            "burst_duty": 1.0,
+            "gate_drive_total_W": 6.972889705882352,
+            "phase_info": {
+              "I_pri_rms_A": 5.068479848300626,
+              "I_sr_rms_A": 10.198583166368135,
+              "I_edge_A": 0.35884569226785057,
+              "Qrr_eff_nC": 1.2380176383240846,
+              "R_gan_hot_mohm": 52.62439252943216,
+              "R_sr_hot_mohm": 3.3772389032725445,
+              "gate_W": 3.486444852941176,
+              "R_pri_path_ohm": 0.23524878505886432
+            },
+            "ripple": {
+              "bus_ripple_pk_V": 5.251512611817963,
+              "bus_ripple_pct": 1.3128781529544908,
+              "fn_min": 0.940411076446078,
+              "gain_capability_at_0p75fr_full_load": 1.071029011807616
+            }
+          },
+          "S5": {
+            "I_out_A": 51.851851851851855,
+            "V_drop_V": 0.07719383050948687
+          },
+          "S6": {
+            "fan_speed_frac": 0.625,
+            "aux_load_W": 15.610172268382353,
+            "eta_flyback": 0.8960451450611293
+          }
+        },
+        "legacy_wide_gain_LLC_extra_loss_W": 26.146286567099917
+      },
+      {
+        "load_pct": 100,
+        "P_out_W": 5600.0,
+        "P_in_W": 5808.315289769765,
+        "I_ac_rms_A": 20.969072740924968,
+        "efficiency_pct": 96.4134989342491,
+        "ruby_eff_limit_pct": 92.0,
+        "eff_margin_pct": 4.413498934249105,
+        "P_loss_total_W": 208.31528976976475,
+        "ruby_max_loss_W": 486.9565217391301,
+        "PF": 0.9999797089054098,
+        "cos_phi1": 0.9999972138414905,
+        "iTHD_alloc_pct": 0.5917,
+        "stage_loss_W": {
+          "S1_input_EMI_relays": 12.556707396511941,
+          "S2_3LFC_TP_PFC": 42.55822096754274,
+          "S3_active_holdup_buffer": 0.6278785714285714,
+          "S4_LLC_matrix_SR": 107.14035442486102,
+          "S5_output_ORing": 20.856396338832234,
+          "S6_aux_mcu_fan": 24.575732070588238
+        },
+        "stage_components_W": {
+          "S1_input_EMI_relays": {
+            "fuse": 1.0770236953282941,
+            "relay_contacts": 0.7123172588150094,
+            "relay_coils_hold": 0.34,
+            "connector_pcb": 1.6954480418680347,
+            "cm_chokes_copper": 5.812964714976118,
+            "cm_chokes_core": 0.13,
+            "dm_chokes_copper": 2.1798617681160444,
+            "dm_chokes_core": 0.10400000000000001,
+            "RdCd_damping_LF": 0.197855688659781,
+            "RdCd_damping_HF": 0.009030789752997002,
+            "xcap_esr": 0.0006050912141454869,
+            "xcap_discharge_ic": 0.003,
+            "input_power_metering_hall": 0.2946003477815162
+          },
+          "S2_3LFC_TP_PFC": {
+            "fast_leg_conduction": 7.635417173044507,
+            "fast_leg_switching_Eon_Eoff_Eoss": 4.878962907659783,
+            "slow_leg_conduction": 4.099391216382114,
+            "inductor_core_steinmetz": 3.2489219825746996,
+            "inductor_copper_LF": 6.945805590705149,
+            "inductor_copper_HF": 0.050585896278144304,
+            "cfly_esr": 0.16361039673381864,
+            "cfly_balance_precharge_network": 0.04,
+            "dc_link_cap_esr": 13.20028933592089,
+            "pcb_traces": 0.6615052943528721,
+            "current_voltage_sense": 0.18730017389075812,
+            "gate_drive_fast": 1.3450000000000002,
+            "gate_drive_slow": 0.10143100000000001
+          },
+          "S3_active_holdup_buffer": {
+            "cap_leakage_makeup": 0.14982857142857145,
+            "trickle_charger_quiescent": 0.2875,
+            "buffer_voltage_sense": 0.01805,
+            "aux_boost_controller_standby": 0.1725
+          },
+          "S4_LLC_matrix_SR": {
+            "gan_primary_conduction": 17.63315816974184,
+            "gan_zvs_turnoff": 3.4542874218273765,
+            "gan_coss_hysteresis": 4.83,
+            "gan_gate_drive": 0.913125,
+            "transformer_core": 6.733811151849243,
+            "transformer_primary_cu": 22.64182506930701,
+            "transformer_secondary_cu_pcb": 8.043815150963106,
+            "primary_pcb_bus_switchnode": 2.1770985643564433,
+            "Lr_core": 2.001776886281321,
+            "Lr_copper": 3.4833577029703098,
+            "Cr_esr": 1.157692464628137,
+            "sr_conduction": 25.95837156112709,
+            "sr_gate_drive": 6.059764705882352,
+            "sr_body_diode_deadtime_qrr": 0.7760259732792627,
+            "output_cap_esr": 0.37914294640333773,
+            "bus_ripple_tracking": 0.8971016562441885,
+            "burst_transitions": 0.0,
+            "phaseB_idle_quiescent": 0.0
+          },
+          "S5_output_ORing": {
+            "oring_mosfets": 6.590418374497528,
+            "oring_controller": 0.02,
+            "busbar": 4.648423111111111,
+            "output_connector": 6.197897481481483,
+            "current_shunt": 1.075445816186557,
+            "output_filter": 2.3242115555555554
+          },
+          "S6_aux_mcu_fan": {
+            "dual_mcu": 0.575,
+            "isolators_sigma_delta": 0.3105,
+            "pmbus_sensors_misc": 0.2875,
+            "secondary_bias_rails": 0.345,
+            "fan": 19.8,
+            "aux_flyback_conversion": 3.2577320705882356
+          }
+        },
+        "iterations": 8,
+        "convergence_W": 3.637978807091713e-12,
+        "info": {
+          "S1": {
+            "dm_copper_saving_vs_2L_W": 2.1798617681160444,
+            "T_hotspot_C": 90.0
+          },
+          "S2": {
+            "phases_active": 2,
+            "I_phase_pk_A": 14.827373530302044,
+            "L_min_uH": 75.98393198931085,
+            "L0_uH": 119.9964,
+            "dI_pp_max_A": 4.230106985751924,
+            "dVcfly_pp_max_V": 5.407128584257635,
+            "ZVS_fraction_of_line_cycle": 0.0,
+            "I_crit_ZVS_A": 2.1999999999999997,
+            "Tj_SiC_C": 120.0,
+            "Tj_S7_C": 105.0,
+            "gate_drive_total_W": 1.4464310000000002,
+            "i_hf_rms_into_filter_A": 0.27466227417198547
+          },
+          "S3": {
+            "E_buffer_J": 75.264,
+            "E_buffer_at_minus10pct_C_J": 67.7376,
+            "E_required_contract_J": 69.27835051546393,
+            "E_bus_cap_370_400V_J": 20.79,
+            "C_buf_min_uF_contract": 1030.9278350515467,
+            "margin_pct": 8.639999999999981,
+            "standby_trickle_W": 0.6278785714285714
+          },
+          "S4": {
+            "mode": "2-phase continuous, f_sw = f_r",
+            "burst_duty": 1.0,
+            "gate_drive_total_W": 6.972889705882352,
+            "phase_info": {
+              "I_pri_rms_A": 8.506220020623648,
+              "I_sr_rms_A": 20.438010603728326,
+              "I_edge_A": 0.7191285244266279,
+              "Qrr_eff_nC": 2.4809934092718664,
+              "R_gan_hot_mohm": 60.9251894039262,
+              "R_sr_hot_mohm": 3.8840089463514,
+              "gate_W": 3.486444852941176,
+              "R_pri_path_ohm": 0.2518503788078524
+            },
+            "ripple": {
+              "bus_ripple_pk_V": 10.55137727891617,
+              "bus_ripple_pct": 2.6378443197290427,
+              "fn_min": 0.8852296185624238,
+              "gain_capability_at_0p75fr_full_load": 1.071029011807616
+            }
+          },
+          "S5": {
+            "I_out_A": 103.70370370370371,
+            "V_drop_V": 0.16206898141545897
+          },
+          "S6": {
+            "fan_speed_frac": 1.0,
+            "aux_load_W": 30.077320705882354,
+            "eta_flyback": 0.9022730789588642
+          }
+        },
+        "legacy_wide_gain_LLC_extra_loss_W": 27.21992330228926
+      }
+    ]
+  },
+  "summary": {
+    "230VAC_50Hz": {
+      "5": {
+        "eff_pct": 95.044,
+        "loss_W": 14.6,
+        "PF": 0.9984,
+        "stages_W": {
+          "S1_input_EMI_relays": 0.93,
+          "S2_3LFC_TP_PFC": 4.64,
+          "S3_active_holdup_buffer": 0.63,
+          "S4_LLC_matrix_SR": 4.99,
+          "S5_output_ORing": 0.06,
+          "S6_aux_mcu_fan": 3.35
+        }
+      },
+      "10": {
+        "eff_pct": 96.522,
+        "loss_W": 20.18,
+        "PF": 0.9995,
+        "stages_W": {
+          "S1_input_EMI_relays": 1.06,
+          "S2_3LFC_TP_PFC": 5.28,
+          "S3_active_holdup_buffer": 0.63,
+          "S4_LLC_matrix_SR": 9.38,
+          "S5_output_ORing": 0.2,
+          "S6_aux_mcu_fan": 3.64
+        }
+      },
+      "20": {
+        "eff_pct": 96.056,
+        "loss_W": 45.98,
+        "PF": 0.9998,
+        "stages_W": {
+          "S1_input_EMI_relays": 1.58,
+          "S2_3LFC_TP_PFC": 7.5,
+          "S3_active_holdup_buffer": 0.63,
+          "S4_LLC_matrix_SR": 30.72,
+          "S5_output_ORing": 0.75,
+          "S6_aux_mcu_fan": 4.8
+        }
+      },
+      "50": {
+        "eff_pct": 97.038,
+        "loss_W": 85.48,
+        "PF": 1.0,
+        "stages_W": {
+          "S1_input_EMI_relays": 4.69,
+          "S2_3LFC_TP_PFC": 20.55,
+          "S3_active_holdup_buffer": 0.63,
+          "S4_LLC_matrix_SR": 46.14,
+          "S5_output_ORing": 4.81,
+          "S6_aux_mcu_fan": 8.66
+        }
+      },
+      "100": {
+        "eff_pct": 96.091,
+        "loss_W": 227.78,
+        "PF": 1.0,
+        "stages_W": {
+          "S1_input_EMI_relays": 17.88,
+          "S2_3LFC_TP_PFC": 56.52,
+          "S3_active_holdup_buffer": 0.63,
+          "S4_LLC_matrix_SR": 107.33,
+          "S5_output_ORing": 20.86,
+          "S6_aux_mcu_fan": 24.58
+        }
+      }
+    },
+    "277VAC_60Hz": {
+      "5": {
+        "eff_pct": 95.224,
+        "loss_W": 14.04,
+        "PF": 0.9977,
+        "stages_W": {
+          "S1_input_EMI_relays": 0.96,
+          "S2_3LFC_TP_PFC": 4.05,
+          "S3_active_holdup_buffer": 0.63,
+          "S4_LLC_matrix_SR": 4.99,
+          "S5_output_ORing": 0.06,
+          "S6_aux_mcu_fan": 3.35
+        }
+      },
+      "10": {
+        "eff_pct": 96.651,
+        "loss_W": 19.4,
+        "PF": 0.9993,
+        "stages_W": {
+          "S1_input_EMI_relays": 1.05,
+          "S2_3LFC_TP_PFC": 4.52,
+          "S3_active_holdup_buffer": 0.63,
+          "S4_LLC_matrix_SR": 9.38,
+          "S5_output_ORing": 0.2,
+          "S6_aux_mcu_fan": 3.64
+        }
+      },
+      "20": {
+        "eff_pct": 96.189,
+        "loss_W": 44.37,
+        "PF": 0.9998,
+        "stages_W": {
+          "S1_input_EMI_relays": 1.39,
+          "S2_3LFC_TP_PFC": 6.11,
+          "S3_active_holdup_buffer": 0.63,
+          "S4_LLC_matrix_SR": 30.69,
+          "S5_output_ORing": 0.75,
+          "S6_aux_mcu_fan": 4.8
+        }
+      },
+      "50": {
+        "eff_pct": 97.221,
+        "loss_W": 80.05,
+        "PF": 0.9999,
+        "stages_W": {
+          "S1_input_EMI_relays": 3.53,
+          "S2_3LFC_TP_PFC": 16.35,
+          "S3_active_holdup_buffer": 0.63,
+          "S4_LLC_matrix_SR": 46.06,
+          "S5_output_ORing": 4.81,
+          "S6_aux_mcu_fan": 8.66
+        }
+      },
+      "100": {
+        "eff_pct": 96.413,
+        "loss_W": 208.32,
+        "PF": 1.0,
+        "stages_W": {
+          "S1_input_EMI_relays": 12.56,
+          "S2_3LFC_TP_PFC": 42.56,
+          "S3_active_holdup_buffer": 0.63,
+          "S4_LLC_matrix_SR": 107.14,
+          "S5_output_ORing": 20.86,
+          "S6_aux_mcu_fan": 24.58
+        }
+      }
+    }
+  },
+  "delta_12V2_vs_54V_230VAC": [
+    {
+      "I_out_12V2_A": 22.95081967213115,
+      "secondary_plus_output_loss_12V2_W": 1.5191465040513734,
+      "secondary_plus_output_loss_54V_W": 1.436699466336033,
+      "delta_loss_W": 0.08244703771534034,
+      "efficiency_12V2_pct": 95.01757151803531,
+      "efficiency_54V_pct": 95.04416323642408,
+      "load_pct": 5
+    },
+    {
+      "I_out_12V2_A": 45.9016393442623,
+      "secondary_plus_output_loss_12V2_W": 3.3421857874338836,
+      "secondary_plus_output_loss_54V_W": 2.919884142002671,
+      "delta_loss_W": 0.4223016454312125,
+      "efficiency_12V2_pct": 96.45159955158258,
+      "efficiency_54V_pct": 96.52180480557287,
+      "load_pct": 10
+    },
+    {
+      "I_out_12V2_A": 91.8032786885246,
+      "secondary_plus_output_loss_12V2_W": 11.792206956545124,
+      "secondary_plus_output_loss_54V_W": 8.082204144249989,
+      "delta_loss_W": 3.7100028122951354,
+      "efficiency_12V2_pct": 95.7518025709964,
+      "efficiency_54V_pct": 96.05647265286532,
+      "load_pct": 20
+    },
+    {
+      "I_out_12V2_A": 229.5081967213115,
+      "secondary_plus_output_loss_12V2_W": 29.926406443342092,
+      "secondary_plus_output_loss_54V_W": 18.83509807991204,
+      "delta_loss_W": 11.091308363430052,
+      "efficiency_12V2_pct": 96.66600289402577,
+      "efficiency_54V_pct": 97.03757099807652,
+      "load_pct": 50
+    },
+    {
+      "I_out_12V2_A": 459.016393442623,
+      "secondary_plus_output_loss_12V2_W": 102.6127521066644,
+      "secondary_plus_output_loss_54V_W": 62.07351667648738,
+      "delta_loss_W": 40.53923543017702,
+      "efficiency_12V2_pct": 95.42763885548018,
+      "efficiency_54V_pct": 96.0914529434427,
+      "load_pct": 100
+    }
+  ],
+  "assertions": [
+    {
+      "check": "230VAC_50Hz 5% eff >= Ruby 90.0%",
+      "pass": true,
+      "detail": "eta=95.044%"
+    },
+    {
+      "check": "230VAC_50Hz 5% sum(stage)==total (1e-6 W)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 5% P_in == P_out + losses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 5% eta == Pout/(Pout+Ploss)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 5% no negative loss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 5% fixed-point converged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 5% Ruby PF >= 0.90",
+      "pass": true,
+      "detail": "PF=0.9984"
+    },
+    {
+      "check": "230VAC_50Hz 5% iTHD alloc within M-CRPS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 10% eff >= Ruby 91.0%",
+      "pass": true,
+      "detail": "eta=96.522%"
+    },
+    {
+      "check": "230VAC_50Hz 10% sum(stage)==total (1e-6 W)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 10% P_in == P_out + losses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 10% eta == Pout/(Pout+Ploss)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 10% no negative loss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 10% fixed-point converged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 10% Ruby PF >= 0.90",
+      "pass": true,
+      "detail": "PF=0.9995"
+    },
+    {
+      "check": "230VAC_50Hz 10% M-CRPS PF > 0.92",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 10% iTHD alloc within M-CRPS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 20% eff >= Ruby 95.0%",
+      "pass": true,
+      "detail": "eta=96.056%"
+    },
+    {
+      "check": "230VAC_50Hz 20% sum(stage)==total (1e-6 W)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 20% P_in == P_out + losses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 20% eta == Pout/(Pout+Ploss)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 20% no negative loss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 20% fixed-point converged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 20% Ruby PF >= 0.96",
+      "pass": true,
+      "detail": "PF=0.9998"
+    },
+    {
+      "check": "230VAC_50Hz 20% M-CRPS PF > 0.96",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 20% iTHD alloc within M-CRPS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 50% eff >= Ruby 96.5%",
+      "pass": true,
+      "detail": "eta=97.038%"
+    },
+    {
+      "check": "230VAC_50Hz 50% sum(stage)==total (1e-6 W)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 50% P_in == P_out + losses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 50% eta == Pout/(Pout+Ploss)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 50% no negative loss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 50% fixed-point converged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 50% Ruby PF >= 0.96",
+      "pass": true,
+      "detail": "PF=1.0000"
+    },
+    {
+      "check": "230VAC_50Hz 50% M-CRPS PF > 0.98",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 50% iTHD alloc within M-CRPS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 100% eff >= Ruby 92.0%",
+      "pass": true,
+      "detail": "eta=96.091%"
+    },
+    {
+      "check": "230VAC_50Hz 100% sum(stage)==total (1e-6 W)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 100% P_in == P_out + losses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 100% eta == Pout/(Pout+Ploss)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 100% no negative loss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 100% fixed-point converged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 100% Ruby PF >= 0.96",
+      "pass": true,
+      "detail": "PF=1.0000"
+    },
+    {
+      "check": "230VAC_50Hz 100% M-CRPS PF > 0.99",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 100% iTHD alloc within M-CRPS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 50% eta >= production floor 96.85%",
+      "pass": true,
+      "detail": "eta50=97.038%"
+    },
+    {
+      "check": "277VAC_60Hz 5% eff >= Ruby 90.0%",
+      "pass": true,
+      "detail": "eta=95.224%"
+    },
+    {
+      "check": "277VAC_60Hz 5% sum(stage)==total (1e-6 W)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 5% P_in == P_out + losses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 5% eta == Pout/(Pout+Ploss)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 5% no negative loss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 5% fixed-point converged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 5% Ruby PF >= 0.90",
+      "pass": true,
+      "detail": "PF=0.9977"
+    },
+    {
+      "check": "277VAC_60Hz 5% iTHD alloc within M-CRPS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 10% eff >= Ruby 91.0%",
+      "pass": true,
+      "detail": "eta=96.651%"
+    },
+    {
+      "check": "277VAC_60Hz 10% sum(stage)==total (1e-6 W)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 10% P_in == P_out + losses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 10% eta == Pout/(Pout+Ploss)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 10% no negative loss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 10% fixed-point converged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 10% Ruby PF >= 0.90",
+      "pass": true,
+      "detail": "PF=0.9993"
+    },
+    {
+      "check": "277VAC_60Hz 10% M-CRPS PF > 0.92",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 10% iTHD alloc within M-CRPS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 20% eff >= Ruby 95.0%",
+      "pass": true,
+      "detail": "eta=96.189%"
+    },
+    {
+      "check": "277VAC_60Hz 20% sum(stage)==total (1e-6 W)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 20% P_in == P_out + losses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 20% eta == Pout/(Pout+Ploss)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 20% no negative loss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 20% fixed-point converged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 20% Ruby PF >= 0.96",
+      "pass": true,
+      "detail": "PF=0.9998"
+    },
+    {
+      "check": "277VAC_60Hz 20% M-CRPS PF > 0.96",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 20% iTHD alloc within M-CRPS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 50% eff >= Ruby 96.5%",
+      "pass": true,
+      "detail": "eta=97.221%"
+    },
+    {
+      "check": "277VAC_60Hz 50% sum(stage)==total (1e-6 W)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 50% P_in == P_out + losses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 50% eta == Pout/(Pout+Ploss)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 50% no negative loss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 50% fixed-point converged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 50% Ruby PF >= 0.96",
+      "pass": true,
+      "detail": "PF=0.9999"
+    },
+    {
+      "check": "277VAC_60Hz 50% M-CRPS PF > 0.98",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 50% iTHD alloc within M-CRPS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 100% eff >= Ruby 92.0%",
+      "pass": true,
+      "detail": "eta=96.413%"
+    },
+    {
+      "check": "277VAC_60Hz 100% sum(stage)==total (1e-6 W)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 100% P_in == P_out + losses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 100% eta == Pout/(Pout+Ploss)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 100% no negative loss",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 100% fixed-point converged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 100% Ruby PF >= 0.96",
+      "pass": true,
+      "detail": "PF=1.0000"
+    },
+    {
+      "check": "277VAC_60Hz 100% M-CRPS PF > 0.99",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 100% iTHD alloc within M-CRPS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 50% eta >= production floor 96.85%",
+      "pass": true,
+      "detail": "eta50=97.221%"
+    },
+    {
+      "check": "230V 50% eta inside production window 96.85-97.05%",
+      "pass": true,
+      "detail": "eta50=97.038%"
+    },
+    {
+      "check": "C_X1 + C_X2 <= 1.5 uF",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "EMI PFC-side section (L_DM2, C_X2 || R_d2-C_d2) damping Q < 1.2",
+      "pass": true,
+      "detail": "1.152"
+    },
+    {
+      "check": "Hold-up 0.5*C*(Vmax^2-Vmin^2) >= 5600*0.012/eta_buf",
+      "pass": true,
+      "detail": "75.26 J >= 69.28 J"
+    },
+    {
+      "check": "Hold-up incl. bus cap at -10% C_buf >= requirement",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Buffer standby trickle < 1.2 W",
+      "pass": true,
+      "detail": "0.628 W"
+    },
+    {
+      "check": "LLC Ln = Lm/Lr = 10",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "LLC primary ZVS margin >= 1.2",
+      "pass": true,
+      "detail": "1.35"
+    },
+    {
+      "check": "SR body-diode window < 10 ns",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz LLC 2f-ripple tracking stays within 0.75*f_r (FHA)",
+      "pass": true,
+      "detail": "fn_min=0.866"
+    },
+    {
+      "check": "230VAC_50Hz 5% legacy wide-gain LLC penalty >= 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 10% legacy wide-gain LLC penalty >= 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 20% legacy wide-gain LLC penalty >= 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 50% legacy wide-gain LLC penalty >= 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "230VAC_50Hz 100% legacy wide-gain LLC penalty >= 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz LLC 2f-ripple tracking stays within 0.75*f_r (FHA)",
+      "pass": true,
+      "detail": "fn_min=0.885"
+    },
+    {
+      "check": "277VAC_60Hz 5% legacy wide-gain LLC penalty >= 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 10% legacy wide-gain LLC penalty >= 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 20% legacy wide-gain LLC penalty >= 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 50% legacy wide-gain LLC penalty >= 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "277VAC_60Hz 100% legacy wide-gain LLC penalty >= 0",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "all_assertions_pass": true
+}

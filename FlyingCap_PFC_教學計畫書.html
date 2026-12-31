@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flying Capacitor PFC｜從二電平到 N 電平 · 教學計畫書</title>
+<style>
+:root{--ink:#112e43;--sea:#006f68;--muted:#486274;--line:#ccdbdf;--green:#e4f4f0;--rust:#a04415;--bg:#f3f6f6}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:78px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.78 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}main,nav>div,footer{max-width:1120px;width:94%;margin:auto}header{background:#102d40;color:white}header>div{max-width:1120px;width:94%;margin:auto;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;padding:50px 0 38px;gap:5%}
+small,.minor,figcaption{font-size:14px;color:var(--muted)}.tag,.num{font:700 13px/1.6 ui-monospace,monospace;letter-spacing:1.5px;color:var(--sea)}.tag{color:#8ae3cb}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(30px,4.1vw,47px);line-height:1.26;letter-spacing:-.025em;margin:16px 0}h2{font-size:clamp(23px,3.2vw,30px);line-height:1.4;margin:5px 0 14px}h3{font-size:19px;margin-bottom:5px;line-height:1.55}header p{color:#d5e5e8;max-width:34em}header figcaption{color:#a5c5cc;text-align:center;font-size:13px}svg{display:block;width:100%;height:auto;font-family:inherit}nav{position:sticky;top:0;background:#fffffff5;z-index:5;border-bottom:1px solid var(--line)}nav>div,.tabs{display:flex;align-items:center;gap:20px;overflow:auto;white-space:nowrap}nav a{color:var(--ink);text-decoration:none;font-weight:650;font-size:15px;padding:13px 0}button{font:inherit;cursor:pointer;color:var(--ink);background:white;border:1px solid #a8bfc5;border-radius:6px;padding:6px 14px;font-weight:600}nav button{margin-left:auto;font-size:14px;padding:3px 12px}a{color:#00675f;text-underline-offset:4px}a:hover{color:var(--rust)}button:hover{background:#eff8f6}button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}section{background:white;padding:clamp(18px,3.3vw,40px);border:1px solid #dce5e7;border-radius:12px;margin:22px 0}section>p{max-width:57em}.grid,.lab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:22px 0}.grid>div{border-top:2px solid var(--sea);padding:14px 0 0}.note{background:var(--green);padding:15px 18px;border-left:4px solid var(--sea);margin:18px 0 0}.warm{background:#fff3e9;border-color:#b25a21}.table{overflow:auto;margin:20px 0 10px}table{border-collapse:collapse;text-align:left;width:100%;font-size:15px;line-height:1.65;min-width:685px}td,th{vertical-align:top;padding:13px 12px;border-bottom:1px solid var(--line)}th{background:#ecf2f4;font-size:14px}tbody tr:nth-child(even){background:#f8fafb}td:first-child{font-weight:650}td p{margin-top:5px}sup a{font-size:13px;text-decoration:none;color:var(--sea)}.lab{grid-template-columns:minmax(0,1.7fr) minmax(255px,1fr);align-items:center}.lab figure{background:#f7fafb;border-radius:8px;border:1px solid #dae6e9;padding:10px}.lab figcaption{text-align:center}.tabs{flex-wrap:wrap;gap:8px;margin-top:16px}.tabs button{font-size:15px}.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;margin:18px 0}input{accent-color:var(--sea);flex:1;min-width:100px}output{color:var(--sea);font-weight:700}.formula{font:600 16px/1.9 ui-monospace,monospace;background:#edf3f5;padding:10px 12px;border-radius:6px;overflow-wrap:anywhere;margin:12px 0}.readout{color:var(--sea);font-size:30px;font-weight:700}.refs{list-style:none;margin:12px 0;padding:0;counter-reset:ref}.refs li{counter-increment:ref;position:relative;padding:14px 0 14px 54px;border-top:1px solid var(--line);scroll-margin-top:70px}.refs li:before{content:"R" counter(ref);position:absolute;left:0;top:16px;font:700 15px/1.55 monospace;color:var(--sea)}.refs a{font-weight:650;overflow-wrap:anywhere}.refs p{font-size:15px;margin:5px 0 0}.refs li:target{background:var(--green)}footer{text-align:center;padding:4px 0 30px;font-size:14px;color:var(--muted)}.onlyprint{display:none}
+@media(max-width:780px){header>div,.grid,.lab{grid-template-columns:1fr;gap:16px}header>div{padding:28px 6px 20px}header figure{max-width:480px;margin:auto;width:100%}nav>div{gap:16px}section{margin:12px 0}nav a{font-size:14px}.tabs button{flex:1 0 40%}.lab figure{padding:3px}.table{margin-right:-10px}.refs li{padding-left:38px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:A4;margin:14mm}
+@media print{body{background:white;font-size:10.5pt;line-height:1.53}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}main,header>div,footer{width:100%}header>div{padding:6mm;grid-template-columns:1.2fr 1fr;gap:4mm}h1{font-size:22pt}h2{font-size:17pt}h3{font-size:12pt}nav,button,.tabs,.ctrl,.noprint{display:none}.onlyprint{display:block}section{border:none;padding:0;margin:6mm 0 0}section:not(:first-of-type){break-before:page;margin:0}.grid{grid-template-columns:1fr 1fr;gap:5mm}.lab{grid-template-columns:1.5fr 1fr;gap:4mm}.table{overflow:visible}table{min-width:0;font-size:9.5pt}td,th{padding:7px 6px}tr,li,.note,.lab,.grid{break-inside:avoid}.refs li{padding:8px 0 8px 34px}.refs li:before{top:8px}.refs p,.minor,figcaption,small{font-size:9.5pt}.formula{font-size:10pt}.refs a{font-size:10pt}.readout{font-size:17pt}.note{margin-top:12px;padding:9px 12px}footer{margin-top:10px}}
+#movie{padding:clamp(14px,2.5vw,28px)}
+.selectorbar,.selectorbar>div,.transport,.strip,.caprow,.scrub{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.selectorbar{margin:17px 0 12px;justify-content:space-between;gap:10px}.selectorbar b{font-size:14px;margin-right:3px}
+#movie button,#movie select{font:600 14px/1.5 system-ui;padding:7px 11px;min-height:38px;border-radius:7px;white-space:nowrap}
+#theater{background:#102d40;color:#effbff;border-radius:11px;overflow:hidden;padding:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+.transport{padding:0 0 13px}.transport label{font-size:14px;color:#deebf1}.transport button,.transport select{background:#1d4056;border:1px solid #527283;color:white}.transport button:hover{background:#2b5266}#play{background:#82e3c7;color:#0b3541;min-width:85px}#clock{margin-left:auto;font:600 16px ui-monospace,monospace;color:#a9f4e0}
+.screens{display:grid;grid-template-columns:1fr 1.07fr;gap:10px}.panel{background:#0a2131;border:1px solid #2b4a5b;border-radius:8px;padding:10px 9px;min-width:0}
+.strip{justify-content:space-between;font-size:14px;color:#cde1eb;padding:0 3px}.strip span{color:#9cf0d6;font-variant-numeric:tabular-nums}
+#bridge{height:auto;aspect-ratio:1.53}#scope{cursor:crosshair;touch-action:pan-y}.scrub{font-size:13px;color:#d4e5ed;padding:0 6px}.scrub input{accent-color:#ffe096;min-width:50px;margin:0 4px;cursor:ew-resize}
+.caprow{justify-content:center;font-size:13px;gap:4px;min-height:28px}.caprow span{padding:3px 7px;border:1px solid #42647a;border-radius:5px;color:#ccdee6}
+.charge{color:#8ae9d0!important}.discharge{color:#ffba82!important}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0;gap:5px}.meter div{padding-left:12px;border-left:1px solid #456375;font-size:14px;color:#b9d0dc}.meter strong{display:block;color:white;font-size:clamp(17px,2.2vw,23px)}
+.narr{border-radius:7px;padding:10px 13px;background:#1a4052;min-height:70px}.narr b{display:block;color:#93f3da;margin-bottom:2px}.narr span{font-size:15px}#insight{margin:12px 0}#movie details{border-top:1px solid var(--line);padding-top:10px}#movie summary{font-weight:650;color:var(--sea);cursor:pointer}#movie details p{margin:10px 0}
+.jump{display:inline-block;background:#8ae3cb;color:#103247;text-decoration:none;border-radius:7px;font-weight:700;margin-top:18px;padding:7px 18px}.jump:hover{color:#103247;background:#bef5e6}
+#manualFlow{stroke-dasharray:1 29;stroke-linecap:round;stroke-width:7;fill:none;stroke:#e88b32;animation:runwire 1s linear infinite}
+@keyframes runwire{to{stroke-dashoffset:-60}}
+#manualFlow.stop{animation-play-state:paused}#flowtoggle{font-size:14px;padding:4px 9px;margin:7px auto;display:block}
+@media(max-width:850px){.screens{grid-template-columns:1fr}.panel{padding:10px 6px}.meter{grid-template-columns:repeat(2,1fr);gap:10px}#theater{padding:9px}.selectorbar>div{gap:5px}#movie button,#movie select{padding:6px 9px}.transport{gap:6px}#clock{font-size:14px}.strip{font-size:13px}.narr{min-height:100px}}
+@media(max-width:520px){#movie{padding:13px 9px}.transport{position:sticky;top:50px;background:#102d40;padding:6px;z-index:2}#theater{overflow:visible}#movie button,#movie select{font-size:13px;padding:5px 7px}#play{min-width:72px}.caprow{font-size:12px}.narr span{font-size:14px}.selectorbar b{margin-right:1px}.strip{gap:2px}}
+@media print{.jump,.selectorbar,.transport,.scrub,#flowtoggle,#manualFlow,#dots{display:none!important}.screens{grid-template-columns:1fr 1fr}.meter{grid-template-columns:repeat(4,1fr)}#movie{padding:0}#theater{break-inside:avoid;margin-top:10px}#movie details{display:none}}
+</style></head>
+<body>
+<header><div>
+<div><div class="tag">POWER ELECTRONICS　 /　教學計畫書　V0.2</div>
+<h1>Flying Capacitor PFC<br>從二電平到 N 電平</h1>
+<p>同樣是 200 V，為什麼一個開關狀態讓電容充電，另一個卻讓它放電？從這個問題出發，學會看圖、推導波形，再讀懂實際電源設計。</p><a class="jump" href="#movie">▶　觀看電路動畫</a></div>
+<figure>
+<svg viewBox="0 0 450 200" role="img" aria-label="400 V 母線下，二、三、五電平的可用切換節點電位">
+<g stroke="#456073" stroke-dasharray="3 5"><path d="M66 20H435M66 52H435M66 84H435M66 116H435M66 148H435"/></g>
+<g fill="#cee4eb" font-size="14" text-anchor="end"><text x="54" y="25">400 V</text><text x="54" y="57">300 V</text><text x="54" y="89">200 V</text><text x="54" y="121">100 V</text><text x="54" y="153">0 V</text></g>
+<g stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"><path stroke="#d9e7f2" d="M79 148H127V20H175"/><path stroke="#75dfc5" d="M200 148H231V84H265V20H296"/><path stroke="#f4ae74" d="M321 148H343V116H365V84H387V52H409V20H431"/></g>
+<g text-anchor="middle" fill="#fff" font-size="15" font-weight="600"><text x="127" y="181">2L</text><text x="248" y="181">3L</text><text x="376" y="181">5L</text></g></svg>
+<figcaption>400 V 母線下可選的節點電位，橫向只表示電平順序</figcaption></figure>
+</div></header>
+<nav aria-label="計畫書目錄"><div><a href="#movie">電路動畫</a><a href="#goal">教學目標</a><a href="#course">八堂課</a><a href="#demo">三電平分解</a><a href="#math">計算案例</a><a href="#delivery">開發與驗收</a><a href="#refs">原廠與論文</a><button onclick="window.print()">列印計畫書</button></div></nav>
+<main>
+<section id="movie">
+<div class="num">動畫教室　 /　單相 PFC 正半週　·　慢動作</div>
+<h2>沿著電流走完一個開關週期</h2>
+<p>先看電流從左側進入 X，再看哪些開關導通。在 3L 切換到 <b>200 V</b>，觀察電感電流與飛跨電容電流有什麼不同。</p>
+<div class="selectorbar">
+<div role="group" aria-label="高頻橋臂電平數" id="levels"><b>電平</b><button data-level="2">2L</button><button data-level="3" aria-pressed="true">3L</button><button data-level="4">4L</button><button data-level="5">5L</button><button data-level="6">6L</button><button data-level="7">7L</button></div>
+<div role="group" aria-label="輸入瞬時電壓" id="linepts"><b>瞬時輸入</b><button data-line="150" aria-pressed="true">150 V</button><button data-line="200">200 V</button><button data-line="300">300 V</button></div>
+</div>
+<div id="theater">
+<div class="transport">
+<button id="play" type="button">▶ 播放</button><button id="back" aria-label="上個開關區間">上一步</button><button id="forward" aria-label="下個開關區間">下一步</button><button id="rewind">回起點</button>
+<label>速度 <select id="speed"><option value="0.25">¼ 倍</option><option value="0.5">½ 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label>
+<output id="clock">0.00 / 10 µs</output>
+</div>
+<div class="screens">
+<div class="panel">
+<div class="strip"><b id="bridgeName">3L 橋臂</b><span id="gates"></span></div>
+<svg id="bridge" role="img" aria-label="動態開關電路，沿導通路徑顯示傳統電流" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="caprow" id="caps"></div>
+</div>
+<div class="panel">
+<div class="strip"><b>同步波形</b><span id="ripple"></span></div>
+<svg id="scope" role="img" aria-label="開關訊號、切換點電壓、電感電流和最內側飛跨電容電流" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 362"></svg>
+<label class="scrub">時間<input id="seek" type="range" min="0" max="10000" step="1" value="0" aria-label="拖動時間游標"><span>10 µs</span></label>
+</div>
+</div>
+<div class="meter">
+<div>節點 V<sub>X</sub><strong id="mx"></strong></div>
+<div>電感 v<sub>L</sub><strong id="ml"></strong></div>
+<div>電感 i<sub>L</sub><strong id="mi"></strong></div>
+<div id="fcLabel">電容 i<sub>F1</sub><strong id="mf"></strong></div>
+</div>
+<div class="narr"><b id="story"></b><span id="outcome"></span></div>
+</div>
+<p class="minor" id="insight"></p>
+<details><summary>如何讀動畫與計算波形？</summary>
+<p>每個上方開關 Qk 都有一個下方互補開關 Q(2m+1−k)，其中 m = 電平數 − 1，k 是上方開關編號。狀態碼從外到內，1 代表上方導通。亮點依傳統電流方向移動，速度只為辨識方向。波形底色為綠時 C1 充電，橘色時 C1 放電。電流流入電容上端為正，亮點在極板兩側分開，電子不穿過介電層。</p>
+<p>假設母線 400 V、電感 200 µH、每顆開關 100 kHz。各上方開關的導通比為 u / 400，相鄰 PWM 相差 360° / m。每段以 Δi = (u − V<sub>X</sub>) Δt / L 積分，將整個週期的平均電流設為 10 A，便於比較同一瞬時輸入下的漣波。各工作點是獨立示例。<sup><a href="#r7">[R7]</a></sup></p>
+<p>電容由內向外編號，第 j 組標稱電壓是 j × 400 / m。此處採平衡、小漣波近似，忽略死區及寄生效應。只畫出電容電流及充放電方向，未將電荷變化回授至電容電壓。要看失衡對 V<sub>X</sub> 的影響，請到<a href="#demo">三電平分解圖</a>調整 V<sub>F</sub>。</p>
+</details>
+<noscript>請在支援 JavaScript 的瀏覽器中開啟本機 HTML，以播放電路動畫。</noscript>
+</section>
+
+<section id="goal">
+<div class="num">01　/　課程定位　·　2026.12.18</div>
+<h2>學員最後要能自己畫出電流路徑</h2>
+<p>對象為懂歐姆定律、基爾霍夫電流與電壓定律（KCL、KVL），看得懂基本開關電路的學員。第一堂會複習電感、電容與脈寬調變（PWM），不預設學生已學過電力電子或控制理論。</p>
+<div class="grid">
+<div><h3>入門班要能回答</h3>整流後電流為什麼集中在波峰？電感電流何時上升？飛跨電容的兩端接在哪裡？只給一張電路圖，能否找出 0、200、400 V 這三種狀態？</div>
+<div><h3>進階班要能判斷</h3>三電平為什麼可以降低電感電流漣波？飛跨電容偏離目標後，哪些開關的阻斷電壓會增加？多加一級要付出多少開關、感測與控制成本？</div>
+</div>
+<h3>先分清楚三個容易混用的名詞</h3>
+<div class="table"><table><thead><tr><th style="width:23%">名詞</th><th>要看哪裡</th><th style="width:40%">課堂辨識方式</th></tr></thead><tbody>
+<tr><td>電平數 Level</td><td>單一高頻橋臂的切換節點 X，相對母線負端有幾個標稱電位。</td><td>2L 是比較基準，沒有飛跨電容。典型 3L FC 橋臂有四個高頻開關及一組飛跨電容。</td></tr>
+<tr><td>交錯相數 Phase</td><td>並聯功率支路如何分擔電流，及各相 PWM 的相位差。</td><td>兩相交錯 2L 各有自己的電感電流。單相 3L 的兩組 PWM 也可相差 180°，但共用一顆升壓電感。<sup><a href="#r6">[R6]</a></sup></td></tr>
+<tr><td>交流相數</td><td>供電端的單相或三相市電。</td><td>本課以單相輸入為主。三相整流器、NPC 與 T 型橋臂僅作辨識對照。</td></tr>
+</tbody></table></div>
+<p class="note"><b>課程範圍建議</b>　以單相連續導通模式（CCM）的 Boost 與 Totem-Pole PFC 為主。先將交流正半週簡化為直流瞬時電壓，再補回慢速橋臂與負半週。試教只使用理想元件，課後工程案例另列非理想效應。</p>
+</section>
+<section id="course">
+<div class="num">02　/　課程大綱</div>
+<h2>八堂課，先學會追電流，再推廣到 N 電平</h2>
+<p>建議分兩次授課，前四堂 110 分鐘，後四堂 100 分鐘，合計 210 分鐘，另計休息。每堂先請學員預測，再切換電路驗算，最後用一題不同數值的問題確認理解。</p>
+<div class="table"><table><thead><tr><th style="width:21%">單元與時間</th><th style="width:41%">要教的觀念與圖面</th><th>學員當堂任務</th><th>依據</th></tr></thead><tbody>
+<tr><td>01　為何需要 PFC<br><small>20 分鐘</small></td><td>比較橋式整流加大電容與主動式功率因數校正。並排畫市電電壓、尖峰電流、正弦電流和瞬時功率，建立 PF = P / (Vᵣₘₛ Iᵣₘₛ)。</td><td>同樣 1 kW 輸入、230 V，算 PF 為 0.60 與 0.99 時的電流，說明為何移相角不足以判斷失真。</td><td><a href="#r1">R1</a></td></tr>
+<tr><td>02　2L Boost<br><small>25 分鐘</small></td><td>從開關導通與截止兩張圖，推到電感伏秒平衡。把整流橋換成圖騰柱，標出正、負半週的慢速回流路徑。</td><td>給瞬時輸入 150 V 與母線 400 V，畫 X 點電壓及電流斜率，算低側導通比 62.5%。</td><td><a href="#r2">R2</a></td></tr>
+<tr><td>03　3L 飛跨電容<br><small>35 分鐘</small></td><td>沿用 X 點。把高頻橋臂展開成四個開關，接入 C<sub>F</sub>。逐格顯示四條路徑、A/B 相對母線負端的電位與電容極性。</td><td>遮住答案，從兩個導通開關推回 X 點電位。說明為什麼四個狀態只有三個標稱電平。</td><td><a href="#r5">R5</a></td></tr>
+<tr><td>04　PWM 與漣波<br><small>30 分鐘</small></td><td>用兩組相差 180° 的 PWM，同軸對照閘極訊號、v<sub>X</sub>、v<sub>L</sub>、i<sub>L</sub> 和 i<sub>F</sub>。分別停在 150、200、300 V。</td><td>指出低區與高區各用哪兩個電平，解釋 200 V 時電感理想漣波為零，電容仍可有電流。</td><td><a href="#r5">R5</a> <a href="#r7">R7</a></td></tr>
+<tr><td>05　電壓怎麼平衡<br><small>30 分鐘</small></td><td>用充放電面積解釋電荷平衡。畫母線電壓外環、電感電流內環及平衡控制。加入延遲不匹配，觀察偏壓。</td><td>將電容改為 180 V，推算兩個中間電位。在正電流下選擇修正方向，再反轉電流檢查。</td><td><a href="#r6">R6</a> <a href="#r8">R8</a></td></tr>
+<tr><td>06　從 4L 到 NL<br><small>25 分鐘</small></td><td>由內而外加一組互補開關與一組電容，畫 4L、5L、7L 結構及載波相位。由電位差推導開關阻斷應力。</td><td>400 V 的 5L 有哪些電容目標電壓？試算 7L 的開關數、載波相差與標稱階距。</td><td><a href="#r7">R7</a></td></tr>
+<tr><td>07　元件及異常<br><small>25 分鐘</small></td><td>由允許漣波反算 L、有效電容量和電容 RMS 電流。對照預充、啟動、過零、掉電重啟與保護時序。</td><td>指出未預充時不適用均分耐壓的原因。列出需核對的直流偏壓、ESR、寄生電感及驅動延遲。</td><td><a href="#r6">R6</a> <a href="#r8">R8</a></td></tr>
+<tr><td>08　原廠設計審查<br><small>20 分鐘</small></td><td>對讀 TI 兩款 PFC、Infineon 3.3 kW 完整電源及學界 7L 原型。把實測、理論與推估拆開。</td><td>交一張 3.3 kW 前級選型比較表，寫出選擇 2L 或 3L 的理由、缺少的測試條件和可能翻轉結論的證據。</td><td><a href="#r2">R2</a>–<a href="#r4">R4</a> <a href="#r7">R7</a></td></tr>
+</tbody></table></div>
+<p class="minor">前四堂可獨立作為入門課。第 5～8 堂再引入控制、元件與設計取捨。目前可操作首頁的 2L～7L 動畫及以下第 3 堂分解圖。完整課程與學習評量仍在規劃中。</p>
+</section>
+<section id="demo">
+<div class="num">03　/　第 3 堂試教　·　固定開關狀態，觀察失衡</div>
+<h2>兩條路徑都能得到 200 V，電容怎麼分辨？</h2>
+<p>把交流正半週的某一刻停住。左邊是當下的 150 V 電源，右邊以 400 V 定電壓端口代表母線電容與負載。令電感電流由左向右流入 X，電容電壓 V<sub>F</sub> = V<sub>A</sub> − V<sub>B</sub>，流入 A 端的電流為正。所有節點電位均以母線負端為 0 V。</p>
+<div class="tabs" role="group" aria-label="開關狀態，第一位為 Q1，第二位為 Q2">
+<button data-s="00" aria-pressed="false">00　下端</button><button data-s="01" aria-pressed="true">01　中間 A</button><button data-s="10" aria-pressed="false">10　中間 B</button><button data-s="11" aria-pressed="false">11　上端</button>
+</div>
+<div class="lab">
+<figure>
+<svg id="circuit" viewBox="0 0 660 398" role="img" aria-labelledby="ct cd">
+<title id="ct">三電平飛跨電容高頻橋臂</title><desc id="cd">Q1 至 Q4 由上往下排列，飛跨電容跨接 A 與 B，電感接到 Q2 與 Q3 中間的 X。</desc>
+<g fill="none" stroke="#8299a6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path id="feed" d="M58 356V306M58 250V196H124a13 13 0 0 1 26 0a13 13 0 0 1 26 0a13 13 0 0 1 26 0a13 13 0 0 1 26 0H317"/>
+<circle cx="58" cy="278" r="28" id="inputV"/>
+<path id="gnd" d="M317 356H58"/>
+<path id="bus" d="M317 36H605V168M605 224V356H317"/>
+<circle cx="605" cy="196" r="28" id="port"/>
+<path id="fc" d="M317 116H466V186M439 186H493M439 206H493M466 206V276H317"/>
+<g id="switches"></g></g><path id="manualFlow"/>
+<g fill="#183b4d" font-size="18" font-weight="600">
+<text x="58" y="273" text-anchor="middle">+</text><text x="58" y="297" text-anchor="middle">−</text>
+<text x="605" y="192" text-anchor="middle">+</text><text x="605" y="215" text-anchor="middle">−</text>
+<text x="96" y="284">150 V</text><text x="152" y="157">L</text><text x="195" y="157">i<tspan dy="4" font-size="14">L</tspan></text>
+<text x="276" y="181">X</text><text x="331" y="107" id="va">A</text><text x="331" y="303" id="vb">B</text>
+<text x="510" y="25">+400 V</text><text x="525" y="382">0 V</text>
+<text x="480" y="177">+</text><text x="480" y="228">−</text><text x="504" y="202">C<tspan dy="5" font-size="14">F</tspan></text>
+<text x="15" y="36" font-size="15" fill="#496a7a">正半週等效電路</text>
+<text id="vxt" x="245" y="225" font-size="19" fill="#006f68"></text></g>
+<g fill="#006f68"><path d="M94 188l15 8-15 8zM50 233l8-15 8 15zM164 348l-15 8 15 8z"/><path id="arrows"/></g>
+<g fill="#15394b"><circle cx="317" cy="116" r="5"/><circle cx="317" cy="196" r="5"/><circle cx="317" cy="276" r="5"/><circle cx="317" cy="356" r="5"/></g>
+</svg>
+<figcaption>青綠實線與箭頭顯示傳統電流方向，斜線表示開關斷開。橘點只顯示所選狀態的電流方向。</figcaption><button id="flowtoggle">暫停電流動畫</button>
+</figure>
+<div>
+<label class="ctrl" for="vf">V<sub>F</sub><input type="range" id="vf" min="160" max="240" step="5" value="200"><output for="vf" id="vfout">200 V</output></label>
+<div aria-live="polite"><h3 id="state"></h3><div id="vx" class="readout"></div><p id="route"></p><div class="formula" id="kvl"></div><p id="explain"></p></div>
+<div class="ctrl"><button id="bias">試試 180 V</button><button id="reset">還原範例</button></div>
+</div></div>
+<noscript>互動電路需開啟 JavaScript。完整四種狀態及路徑可查閱下表與說明。</noscript>
+<p><b>如何讀開關代碼？</b> 第一位代表 Q1，第二位代表 Q2，1 為導通。外側 Q1 與 Q4 互補，內側 Q2 與 Q3 互補。表中為穩定導通區間，省略死區與換流過程。<sup><a href="#r5">[R5]</a></sup></p>
+<div class="table"><table><thead><tr><th>狀態</th><th>從 X 追到母線端</th><th>V<sub>X</sub> 表達式</th><th>V<sub>F</sub> = 200 V</th><th>V<sub>F</sub> = 180 V</th><th>i<sub>F</sub></th></tr></thead><tbody>
+<tr><td>00</td><td>Q3 → B → Q4 → 負端</td><td>0</td><td>0 V</td><td>0 V</td><td>0</td></tr>
+<tr><td>01</td><td>Q2 → A → C<sub>F</sub> → B → Q4 → 負端</td><td>V<sub>F</sub></td><td>200 V</td><td>180 V</td><td>+i<sub>L</sub></td></tr>
+<tr><td>10</td><td>Q3 → B → C<sub>F</sub> → A → Q1 → 正端</td><td>400 − V<sub>F</sub></td><td>200 V</td><td>220 V</td><td>−i<sub>L</sub></td></tr>
+<tr><td>11</td><td>Q2 → A → Q1 → 正端</td><td>400 V</td><td>400 V</td><td>400 V</td><td>0</td></tr>
+</tbody></table></div>
+<p class="note"><b>請學員先猜，再切換 01 和 10。</b> 平衡時，A、B 相對母線負端的電位可從 200、0 V 一起移到 400、200 V，兩端電壓仍相差 200 V。這就是「飛跨」的意義。再看電流從哪一極進入，才知道電容在充電還是放電。</p>
+<p class="minor" style="margin-top:12px">試教限制　滑桿設定的是同一瞬間的假設初值，不會隨時間積分。正、負號取決於固定的電流參考方向。反向電流下，充放電判讀互換。圖中 0 V 是分析基準，並不表示保護接地。</p>
+</section>
+<section id="math">
+<div class="num">04　/　教材計算規格</div><h2>用同一組數字，把電路、波形與公式接起來</h2>
+<p>以下是教材的手算基準，方便日後核對動畫與試算功能。假設母線 400 V、L = 200 µH、每顆開關頻率 100 kHz，電流連續，電容平衡。單一開關週期 10 µs 內視市電瞬時值 u 為常數，先忽略損耗、死區及電流指令的慢變量。</p>
+<div class="grid">
+<div><h3>例一　2L 如何得到 4.6875 A？</h3>
+<p>u = 150 V。X 接到 0 V 時，電感兩端為 +150 V。切到 400 V 時則為 −250 V。穩態下正、負伏秒面積相等，電流才會回到原點。</p>
+<div class="formula">150D = 250(1 − D)<br>D = 0.625<br>Δi = 150 × 6.25 / 200 = 4.6875 A</div>
+<p>上升段 6.25 µs，下降段 3.75 µs。用下降段再算一次，250 × 3.75 / 200 也得到 4.6875 A。</p></div>
+<div><h3>例二　3L 如何得到 0.9375 A？</h3>
+<p>仍然是 150 V。改在 0 和 200 V 之間切換，電感改受 +150 與 −50 V。兩組對稱交錯 PWM 讓相同的電感波形每 5 µs 重複一次。</p>
+<div class="formula">150t₀ = 50(5 − t₀)<br>t₀ = 1.25 µs<br>Δi = 150 × 1.25 / 200 = 0.9375 A</div>
+<p>每 5 µs 中，有 3.75 µs 在中間電平。下一段用另一條中間路徑輪替，平衡飛跨電容的電荷。</p></div>
+</div>
+<h3>要驗收的三個瞬時工作點</h3>
+<div class="table"><table><thead><tr><th>瞬時輸入 u</th><th>3L 使用的電位</th><th>2L Δi<sub>pp</sub></th><th>3L Δi<sub>pp</sub></th><th>學員要觀察什麼</th></tr></thead><tbody>
+<tr><td>150 V</td><td>0 ↔ 200 V</td><td>4.6875 A</td><td>0.9375 A</td><td>中間電平時電流下降。</td></tr>
+<tr><td>200 V</td><td>200 V，01 與 10 輪替</td><td>5.00 A</td><td>0 A，理想值</td><td>電感電壓為零，C<sub>F</sub> 仍交替充放電。</td></tr>
+<tr><td>300 V</td><td>200 ↔ 400 V</td><td>3.75 A</td><td>1.25 A</td><td>同樣是 200 V 電平，電流改為上升。</td></tr>
+</tbody></table></div>
+<p class="minor">Δi<sub>pp</sub> 是每段峰對峰漣波。150 V 時降至原來的 1/5，300 V 時為 1/3。因此不能用單一比例描述所有工作點。以上為手算示例，並非原廠板的示波器數據。</p>
+<h3 style="margin-top:20px">例三　電容要多大才夠？</h3>
+<p>在 150 V 案例中，若一個充電區間的平均電流是 10 A，持續 3.75 µs，移入的電荷是 37.5 µC。要求單次電壓變化不超過 5 V，則 C<sub>eff</sub> ≥ ΔQ / ΔV = 7.5 µF。這只是該工作點的下限。正式課程需掃過整個線週期，另算電容電流有效值、損耗、溫升與偏壓後的實效容量。</p>
+<div class="note"><b>推廣到 N 電平</b>　典型巢狀 FC 橋臂令 m = N − 1，有 2m 個高頻開關、m − 1 組飛跨電容。平衡時階距為 V<sub>bus</sub>/m，第 j 組由內向外的電容目標為 jV<sub>bus</sub>/m。對稱移相 PWM 相鄰載波差 360°/m。以 5L 為例，8 個開關搭配 100、200、300 V 三組電容，載波相差 90°。<sup><a href="#r7">[R7]</a></sup></div>
+</section>
+<section id="delivery">
+<div class="num">05　/　開發與驗收</div>
+<h2>正式教材要交付什麼，如何確認教得懂？</h2>
+<p>本次已提供計畫書、2L～7L 平衡模型動畫與三電平失衡試教。後續建議依下表逐階段開發，先確認新手能用電路圖說出推理，再增加工程參數。正式版以單檔繁中 HTML 為交付目標，保留英文技術名詞，圖表與計算均可離線使用。</p>
+<div class="table"><table><thead><tr><th style="width:20%">階段</th><th style="width:38%">規劃交付</th><th>完成條件</th></tr></thead><tbody>
+<tr><td>A　圖面與入門<br><small>第 1～3 堂</small></td><td>固定電壓基準與電流正方向。準備市電與電流對照圖、2L 兩種狀態、3L 四種狀態，以及正負半週完整圖騰柱電路。</td><td>逐狀態用 KVL 與 KCL 核對節點電位、電流及回路。學員可在沒看箭頭時說出 01 與 10 的電容極性和電流方向。</td></tr>
+<tr><td>B　波形與控制<br><small>第 4～5 堂</small></td><td>可暫停、逐步與拖曳時間游標。對齊 PWM、開關路徑、電感電流與電容電荷。提供「預測後揭答」與失衡練習。</td><td>三個基準點的未取整漣波與手算誤差小於 0.1 mA。平衡時檢查一週期的 ∫v<sub>L</sub>dt 和 ∫i<sub>F</sub>dt。非平衡時顯示偏差，不能硬把終點拉回起點。</td></tr>
+<tr><td>C　N 電平與設計<br><small>第 6～7 堂</small></td><td>2L 至 7L 可切換，並列電感漣波、開關數、電容目標值、元件阻斷電壓與預充風險。提供基礎及進階推導。</td><td>逐一驗算階距、相位與電容組數。針對級距邊界、輸入高於母線、非正電感值及輕載斷續情形，顯示模型適用限制。</td></tr>
+<tr><td>D　案例與試教<br><small>第 8 堂及總複習</small></td><td>3.3 kW 伺服器前級比較表、逐堂練習與詳解、講師提問稿、來源索引。提供手機、桌機及列印版面。</td><td>每個原廠數字回指文件與測試條件。邀請具基本電路學背景的學員試做，記錄首次作答與誤判原因。確認離線操作、重設及列印功能。</td></tr>
+</tbody></table></div>
+<div class="grid"><div><h3>學習評量建議</h3>
+<p>共 100 分。畫電流路徑 30 分，計算電感漣波 25 分，判斷電容失衡 25 分，原廠數據比較 20 分。建議 80 分及格，且須能獨立判讀兩個中間狀態。答錯時回到相應電路，換數值重試。</p></div>
+<div><h3>結業題示例</h3>
+<p>某 400 V 母線的飛跨電容只有 180 V。當 X 點電流為正，哪個狀態能補電？若兩個中間狀態等時、電流又相等，能否消除原有偏差？</p><p class="minor">評分重點為選 01 並解釋電流由 A 流入。相同安秒量只會使淨電荷為零，不能據此宣稱原有偏差已消失。</p></div></div>
+<p class="note warm"><b>驗證界線</b>　課程使用低風險的紙筆與瀏覽器練習。理想波形不涵蓋死區、寄生振鈴、真實控制迴路及元件公差。預充、故障耐壓、熱、EMI 與安規需要個別實機證據。計畫書不作為高壓接線、上電或設計放行依據。</p>
+</section>
+<section id="refs"><div class="num">06　/　研究底稿</div><h2>原廠資料與研究論文怎麼讀？</h2>
+<p>入門先讀 R1，接著看 R5 的狀態表。進階再對照 R6 的預充及控制、R7 的 N 電平推導與 R8 的失衡研究。教材本文可離線閱讀，開啟原始文獻需要網路。</p>
+<ol class="refs">
+<li id="r1"><a href="https://www.ti.com/lit/ml/slup390/slup390.pdf">TI｜Power Factor Correction (PFC) Circuit Basics</a><p>McDonald、Lough，Power Supply Design Seminar 2020，SLUP390。從功率因數與波形失真開始，找出 CCM Boost 的電流控制圖，作為第 1、2 堂的共同底圖。</p></li>
+<li id="r2"><a href="https://www.ti.com/tool/PMP23338">TI｜PMP23338，3.6 kW 單相 CCM 圖騰柱 PFC</a><p>2L 基準。設計頁列出 385 V 輸出與 65 kHz。請先辨識高頻橋臂、低頻橋臂與升壓電感，再與 R3 比較新增的元件。看測試資料時需保留輸入電流限制。</p></li>
+<li id="r3"><a href="https://www.ti.com/tool/PMP41166">TI｜PMP41166，3.6 kW 三電平飛跨電容 PFC</a>　<a href="https://www.ti.com/lit/ug/slvt239/slvt239.pdf">SLVT239 測試報告</a><p>2026 年 3 月，讀方塊圖與 §1.5、§2.1。115 Vac 與 230 Vac 測試滿載分別為 1.8 與 3.6 kW。效率圖採 385 V、65 kHz，未計輔助電源，且繼電器與 Baby Boost 旁路 FET 短接。約 99% 是前級峰值。</p></li>
+<li id="r4"><a href="https://www.infineon.com/evaluation-board/REF-3K3W-3LFC-PSU">Infineon｜REF_3K3W_3LFC_PSU，3.3 kW 完整電源</a><p>伺服器案例。前級由 400 V 等級 SiC 實作 3L FC PFC，後接 500 kHz GaN LLC。原廠列出的是整機峰值效率 97.6%。請指出 500 kHz 屬於哪一級，以及為何無法用這個效率直接評比 R3 的前級。</p></li>
+<li id="r5"><a href="https://www.ams-publications.ee.ethz.ch/uploads/tx_ethpublications/user_upload/15_Single-Phase_PFC_Rectifier_FINAL_Menzi.pdf">Menzi 等｜Single-Phase PFC Rectifier With Integrated Flying Capacitor Power Pulsation Buffer</a><p>IEEE Open Journal of Power Electronics，2022，<a href="https://doi.org/10.1109/OJPEL.2022.3221679">DOI 10.1109/OJPEL.2022.3221679</a>。先讀 §II、Table 1，核對四個狀態與電流符號。論文後段刻意調變電容電壓來緩衝二倍線頻功率，與本課固定半母線電壓的基準分開討論。</p></li>
+<li id="r6"><a href="https://www.infineon.com/assets/row/public/documents/24/42/infineon-infineon-coolsic-400-v-and-440-v-g2-mosfets-an-en-applicationnotes-en.pdf">Infineon｜AN140257，CoolSiC™ 400 V and 440 V G2 MOSFETs</a><p>V1.0，2025 年 11 月。圖 28、29 對照電荷注入及主動預充，圖 46 並列兩相交錯 2L 和單支路 3L 的控制架構。讀圖時追蹤電流迴路與電容平衡迴路。</p></li>
+<li id="r7"><a href="https://pemic.org/digismps/apec2018/113_1921.pdf">Qin 等｜7-Level Flying Capacitor Multilevel Converter PFC Front End</a><p>APEC 2018，1.5 kW、400 V 輸出研究原型。讀圖 1、圖 2 及式 (1)、(2)，核對 6 組互補開關、5 組飛跨電容、60° 移相與開關理想應力。文中電感縮減為一階估算，不能直接換算成磁件體積。</p></li>
+<li id="r8"><a href="https://escholarship.org/content/qt5s36b083/qt5s36b083_noSplash_4047074507a9bdff0483bb5a8d26a825.pdf#page=70">Zichao Ye｜Hybrid Switched-Capacitor Power Converters: Fundamental Limits and Design Techniques</a><p>UC Berkeley 博士論文，2020，第 4 章，正文第 52 頁起。研究源阻抗、輸入電容及驅動延遲不匹配對平衡的影響，用來追問「自然平衡」成立的條件。</p></li>
+</ol></section>
+</main><footer>Flying Capacitor PFC　·　教學計畫書 V0.2　·　2026 年 12 月 18 日　·　課程時數與評分為建議值</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), green='#006f68',gray='#8299a6';
+let code='01';
+const states={
+'00':['下端接通','X → Q3 → B → Q4 → 母線負端','B 接到 0 V，X 也接到 B。飛跨電容沒有閉合的充放電路徑。'],
+'01':['從 A 流入，電容充電','X → Q2 → A → 電容 → B → Q4 → 母線負端','B 被接到 0 V，A 比 B 高出一個電容電壓。電流流入正端，電容電壓有上升趨勢。'],
+'10':['從 B 流入，電容放電','X → Q3 → B → 電容 → A → Q1 → 母線正端','A 被接到 400 V，B 比 A 低一個電容電壓。電流由負端進入，電容對外釋放能量。'],
+'11':['上端接通','X → Q2 → A → Q1 → 母線正端','X 經兩個上方開關直達 400 V，電感對母線送能。飛跨電容沒有閉合的充放電路徑。']
+};
+function render(){
+ const v=Number($('vf').value), a=Number(code[0]), b=Number(code[1]),on=[a,b,1-b,1-a];
+ const va=a?400:v,vb=va-v,x=b?va:vb,vl=150-x;
+ const [title,route,explain]=states[code];
+ document.querySelectorAll('[data-s]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.s===code)));
+ $('vfout').textContent=v+' V';$('va').textContent='A  '+va+' V';$('vb').textContent='B  '+vb+' V';
+ $('state').textContent=code+'　'+title;$('vx').textContent='X = '+x+' V';$('vxt').textContent=x+' V';
+ $('route').textContent=route;$('explain').textContent=explain;
+ $('kvl').textContent='vL = 150 − '+x+' = '+(vl<0?'−':'+')+Math.abs(vl)+' V　電流'+(vl>0?'上升':'下降');
+ for(const [id,active] of Object.entries({feed:true,inputV:true,gnd:true,bus:a,port:a,fc:a!==b})){
+  $(id).setAttribute('stroke',active?green:gray);$(id).setAttribute('stroke-width',active?'4':'2.5')
+ }
+ $('switches').innerHTML=on.map((ok,i)=>{
+ const y=36+i*80,c=ok?green:gray;
+ return '<g transform="translate(317 '+y+')" stroke="'+c+'" stroke-width="'+(ok?4:2.5)+'"><path d="M0 0V23M0 57V80M0 57L'+(ok?0:-20)+' 23"/><circle cy="23" r="3" fill="white"/><circle cy="57" r="3" fill="white"/><text x="20" y="47" font-size="18" font-weight="600" stroke="none" fill="'+(ok?green:'#526d7d')+'">Q'+(i+1)+'</text></g>'
+ }).join('');
+ $('arrows').setAttribute('d',(a?'M390 28l15 8-15 8zM597 112l8 15 8-15zM499 348l-15 8 15 8z':'')+
+ (b?'M309 148l8-15 8 15z':'M309 245l8 15 8-15z')+
+ (a?'M309 67l8-15 8 15z':'M309 325l8 15 8-15z')+
+ (code==='01'?'M458 135l8 15 8-15zM405 268l-15 8 15 8z':code==='10'?'M458 150l8-15 8 15zM390 268l15 8-15 8z':''));
+}
+document.querySelectorAll('[data-s]').forEach(btn=>btn.onclick=()=>{code=btn.dataset.s;render()});
+$('vf').oninput=render;
+$('bias').onclick=()=>{$('vf').value=180;if(code==='00'||code==='11')code='01';render()};
+$('reset').onclick=()=>{$('vf').value=200;code='01';render()};
+render();
+</script><script>
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id), put=(id,s)=>el(id).textContent=s,
+ mint='#74e4c5',amber='#ffb477',blue='#8bc7ff',dim='#6c899b',silver='#dcebf3',
+ fmt=(v,n=2)=>String(+v.toFixed(n)), sign=(v,n=2)=>(v>1e-8?'+':'')+fmt(v,n),
+ line=(d,c=dim,w=2,ex='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linejoin="round" '+ex+'/>',
+ txt=(x,y,s,c=silver,f=16,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" font-family="system-ui,sans-serif" fill="'+c+'" font-size="'+f+'" font-weight="550">'+s+'</text>',
+ dot=(x,y,c,r=4)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+let m=2,u=150,t=0,model,idx=-1,playing=false,visible=true,last=null,req=0,travel=0;
+const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;
+// One common carrier period. Phase 0 belongs to the switch nearest X.
+function makeCycle(m,u) {
+ const duty=u/400, pts=new Set([0,1]);
+ for(let j=0;j<m;j++)for(let e of [j/m,(j/m+duty)%1])pts.add(+e.toFixed(12));
+ const edges=[...pts].sort((a,b)=>a-b), parts=[];
+ let i=0,area=0;
+ for(let k=1;k<edges.length;k++){
+  const start=10*edges[k-1], end=10*edges[k], mid=(start+end)/20;
+  const b=Array.from({length:m},(_,j)=>+((mid+1-j/m)%1<duty));
+  const v=400*b.reduce((s,a)=>s+a,0)/m, slope=(u-v)/200, next=i+slope*(end-start);
+  const cf=b.slice(1).map((a,j)=>b[j]-a);
+  parts.push({start,end,b,v,slope,cf,code:b.slice().reverse().join(''),i0:i,i1:next});
+  area+=(i+next)*.5*(end-start);i=next;
+ }
+ const offset=10-area/10;
+ for(const p of parts){p.i0+=offset;p.i1+=offset}
+ const vals=parts.flatMap(p=>[p.i0,p.i1]);
+ return {parts,pp:Math.max(...vals)-Math.min(...vals)};
+}
+function bridge(p) {
+ const X=190,Y=208,dy=168/m,dx=m<=2?129:m<=4?88:73, end=X+dx*m+24;
+ const size=m>4?16:15, high=j=>Y-dy*j, low=j=>Y+dy*j;
+ const coil='M45 376V319M45 269V208H82'+('a10 10 0 0 1 20 0').repeat(4)+'H190';
+ let s='',wire='',labels='',caps='';
+ function arrow(x,y,angle,color='#fff1a6'){
+   labels+='<path d="M-7 -6L7 0L-7 6Z" transform="translate('+x+' '+y+') rotate('+angle+')" fill="'+color+'" stroke="#0a2131" stroke-width="1.1"/>';
+ }
+ arrow(64,208,0);arrow(114,376,180);arrow(45,239,-90);
+ 
+ function trace(d,c=mint){
+  s+=line(d,c,3.8);wire+=d+' ';
+ }
+ trace(coil);trace('M190 376H45');
+ s+='<circle cx="45" cy="294" r="25" fill="none" stroke="'+mint+'" stroke-width="3"/>';
+ labels+=txt(45,290,'+',silver,19)+txt(45,312,'−',silver,19)+txt(85,299,u+' V',silver,17,'start')+
+ txt(120,175,'L',silver,20)+txt(166,192,'X',amber,17)+txt(171,236,fmt(p.v,1)+' V',amber,17,'end')+
+ txt(20,58,'iL →',mint,20,'start')+txt(20,85,'200 µH',silver,16,'start')+
+ txt(end,25,'400 V',silver,17)+txt(end,402,'0 V',silver,17);
+ for(let j=0;j<m;j++){
+  for(let upper of [true,false]){
+   const active=p.b[j]===+upper, y=upper?high(j):low(j),ny=upper?high(j+1):low(j+1),d=ny-y, cy=(y+ny)/2,g=Math.min(17,dy*.25);
+   if(active)trace('M190 '+y+'V'+ny);
+   else s+=line('M190 '+y+'V'+(cy-Math.sign(d)*g)+'L175 '+(cy+Math.sign(d)*g)+'M190 '+(cy+Math.sign(d)*g)+'V'+ny,dim,2.3);
+   s+=dot(X,cy-g,active?mint:dim,3.2)+dot(X,cy+g,active?mint:dim,3.2);
+   labels+=txt(202,cy+5,'Q'+(upper?m-j:m+1+j),active?mint:'#97afbc',size,'start');
+  }
+  if(j===0)continue;
+  const cx=X+dx*j, top=high(j),bot=low(j),dir=p.cf[j-1],c=dir>0?mint:dir<0?amber:dim;
+  const path=dir<0?'M190 '+bot+'H'+cx+'V217M'+cx+' 199V'+top+'H190':'M190 '+top+'H'+cx+'V199M'+cx+' 217V'+bot+'H190';
+  if(dir){
+    trace(path,c);arrow(cx-26,top,dir===1?0:180);arrow(cx-26,bot,dir===1?180:0);
+  }else s+=line(path,dim);
+  s+=line('M'+(cx-15)+' 199h30M'+(cx-15)+' 217h30',c,4)+dot(X,top,silver,4)+dot(X,bot,silver,4);
+  labels+=txt(cx+21,196,'+',c,16)+txt(cx+21,231,'−',c,16)+txt(cx+20,214,'C'+j,dir?c:silver,15,'start');
+  caps+='<span class="'+(dir>0?'charge':dir<0?'discharge':'')+'">C'+j+' · '+fmt(j*400/m,1)+' V '+(dir>0?'充電':dir<0?'放電':'旁路')+'</span>';
+ }
+ const bus='M190 40H'+end+'V185M'+end+' 231V376H190',active=p.b[m-1];
+ if(active){trace(bus);arrow(end-40,40,0);arrow(end,111,90);arrow(end-40,376,180)}else s+=line(bus);
+ s+='<circle cx="'+end+'" cy="208" r="23" stroke="'+(active?mint:dim)+'" fill="none" stroke-width="2.8"/>'+txt(end,205,'+',silver,18)+txt(end,225,'−',silver,18);
+ s+=dot(190,Y,'#ffe195',5);
+ el('bridge').setAttribute('viewBox','0 0 '+(end+40)+' 416');
+ el('bridge').innerHTML=s+line(wire,'#fff2b0',6.2,'id="dots" stroke-dasharray="1 24" stroke-linecap="round"')+labels;
+ el('caps').innerHTML=caps||'<span>2L 無飛跨電容</span>';
+ put('bridgeName',(m+1)+'L · '+2*m+' 個高頻開關');
+ put('gates','狀態 '+p.code);
+ const on=p.b.map((b,j)=>b?m-j:m+1+j).sort((a,b)=>a-b).map(z=>'Q'+z).join('、');
+ const f=p.cf.map((d,i)=>d?'C'+(i+1)+(d>0?' 充電':' 放電'):'').filter(Boolean);
+ put('story',on+' 導通　｜　'+(m===1?(active?'向母線送能':'電感儲能'):f.join('、')||'電容皆旁路'));
+ put('outcome','電感兩端為 '+u+' − '+fmt(p.v)+' = '+fmt(u-p.v)+' V，'+(Math.abs(p.slope)<1e-8?'電流保持不變。':'電流每微秒'+(p.slope>0?'上升 ':'下降 ')+fmt(Math.abs(p.slope),4)+' A。')+(m===2&&p.cf[0]?(p.cf[0]>0?'電流流入 C1 正端。':'電流流入 C1 負端。'):''));
+ put('mx',fmt(p.v)+' V');put('ml',sign(u-p.v)+' V');
+ el('mf').className=p.cf[0]>0?'charge':p.cf[0]<0?'discharge':'';
+}
+const xx=v=>79+43.5*v, yi=i=>231-(i-10)*Math.min(28/Math.max(model.pp*.5,.001),120), yf=i=>303-i*2.25, yx=v=>174-v*.1125;
+function plot(){
+ let s='',a=model.parts;
+ for(const p of a)s+='<rect x="'+xx(p.start)+'" y="5" width="'+(xx(p.end)-xx(p.start))+'" height="330" fill="'+(p.cf[0]>0?'#153e40':p.cf[0]<0?'#3a3130':'#102c3c')+'"/>';
+ for(let i=0;i<=10;i++){
+   s+=line('M'+xx(i)+' 5V335','#365267',1,'stroke-dasharray="3 5"');
+   if(!(i%2))s+=txt(xx(i),354,i===10?'10 µs':i,silver,14,i===10?'end':'middle');
+ }
+ function trace(fn,col,w){
+  let d='';
+  for(const p of a)d+=(d?'L':'M')+xx(p.start)+' '+fn(p,0)+'L'+xx(p.end)+' '+fn(p,1);
+  return line(d,col,w);
+ }
+ for(let j=0;j<m;j++){
+  const pitch=Math.min(39,108/m),by=8+pitch*(j+1);
+  s+=txt(62,by-pitch*.3+5,'Q'+(j+1),silver,14,'end')+trace(p=>by-3-p.b[m-j-1]*pitch*.62,blue,2.4);
+ }
+ s+=txt(62,155,'Vₓ',amber,17,'end')+txt(62,237,'iL',mint,17,'end')+txt(62,309,'iF1',blue,17,'end');
+ for(let y of [174,231,303])s+=line('M79 '+y+'H514','#5e7d8e',1,'stroke-dasharray="5 4"');
+ s+=trace(p=>yx(p.v),amber,2.8)+trace((p,j)=>yi(j?p.i1:p.i0),mint,3.2);
+ if(m>1)s+=trace((p,j)=>yf((j?p.i1:p.i0)*p.cf[0]),blue,2.6);
+ else s+=txt(292,293,'2L 無飛跨電容',silver,15);
+ s+=txt(61,177,'0 V',dim,12,'end')+txt(62,216,'均值 10 A',silver,12,'end')+txt(61,330,'0 A 基準',silver,12,'end');
+ if(m<=2)for(const p of a)s+=txt(xx((p.start+p.end)/2),108,p.code,silver,15);
+ s+='<g id="cursor">'+line('M0 4V335','#fff1a6',1.8)+['cxv','cii','cif'].map(id=>'<circle id="'+id+'" cx="0" r="4.4" stroke="#0a2131" fill="#fff1a6"/>').join('')+'</g>';
+ el('scope').innerHTML=s;
+ put('ripple','ΔiL = '+fmt(model.pp,4)+' A p-p');
+}
+function draw(){
+ let k=model.parts.findIndex(p=>t<p.end-1e-10);if(k<0)k=model.parts.length-1;
+ const p=model.parts[k],i=p.i0+p.slope*(t-p.start),f=i*(p.cf[0]||0);
+ if(idx!==k){idx=k;bridge(p)}
+ el('dots').setAttribute('stroke-dashoffset',-travel);
+ el('cursor').setAttribute('transform','translate('+xx(t)+' 0)');
+ el('cxv').setAttribute('cy',yx(p.v));el('cii').setAttribute('cy',yi(i));el('cif').setAttribute('cy',yf(f));el('cif').setAttribute('opacity',m===1?0:1);
+ put('mi',i.toFixed(3)+' A');put('mf',m===1?'無':sign(f,3)+' A');
+ put('clock',t.toFixed(2)+' / 10 µs');el('seek').value=Math.round(t*1000);el('seek').setAttribute('aria-valuetext',t.toFixed(3)+' 微秒');
+}
+function rebuild(){
+ t=0;idx=-1;travel=0;last=null;model=makeCycle(m,u);plot();draw();
+ document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.level===m+1)));
+ document.querySelectorAll('[data-line]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.line===u)));
+ let tip=m===1?'2L 只有 0 與 400 V 可選。切到 3L，比較相同輸入下的峰對峰電流。':
+ m===2?(u===200?'01 與 10 各佔 5 µs。X 維持 200 V，電感電流不變，C1 的電流卻每半週期反向。':u===150?'觀察 01 → 00 → 10 → 00。01 與 10 都使 X 等於 200 V，但電容電流方向相反。':'觀察 11 → 01 → 11 → 10。X 在 400 與 200 V 間切換，200 V 這段的電感電流轉為上升。'):
+ '由最靠近 X 的 C1 向外數。每一階相差 '+fmt(400/m)+' V，'+m+' 組 PWM 彼此依序相差 '+fmt(360/m,1)+'°。波形最下列只顯示 C1。';
+ put('insight',tip+'　圖中 iL 依漣波大小自動縮放，請用 ΔiL 數字比較。1 倍速用 12 秒展示 10 µs。');
+}
+function frame(now){
+ req=0;if(!playing||!visible||document.hidden)return;
+ const dt=last===null?0:Math.max(0,Math.min(100,now-last));last=now;
+ t=(t+dt*(+el('speed').value)/1200)%10;
+ travel=(travel+dt*.082*Math.sqrt(+el('speed').value))%25;draw();schedule();
+}
+function schedule(){
+ if(playing&&visible&&!document.hidden&&typeof requestAnimationFrame==='function'){
+  if(!req)req=requestAnimationFrame(frame)
+ }else{
+  if(req)cancelAnimationFrame(req);req=0;last=null;
+ }
+}
+function toggle(b){
+ playing=b;put('play',b?'Ⅱ 暫停':'▶ 播放');el('play').setAttribute('aria-label',b?'暫停動畫':'播放動畫');schedule();
+}
+function jump(v){toggle(false);t=Math.max(0,Math.min(10,v));draw()}
+function step(d){const parts=model.parts;jump(parts[(idx+d+parts.length)%parts.length].start)}
+el('play').onclick=()=>toggle(!playing);
+el('back').onclick=()=>step(-1);el('forward').onclick=()=>step(1);el('rewind').onclick=()=>jump(0);
+el('seek').oninput=()=>jump(+el('seek').value/1000);
+el('scope').onclick=e=>{
+ const pt=el('scope').createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+ jump((pt.matrixTransform(el('scope').getScreenCTM().inverse()).x-79)/43.5);
+};
+document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{m=+b.dataset.level-1;rebuild()});
+document.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>{u=+b.dataset.line;rebuild()});
+document.addEventListener('visibilitychange',schedule);
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()}).observe(el('theater'));
+function manual(){
+ const s=document.querySelector('[data-s][aria-pressed="true"]').dataset.s;
+ const branch={'00':'V356','01':'V116H466V186M466 206V276H317V356','10':'V276H466V206M466 186V116H317V36','11':'V36'}[s];
+ el('manualFlow').setAttribute('d',el('feed').getAttribute('d')+branch+(s[0]==='1'?'H605V168M605 224V356H317':'')+'H58');
+}
+function setManual(b){
+ el('manualFlow').classList.toggle('stop',!b);put('flowtoggle',b?'暫停電流動畫':'播放電流動畫');
+}
+el('flowtoggle').onclick=()=>setManual(el('manualFlow').classList.contains('stop'));
+el('demo').addEventListener('click',manual);el('vf').addEventListener('input',manual);
+manual();setManual(!reduce);rebuild();toggle(!reduce);
+})();
+
+</script></body></html>
